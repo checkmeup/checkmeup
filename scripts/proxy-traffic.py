@@ -13,6 +13,13 @@
 # traffic/days.jsonl and delete the file. The overlapping hours repeat requests, which
 # are counted once by request_id. `mise run traffic` feeds the saved lines in before the
 # rest; a saved day wins over the log, whose oldest day may be cut short.
+#
+# Sign-up is counted on its own, since the GA4 `sign_up` event sees only those who accept the
+# cookie banner: per day, the js_visitors who opened /sign-up, the IPs that sent the form
+# (POST /api/v1/auth/sign-up) and its answers by status code. 201 is an account made, 400 a
+# body the API refused, 409 an email already taken, 429 the limit of 5 an hour per IP, 5xx our
+# fault. Opened but never sent means people leave the form; sent but not 201 means it fails
+# them. An IP that signs up is signed in afterwards, so it still counts as having opened the page.
 import json, re, sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
@@ -27,6 +34,8 @@ days = defaultdict(lambda: {"ips": set(), "hits": []})  # hits: (ip, path, refer
 js_ips = defaultdict(set)  # IPs that also loaded the app's JS: real browsers do, most fake-UA bots don't
 signed_in = defaultdict(set)  # IPs with a session that day
 bot_by_day = Counter()
+signup_posts = defaultdict(Counter)  # day -> status code -> POSTs to sign-up
+signup_ips = defaultdict(set)  # IPs that sent the sign-up form that day
 saved = {}  # day -> summary line from traffic/days.jsonl
 seen = set()  # request IDs already counted
 fields, total = None, 0
@@ -56,6 +65,9 @@ for line in sys.stdin:
         js_ips[day].add(r.get("remote_addr") or r.get("client_addr"))
     if path.startswith("/api/v1/") and not PUBLIC_API.match(path) and r.get("status") == 200:
         signed_in[day].add(r.get("remote_addr") or r.get("client_addr"))
+    if r.get("method") == "POST" and path == "/api/v1/auth/sign-up":
+        signup_posts[day][str(r.get("status"))] += 1
+        signup_ips[day].add(r.get("remote_addr") or r.get("client_addr"))
     if r.get("method") != "GET" or r.get("status") != 200 or ASSET.search(path):
         continue
     if BOT.search(ua):
@@ -77,9 +89,13 @@ def summary(day):
     pages = Counter(path for ip, path, _ in d["hits"] if ip in js)
     refs = Counter(host for ip, _, host in d["hits"] if ip in js and host)
     views = sum(1 for ip, _, _ in d["hits"] if ip in ips)
+    opened = {ip for ip, path, _ in d["hits"] if path == "/sign-up"} & js_ips[day]
+    opened -= signed_in[day] - signup_ips[day]
     return {"day": day, "visitors": len(ips), "js_visitors": len(js),
             "pageviews": views, "bot_pageviews": bot_by_day[day],
-            "pages": dict(pages.most_common(20)), "referrers": dict(refs.most_common(15))}
+            "pages": dict(pages.most_common(20)), "referrers": dict(refs.most_common(15)),
+            "sign_up": {"opened": len(opened), "sent": len(signup_ips[day]),
+                        "status": dict(sorted(signup_posts[day].items()))}}
 
 
 if "--yesterday" in sys.argv:
@@ -107,3 +123,20 @@ if refs:
     print("\ntop external referrers (js_visitors only):")
     for h, n in refs.most_common(15):
         print(f"{n:6}  {h}")
+
+# Days saved before the sign-up counts were added have none, and are left out.
+signups = {day: row["sign_up"] for day, row in rows.items() if "sign_up" in row}
+if signups:
+    print("\nsign-up: js_visitors who opened /sign-up, IPs that sent the form, its answers by status")
+    print("day         opened  sent  status")
+    for day in sorted(signups):
+        su = signups[day]
+        status = ", ".join(f"{code}: {n}" for code, n in su["status"].items()) or "-"
+        print(f"{day}  {su['opened']:6}  {su['sent']:4}  {status}")
+    opened = sum(su["opened"] for su in signups.values())
+    sent = sum(su["sent"] for su in signups.values())
+    codes = Counter()
+    for su in signups.values():
+        codes.update(su["status"])
+    status = ", ".join(f"{code}: {n}" for code, n in sorted(codes.items())) or "-"
+    print(f"total       {opened:6}  {sent:4}  {status}")
