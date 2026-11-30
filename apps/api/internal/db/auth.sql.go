@@ -13,7 +13,7 @@ import (
 )
 
 const acceptUserTerms = `-- name: AcceptUserTerms :one
-UPDATE users SET terms_version = $2, terms_accepted_at = NOW(), updated_at = NOW() WHERE id = $1 RETURNING id, org_id, email, password_hash, created_at, updated_at, terms_version, terms_accepted_at
+UPDATE users SET terms_version = $2, terms_accepted_at = NOW(), updated_at = NOW() WHERE id = $1 RETURNING id, org_id, email, password_hash, created_at, updated_at, terms_version, terms_accepted_at, onboarding_reminder_sent_at
 `
 
 type AcceptUserTermsParams struct {
@@ -33,6 +33,7 @@ func (q *Queries) AcceptUserTerms(ctx context.Context, arg AcceptUserTermsParams
 		&i.UpdatedAt,
 		&i.TermsVersion,
 		&i.TermsAcceptedAt,
+		&i.OnboardingReminderSentAt,
 	)
 	return i, err
 }
@@ -116,7 +117,7 @@ func (q *Queries) CreateRefreshToken(ctx context.Context, arg CreateRefreshToken
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (org_id, email, password_hash, terms_version, terms_accepted_at)
 VALUES ($1, $2, $3, $4, NOW())
-RETURNING id, org_id, email, password_hash, created_at, updated_at, terms_version, terms_accepted_at
+RETURNING id, org_id, email, password_hash, created_at, updated_at, terms_version, terms_accepted_at, onboarding_reminder_sent_at
 `
 
 type CreateUserParams struct {
@@ -143,6 +144,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.UpdatedAt,
 		&i.TermsVersion,
 		&i.TermsAcceptedAt,
+		&i.OnboardingReminderSentAt,
 	)
 	return i, err
 }
@@ -218,7 +220,7 @@ func (q *Queries) GetRefreshTokenByHash(ctx context.Context, tokenHash string) (
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, org_id, email, password_hash, created_at, updated_at, terms_version, terms_accepted_at FROM users WHERE email = $1
+SELECT id, org_id, email, password_hash, created_at, updated_at, terms_version, terms_accepted_at, onboarding_reminder_sent_at FROM users WHERE email = $1
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
@@ -233,12 +235,13 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.UpdatedAt,
 		&i.TermsVersion,
 		&i.TermsAcceptedAt,
+		&i.OnboardingReminderSentAt,
 	)
 	return i, err
 }
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT id, org_id, email, password_hash, created_at, updated_at, terms_version, terms_accepted_at FROM users WHERE id = $1
+SELECT id, org_id, email, password_hash, created_at, updated_at, terms_version, terms_accepted_at, onboarding_reminder_sent_at FROM users WHERE id = $1
 `
 
 func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
@@ -253,6 +256,7 @@ func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
 		&i.UpdatedAt,
 		&i.TermsVersion,
 		&i.TermsAcceptedAt,
+		&i.OnboardingReminderSentAt,
 	)
 	return i, err
 }

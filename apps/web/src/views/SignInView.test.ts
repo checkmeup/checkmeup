@@ -89,7 +89,7 @@ describe('SignInView', () => {
       password: 'password123',
     })
     expect(authStoreMock.setUser).toHaveBeenCalledExactlyOnceWith(user)
-    expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard' })
+    expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard', query: {} })
   })
 
   it('shows an incorrect credentials message on a 401 error', async () => {

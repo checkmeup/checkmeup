@@ -6,7 +6,17 @@ import { trackToolCheck } from '@/lib/analytics'
 
 vi.mock('@/lib/analytics', () => ({ trackToolCheck: vi.fn(() => true) }))
 
-const RouterLinkStub = { name: 'RouterLink', props: ['to'], template: '<a :href="to"><slot /></a>' }
+// Renders a route object as its URL, so a test can read the hand-off query.
+const RouterLinkStub = {
+  name: 'RouterLink',
+  props: ['to'],
+  computed: {
+    href(this: { to: string | { path: string; query: Record<string, string> } }) {
+      return typeof this.to === 'string' ? this.to : `${this.to.path}?${new URLSearchParams(this.to.query)}`
+    },
+  },
+  template: '<a :href="href"><slot /></a>',
+}
 
 const weekdays = {
   expression: '0 9 * * 1-5',
@@ -73,7 +83,7 @@ describe('CronExpressionChecker', () => {
       'Thu, Nov 26, 2026, 09:00',
       'Fri, Nov 27, 2026, 09:00',
     ])
-    expect(wrapper.find('a[href="/sign-up"]').text()).toContain('Monitor it free')
+    expect(wrapper.find('a[href="/sign-up?monitor=cron&target=0+9+*+*+1-5"]').text()).toContain('Monitor it free')
   })
 
   it('shows why an expression is not valid instead of a result', async () => {

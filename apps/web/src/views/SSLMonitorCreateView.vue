@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import MonitorFormPage from '@/components/MonitorFormPage.vue'
 import Input from '@/components/ui/Input.vue'
 import Label from '@/components/ui/Label.vue'
 import { monitorsApi } from '@/api/monitors'
 import { ApiError } from '@/api/client'
+import { prefillTarget } from '@/lib/monitorIntent'
 import NotificationChannelPicker from '@/components/NotificationChannelPicker.vue'
 import ProjectField from '@/components/ProjectField.vue'
 
 const router = useRouter()
+const route = useRoute()
 
 const name = ref('')
 const hostname = ref('')
@@ -18,6 +20,13 @@ const projectId = ref<string | null>(null)
 const submitting = ref(false)
 const error = ref('')
 const limitReached = ref(false)
+
+// Prefilled from a free checker's hand-off (lib/monitorIntent.ts).
+const prefill = prefillTarget('ssl', route.query)
+if (prefill) {
+  hostname.value = prefill
+  name.value = prefill
+}
 
 async function submit() {
   error.value = ''

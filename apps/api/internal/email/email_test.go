@@ -137,3 +137,51 @@ func TestSend_PropagatesAPIError(t *testing.T) {
 		t.Fatalf("want error to surface the API message, got %v", err)
 	}
 }
+
+// ─── onboarding emails (PRD onboarding) ────────────────────────────────────
+
+func TestSender_OnboardingEmails(t *testing.T) {
+	s, requests := newTestSender(t, okHandler)
+
+	if err := s.SendWelcome("new@example.com", "https://checkmeup.net"); err != nil {
+		t.Fatalf("SendWelcome: %v", err)
+	}
+	if err := s.SendOnboardingReminder("new@example.com", "https://checkmeup.net"); err != nil {
+		t.Fatalf("SendOnboardingReminder: %v", err)
+	}
+	if len(*requests) != 2 {
+		t.Fatalf("want 2 emails sent, got %d", len(*requests))
+	}
+
+	welcome, reminder := (*requests)[0], (*requests)[1]
+	for _, req := range []resend.SendEmailRequest{welcome, reminder} {
+		if len(req.To) != 1 || req.To[0] != "new@example.com" {
+			t.Errorf("%q: want To new@example.com, got %v", req.Subject, req.To)
+		}
+		if req.From != fromAddress || req.ReplyTo != founderAddress {
+			t.Errorf("%q: want From %q and ReplyTo %q, got %q and %q", req.Subject, fromAddress, founderAddress, req.From, req.ReplyTo)
+		}
+		if !strings.Contains(req.Html, `href="https://checkmeup.net/dashboard"`) {
+			t.Errorf("%q: want a link to the dashboard", req.Subject)
+		}
+	}
+	if welcome.Subject != "Welcome to Checkmeup" {
+		t.Errorf("welcome subject: got %q", welcome.Subject)
+	}
+	if !strings.Contains(welcome.Html, `href="https://checkmeup.net/status-pages/new"`) {
+		t.Error("the welcome email should link to a new status page")
+	}
+	if !strings.Contains(reminder.Html, "only reminder") {
+		t.Error("the reminder should say it is the only one")
+	}
+}
+
+func TestSender_OnboardingEmailsDevMode(t *testing.T) {
+	s := NewSender("")
+	if err := s.SendWelcome("new@example.com", "http://localhost:5173"); err != nil {
+		t.Fatalf("SendWelcome: want nil error in dev mode, got %v", err)
+	}
+	if err := s.SendOnboardingReminder("new@example.com", "http://localhost:5173"); err != nil {
+		t.Fatalf("SendOnboardingReminder: want nil error in dev mode, got %v", err)
+	}
+}

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import { trackToolCheck } from '@/lib/analytics'
 import { runToolCheck } from '@/lib/toolCheck'
+import { cleanTarget } from '@/lib/monitorIntent'
 
 // The form and result of the free DNS lookup (PRD free-tools): one hostname,
 // every record type a DNS monitor checks, and under them an offer to monitor
@@ -25,6 +26,13 @@ const value = ref('')
 const checking = ref(false)
 const result = ref<DNSResult | null>(null)
 const error = ref('')
+
+// Sign-up carries the host just looked up, so the first monitor comes
+// prefilled with it.
+const signUpLink = computed(() => {
+  const target = result.value ? cleanTarget('dns', result.value.host) : ''
+  return target ? { path: '/sign-up', query: { monitor: 'dns', target } } : '/sign-up'
+})
 
 async function check() {
   if (!value.value.trim() || checking.value) return
@@ -69,7 +77,7 @@ async function check() {
           Get an alert when one of these records changes or stops resolving.
         </p>
         <RouterLink
-          to="/sign-up"
+          :to="signUpLink"
           class="rounded-[10px] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Monitor it free →

@@ -5,9 +5,11 @@ import SSLMonitorCreateView from './SSLMonitorCreateView.vue'
 
 const pushMock = vi.fn()
 
+const routeQuery: Record<string, string> = {}
+
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: pushMock }),
-  useRoute: () => ({ params: {} }),
+  useRoute: () => ({ params: {}, query: routeQuery }),
   RouterLink: { name: 'RouterLink', template: '<a><slot /></a>' },
 }))
 
@@ -44,9 +46,18 @@ function findButtonByText(wrapper: ReturnType<typeof mount>, text: string) {
 
 afterEach(() => {
   vi.clearAllMocks()
+  delete routeQuery.target
 })
 
 describe('SSLMonitorCreateView', () => {
+  it("prefills the hostname and name from a free checker's hand-off", () => {
+    routeQuery.target = 'https://Example.com/'
+    const wrapper = mount(SSLMonitorCreateView)
+
+    expect((wrapper.find('#hostname').element as HTMLInputElement).value).toBe('example.com')
+    expect((wrapper.find('#name').element as HTMLInputElement).value).toBe('example.com')
+  })
+
   it('renders the form with default values', () => {
     const wrapper = mount(SSLMonitorCreateView)
 

@@ -142,8 +142,27 @@ describe('SignUpView', () => {
       acceptedTerms: true,
     })
     expect(authStoreMock.setUser).toHaveBeenCalledExactlyOnceWith(user)
-    expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard' })
+    expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard', query: {} })
     expect(trackSignUpMock).toHaveBeenCalledOnce()
+  })
+
+  it("carries a DNS or cron checker's hand-off on to the dashboard", async () => {
+    routeQuery = { monitor: 'dns', target: 'example.com' }
+    postMock.mockResolvedValueOnce({ id: 'u1', email: 'a@b.com', orgId: 'o1' })
+    const wrapper = mount(SignUpView, {
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+
+    expect(wrapper.text()).toContain("Next, you'll set up the monitor for example.com.")
+    await fillForm(wrapper, 'a@b.com', 'password123')
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(pushMock).toHaveBeenCalledExactlyOnceWith({
+      name: 'dashboard',
+      query: { monitor: 'dns', target: 'example.com' },
+    })
+    expect(postMock).toHaveBeenCalledOnce()
   })
 
   it('shows an account-exists message on a 409 error', async () => {
@@ -235,7 +254,7 @@ describe('SignUpView', () => {
     }
 
     it('says which domain it will watch', () => {
-      routeQuery = { monitor: 'example.com', type: 'domain' }
+      routeQuery = { monitor: 'domain', target: 'example.com' }
       const wrapper = mount(SignUpView, {
         global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
       })
@@ -245,7 +264,7 @@ describe('SignUpView', () => {
     })
 
     it('says which certificate it will watch', () => {
-      routeQuery = { monitor: 'www.example.com', type: 'ssl' }
+      routeQuery = { monitor: 'ssl', target: 'www.example.com' }
       const wrapper = mount(SignUpView, {
         global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
       })
@@ -254,7 +273,7 @@ describe('SignUpView', () => {
     })
 
     it('creates the domain monitor right after the account and opens it', async () => {
-      routeQuery = { monitor: 'example.com', type: 'domain' }
+      routeQuery = { monitor: 'domain', target: 'example.com' }
       postMock.mockResolvedValueOnce(user).mockResolvedValueOnce({ id: 'm1' })
 
       await signUp()
@@ -271,7 +290,7 @@ describe('SignUpView', () => {
     })
 
     it('creates the SSL monitor right after the account and opens it', async () => {
-      routeQuery = { monitor: 'www.example.com', type: 'ssl' }
+      routeQuery = { monitor: 'ssl', target: 'www.example.com' }
       postMock.mockResolvedValueOnce(user).mockResolvedValueOnce({ id: 'm2' })
 
       await signUp()
@@ -286,8 +305,8 @@ describe('SignUpView', () => {
       })
     })
 
-    it('still opens the dashboard when the monitor cannot be created', async () => {
-      routeQuery = { monitor: 'www.example.com', type: 'domain' }
+    it('opens the dashboard with the hand-off when the monitor cannot be created', async () => {
+      routeQuery = { monitor: 'domain', target: 'www.example.com' }
       postMock
         .mockResolvedValueOnce(user)
         .mockRejectedValueOnce(new ApiError(400, 'enter an apex domain', 'bad_request'))
@@ -295,15 +314,18 @@ describe('SignUpView', () => {
       const wrapper = await signUp()
 
       expect(authStoreMock.setUser).toHaveBeenCalledExactlyOnceWith(user)
-      expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard' })
+      expect(pushMock).toHaveBeenCalledExactlyOnceWith({
+        name: 'dashboard',
+        query: { monitor: 'domain', target: 'www.example.com' },
+      })
       expect(wrapper.text()).not.toContain('Something went wrong')
     })
 
     it('ignores a monitor that is not a hostname or of an unknown type', async () => {
       for (const query of [
-        { monitor: 'not a host', type: 'domain' },
-        { monitor: 'example.com', type: 'uptime' },
-        { monitor: 'localhost', type: 'ssl' },
+        { monitor: 'domain', target: 'not a host' },
+        { monitor: 'uptime', target: 'example.com' },
+        { monitor: 'ssl', target: 'localhost' },
       ]) {
         routeQuery = query
         postMock.mockResolvedValueOnce(user)
@@ -312,7 +334,7 @@ describe('SignUpView', () => {
 
         expect(wrapper.text()).toContain('Start monitoring your services for free.')
         expect(postMock).toHaveBeenCalledOnce()
-        expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard' })
+        expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard', query: {} })
         vi.clearAllMocks()
         wrapper.unmount()
       }

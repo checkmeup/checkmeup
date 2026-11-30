@@ -1,41 +1,52 @@
-import { describe, expect, it } from 'vitest'
-import type { LocationQuery } from 'vue-router'
-import { readSignUpMonitor, signUpMonitorLink } from './signUpMonitor'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-describe('readSignUpMonitor', () => {
-  it('reads a hostname and its monitor type, lowercased', () => {
-    expect(readSignUpMonitor({ monitor: ' Example.COM ', type: 'domain' })).toEqual({
-      type: 'domain',
-      target: 'example.com',
-    })
-    expect(readSignUpMonitor({ monitor: 'www.example.com', type: 'ssl' })).toEqual({
-      type: 'ssl',
-      target: 'www.example.com',
-    })
-  })
+vi.mock('@/api/monitors', () => ({
+  monitorsApi: { createSSL: vi.fn(), createDomain: vi.fn() },
+}))
 
-  it('reads anything else as no monitor', () => {
-    const queries: LocationQuery[] = [
-      {},
-      { monitor: 'example.com' },
-      { monitor: 'example.com', type: 'dns' },
-      { monitor: 'localhost', type: 'ssl' },
-      { monitor: 'https://example.com', type: 'ssl' },
-      { monitor: '-example.com', type: 'domain' },
-      { monitor: `${'a'.repeat(250)}.com`, type: 'domain' },
-      { monitor: ['example.com'], type: 'domain' },
-    ]
-    for (const query of queries) {
-      expect(readSignUpMonitor(query)).toBeNull()
-    }
+import { monitorsApi } from '@/api/monitors'
+import { createSignUpMonitor, createsOnSignUp, signUpMonitorLabel } from './signUpMonitor'
+
+describe('createsOnSignUp', () => {
+  it('creates an SSL or domain monitor, and leaves DNS and cron to the dashboard', () => {
+    expect(createsOnSignUp({ type: 'ssl', target: 'example.com' })).toBe(true)
+    expect(createsOnSignUp({ type: 'domain', target: 'example.com' })).toBe(true)
+    expect(createsOnSignUp({ type: 'dns', target: 'example.com' })).toBe(false)
+    expect(createsOnSignUp({ type: 'cron', target: '0 * * * *' })).toBe(false)
   })
 })
 
-describe('signUpMonitorLink', () => {
-  it('links to sign-up with the monitor in the query', () => {
-    expect(signUpMonitorLink({ type: 'ssl', target: 'example.com' })).toEqual({
-      path: '/sign-up',
-      query: { monitor: 'example.com', type: 'ssl' },
+describe('signUpMonitorLabel', () => {
+  it('names the certificate or the domain', () => {
+    expect(signUpMonitorLabel({ type: 'ssl', target: 'example.com' })).toBe(
+      'the SSL certificate of example.com',
+    )
+    expect(signUpMonitorLabel({ type: 'domain', target: 'example.com' })).toBe(
+      'the domain example.com',
+    )
+  })
+})
+
+describe('createSignUpMonitor', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('opens the created monitor', async () => {
+    vi.mocked(monitorsApi.createDomain).mockResolvedValue({ id: 'd1' } as never)
+    await expect(createSignUpMonitor({ type: 'domain', target: 'example.com' })).resolves.toEqual({
+      name: 'domain-monitor-detail',
+      params: { id: 'd1' },
+    })
+    expect(monitorsApi.createDomain).toHaveBeenCalledWith({
+      name: 'example.com',
+      domain: 'example.com',
+    })
+  })
+
+  it('falls back to the dashboard with the hand-off when the monitor cannot be created', async () => {
+    vi.mocked(monitorsApi.createSSL).mockRejectedValue(new Error('nope'))
+    await expect(createSignUpMonitor({ type: 'ssl', target: 'example.com' })).resolves.toEqual({
+      name: 'dashboard',
+      query: { monitor: 'ssl', target: 'example.com' },
     })
   })
 })

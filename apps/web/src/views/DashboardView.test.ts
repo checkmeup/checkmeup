@@ -5,8 +5,17 @@ import DashboardView from './DashboardView.vue'
 
 const pushMock = vi.fn()
 
+const routeQuery: Record<string, string> = {}
+
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: pushMock }),
+  useRoute: () => ({ query: routeQuery }),
+  RouterLink: { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' },
+}))
+
+const statusPagesData = ref<unknown[] | undefined>(undefined)
+vi.mock('@/composables/useStatusPages', () => ({
+  useStatusPages: () => ({ data: statusPagesData }),
 }))
 
 vi.mock('@/layouts/AppLayout.vue', () => ({
@@ -140,6 +149,13 @@ beforeEach(() => {
   portData.value = null
   dnsData.value = null
   billingData.value = null
+  statusPagesData.value = undefined
+  for (const key of Object.keys(routeQuery)) delete routeQuery[key]
+  try {
+    localStorage.clear()
+  } catch {
+    // No storage in this environment.
+  }
 })
 
 afterEach(() => {
@@ -154,11 +170,60 @@ function mountView() {
 }
 
 describe('DashboardView', () => {
-  it('shows the empty state when there are no monitors of any type', () => {
+  it('shows the two onboarding steps when there are no monitors of any type', () => {
     const wrapper = mountView()
 
-    expect(wrapper.text()).toContain('No monitors yet')
+    expect(wrapper.find('h1').text()).toBe('Two steps to get set up.')
+    expect(wrapper.find('[data-test="step-monitor"]').text()).toContain('Add your first monitor')
+    expect(wrapper.find('[data-test="step-status-page"]').text()).toContain(
+      'Give your client a status page',
+    )
+    expect(wrapper.find('[data-test="prefilled-monitor"]').exists()).toBe(false)
     expect(wrapper.find('table').exists()).toBe(false)
+  })
+
+  it('offers the monitor a free checker handed off, prefilled', () => {
+    routeQuery.monitor = 'ssl'
+    routeQuery.target = 'https://Example.com/path'
+    const wrapper = mountView()
+
+    expect(wrapper.find('[data-test="prefilled-monitor"]').text()).toBe('Monitor example.com')
+    expect(wrapper.text()).toContain('Watch the SSL certificate of example.com')
+  })
+
+  it('ignores a hand-off it does not know', () => {
+    routeQuery.monitor = 'uptime'
+    routeQuery.target = 'example.com'
+    const wrapper = mountView()
+
+    expect(wrapper.find('[data-test="prefilled-monitor"]').exists()).toBe(false)
+  })
+
+  it('keeps the status page step until the org has a status page', () => {
+    uptimeData.value = [uptimeMonitor()]
+    statusPagesData.value = []
+    const wrapper = mountView()
+
+    expect(wrapper.find('h1').text()).toBe('Your monitor is fine.')
+    expect(wrapper.text()).toContain('One step left: a status page for your client.')
+
+    statusPagesData.value = [{ id: 'p1' }]
+    expect(mountView().text()).not.toContain('One step left')
+  })
+
+  it('shows no status page step before the status pages load', () => {
+    uptimeData.value = [uptimeMonitor()]
+    expect(mountView().text()).not.toContain('One step left')
+  })
+
+  it('hides the status page step once dismissed, and remembers it', async () => {
+    uptimeData.value = [uptimeMonitor()]
+    statusPagesData.value = []
+    const wrapper = mountView()
+
+    await wrapper.find('[data-test="onboarding-dismiss"]').trigger('click')
+    expect(wrapper.text()).not.toContain('One step left')
+    expect(mountView().text()).not.toContain('One step left')
   })
 
   it('says every monitor is fine when none needs attention', () => {

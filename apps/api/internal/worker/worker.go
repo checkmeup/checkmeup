@@ -62,6 +62,10 @@ type Notifiers struct {
 	// so there's no SSRF surface to guard — nil defaults to net.DefaultResolver
 	// in production; tests inject a resolver pointed at a fake DNS server.
 	DNSResolver *net.Resolver
+
+	// AppURL is the web app's origin (APP_URL), for the links in the
+	// onboarding reminder email.
+	AppURL string
 }
 
 // stallAfter is how long without a finished tick the health check reports the
@@ -87,6 +91,7 @@ func Stalled() bool { return time.Since(time.Unix(0, lastTickDone.Load())) > sta
 // Run starts the background worker loops. Returns when ctx is cancelled,
 // after the tick in progress, if any, has finished.
 //   - Every 30 s: missed-ping detection + uptime HTTP checks
+//   - Every 30 s: the onboarding reminder for users 2 days in with no monitor
 //   - At start, then every 24 h: ping/check/incident retention cleanup (ADR limits)
 func Run(ctx context.Context, n Notifiers) {
 	ticker := time.NewTicker(30 * time.Second)
@@ -113,6 +118,7 @@ func Run(ctx context.Context, n Notifiers) {
 			checkPortMonitors(tickCtx, n)
 			checkDNSMonitors(tickCtx, n)
 			retryAlerts(tickCtx, n)
+			remindOnboarding(tickCtx, n)
 			MarkTickFinished(time.Now())
 		}
 	}

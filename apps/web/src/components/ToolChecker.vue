@@ -6,7 +6,7 @@ import Input from '@/components/ui/Input.vue'
 import StatusLabel from '@/components/StatusLabel.vue'
 import { trackToolCheck } from '@/lib/analytics'
 import { domainStageLabels, expiryStatus, runToolCheck } from '@/lib/toolCheck'
-import { readSignUpMonitor, signUpMonitorLink } from '@/lib/signUpMonitor'
+import { type IntentType, cleanTarget, intentQuery } from '@/lib/monitorIntent'
 
 // The form and result of a free checker (PRD free-tools): one input, one
 // live check, and under the result an offer to monitor it.
@@ -33,6 +33,18 @@ const value = ref('')
 const checking = ref(false)
 const result = ref<ExpiryResult | null>(null)
 const error = ref('')
+// The value whose result is shown, handed to sign-up with the monitor type.
+const checked = ref('')
+
+// Sign-up carries the host or domain just checked, as the API read it (or as
+// typed, where the result doesn't echo it), so the new account starts with
+// that monitor (lib/monitorIntent.ts).
+const signUpLink = computed(() => {
+  const type = props.tool as IntentType
+  const read = result.value?.domain ?? result.value?.host
+  const target = cleanTarget(type, typeof read === 'string' ? read : checked.value)
+  return target ? { path: '/sign-up', query: intentQuery({ type, target }) } : '/sign-up'
+})
 
 async function check() {
   if (!value.value.trim() || checking.value) return
@@ -40,19 +52,14 @@ async function check() {
   error.value = ''
   result.value = null
   const outcome = await runToolCheck<ExpiryResult>(props.endpoint, props.param, value.value)
-  if (outcome.ok) result.value = outcome.data
+  if (outcome.ok) {
+    result.value = outcome.data
+    checked.value = value.value
+  }
   else error.value = outcome.message
   trackToolCheck(props.tool, outcome.ok)
   checking.value = false
 }
-
-// Sign-up carries the host or domain just checked, as the API read it, so the
-// new account starts with its monitor.
-const signUpLink = computed(() => {
-  const target = result.value?.domain ?? result.value?.host
-  const monitor = readSignUpMonitor({ monitor: typeof target === 'string' ? target : null, type: props.tool })
-  return monitor ? signUpMonitorLink(monitor) : '/sign-up'
-})
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })

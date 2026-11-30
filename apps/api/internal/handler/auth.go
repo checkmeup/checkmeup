@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -256,6 +257,14 @@ func (h *AuthHandler) SignUp(w http.ResponseWriter, r *http.Request) {
 	if !h.finalizeSignUp(w, r, tx, user) {
 		return
 	}
+
+	// The welcome email (PRD onboarding) goes out apart from the response:
+	// sign-up doesn't wait on Resend, and a failed send only logs.
+	go func(to string) {
+		if err := h.mailer.SendWelcome(to, h.cfg.AppURL); err != nil {
+			slog.Warn("welcome email failed", "err", err)
+		}
+	}(user.Email)
 
 	respond.JSON(w, http.StatusCreated, toUserResponse(user))
 }

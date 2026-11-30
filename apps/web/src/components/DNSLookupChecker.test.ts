@@ -2,7 +2,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import DNSLookupChecker from './DNSLookupChecker.vue'
 
-const RouterLinkStub = { name: 'RouterLink', props: ['to'], template: '<a :href="to"><slot /></a>' }
+// Renders a route object as its URL, so a test can read the hand-off query.
+const RouterLinkStub = {
+  name: 'RouterLink',
+  props: ['to'],
+  computed: {
+    href(this: { to: string | { path: string; query: Record<string, string> } }) {
+      return typeof this.to === 'string' ? this.to : `${this.to.path}?${new URLSearchParams(this.to.query)}`
+    },
+  },
+  template: '<a :href="href"><slot /></a>',
+}
 
 async function lookUp(body: unknown, status = 200) {
   const fetch = vi.fn((_url: string) =>
@@ -44,7 +54,7 @@ describe('DNSLookupChecker', () => {
       ['TXT', 'v=spf1 -all'],
       ['NS', 'DNS lookup timeout'],
     ])
-    expect(wrapper.find('a[href="/sign-up"]').text()).toContain('Monitor it free')
+    expect(wrapper.find('a[href="/sign-up?monitor=dns&target=example.com"]').text()).toContain('Monitor it free')
   })
 
   it('shows why a lookup failed instead of a result', async () => {

@@ -17,16 +17,14 @@ By 2026-12-15, eight weeks after launch, Search Console shows impressions for no
 - `/tools/ssl-checker`: enter a hostname, see the certificate's expiry date, days left and issuer, or why the check failed.
 - `/tools/domain-expiry-checker`: enter a domain, see its expiry date, days left, registrar and, where the registry lists the domain's status, its lifecycle stage (active, grace period, redemption, pending delete), or why the lookup failed; the same RDAP-then-WHOIS lookup a domain monitor uses (ADR domain-lookups).
 - `/tools/dns-lookup` (added 2026-10-31): enter a hostname, see its A, AAAA, CNAME, MX (with preference), TXT and NS records at once through the resolver DNS monitors use, each type's own failure reason, or why the lookup failed.
-- No sign-up needed. Under each result, a link to sign up and monitor it automatically.
-- The SSL and domain checkers' link carries the host or domain just checked, as the API read it, to sign-up (`/sign-up?monitor=example.com&type=domain`, added 2026-11-30, Inbox "Free checker visitors don't sign up"): the form says what it will watch, and the account starts with that monitor, on the org's default channels.
+- No sign-up needed. Under each result, a link to sign up and monitor it.
+- The link carries what was just checked, the host or domain as the API read it, to sign-up (`/sign-up?monitor=domain&target=example.com`, added 2026-11-30, Inbox "Free checker visitors don't sign up"). For the SSL and domain checkers the form says what it will watch, and the account starts with that monitor, on the org's default channels; if it can't be created, or for the DNS lookup and cron expression, the dashboard offers it as a prefilled form (PRD onboarding).
 - Every page prerendered, with its own title, description and `<h1>`, listed in `sitemap.xml` and linked from the site footer.
 - `/tools/domain-expiry-checker` (added 2026-11-03) answers the questions searchers ask around expiry (how to check, what happens after, why a lapsed domain shows next year's date, why some TLDs show none), marked up as FAQPage JSON-LD, since it draws most of the site's search impressions.
 - `/tools/cron-expression` (added 2026-11-21): enter a 5-field cron expression, see what it means in plain English and its next five run times in UTC, which a cron monitor uses, and in the visitor's own time zone, or why it isn't valid. The result follows the input as the visitor types, read by the API with the cron monitor's own schedule parser. Common expressions fill the input in one click: `*/5 * * * *`, `0 * * * *`, `0 0 * * *`, `0 9 * * 1-5`, `0 0 * * 0`, `0 0 1 * *`. It leads to cron monitoring, the product's core, where the other tools lead to SSL, domain and DNS monitors.
 
 ## Non-goals
 
-- Carrying the DNS lookup's host or the cron expression into sign-up, or prefilling a monitor form.
-- Carrying the checked host through sign-in, for a visitor who already has an account.
 - A port checker (Inbox "Free tools without sign-up").
 - Building a cron expression from dropdowns; 6-field (seconds) or Quartz syntax; a `CRON_TZ=` prefix; `@hourly`-style shortcuts; and `every 1h` intervals, which a cron monitor takes but no searcher types.
 - Choosing a time zone other than UTC and the visitor's own.
@@ -73,17 +71,20 @@ By 2026-12-15, eight weeks after launch, Search Console shows impressions for no
   → test: apps/api/internal/handler/tools_test.go "TestCheckSSL_AFailedCheckGivesItsReason"
 - Each result shows a sign-up link offering to monitor it.
   → test: apps/web/src/components/ToolChecker.test.ts "shows the expiry, days left and registrar, with an offer to monitor it"
-- The SSL and domain checkers' sign-up link carries the host or domain as the API read it (lowercased, without scheme or path) and the monitor type.
+- A checker's sign-up link carries the monitor type and the host or domain as the API read it (lowercased, without scheme or path).
   → test: apps/web/src/components/ToolChecker.test.ts "hands the domain just checked on to sign-up"
   → test: apps/web/src/components/ToolChecker.test.ts "hands on the host as the API read it, not the URL typed"
 - Sign-up with a handed-on host says which certificate or domain it will watch, and right after the account creates that SSL or domain monitor and opens its page.
   → test: apps/web/src/views/SignUpView.test.ts "says which domain it will watch"
   → test: apps/web/src/views/SignUpView.test.ts "creates the domain monitor right after the account and opens it"
   → test: apps/web/src/views/SignUpView.test.ts "creates the SSL monitor right after the account and opens it"
-- A monitor that can't be created still leaves the new account on the dashboard; a handed-on value that isn't a hostname, or of another type, is ignored.
-  → test: apps/web/src/views/SignUpView.test.ts "still opens the dashboard when the monitor cannot be created"
+- A monitor that can't be created still leaves the new account on the dashboard, which offers it prefilled; a handed-on value that isn't a hostname, or of an unknown type, is ignored.
+  → test: apps/web/src/views/SignUpView.test.ts "opens the dashboard with the hand-off when the monitor cannot be created"
   → test: apps/web/src/views/SignUpView.test.ts "ignores a monitor that is not a hostname or of an unknown type"
-  → test: apps/web/src/lib/signUpMonitor.test.ts "reads anything else as no monitor"
+  → test: apps/web/src/lib/monitorIntent.test.ts "refuses what is not a hostname"
+- The DNS and cron hand-offs go on to the dashboard instead (PRD onboarding).
+  → test: apps/web/src/views/SignUpView.test.ts "carries a DNS or cron checker's hand-off on to the dashboard"
+  → test: apps/web/src/lib/signUpMonitor.test.ts "creates an SSL or domain monitor, and leaves DNS and cron to the dashboard"
 - Fetching any tool page without JavaScript returns its `<h1>`, title, description and Open Graph tags; all are in `sitemap.xml`.
   → test: apps/web/scripts/prerender.test.ts "serves every free checker with their <h1>, title, description and Open Graph tags"
   → test: apps/web/scripts/generate-sitemap.test.ts "lists every free checker"

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import { trackToolCheck } from '@/lib/analytics'
 import { runToolCheck } from '@/lib/toolCheck'
+import { cleanTarget } from '@/lib/monitorIntent'
 import { commonCronExpressions } from '@/content/cronExpression'
 
 // The input and result of the free cron explainer (PRD free-tools): the API
@@ -23,6 +24,12 @@ const value = ref(commonCronExpressions[0])
 const result = ref<CronResult | null>(null)
 const error = ref('')
 const localZone = ref('')
+// Sign-up carries the expression just explained, so the first monitor comes
+// prefilled with it.
+const signUpLink = computed(() => {
+  const target = result.value ? cleanTarget('cron', result.value.expression) : ''
+  return target ? { path: '/sign-up', query: { monitor: 'cron', target } } : '/sign-up'
+})
 let timer: ReturnType<typeof setTimeout> | undefined
 let latest = 0
 let asked = ''
@@ -139,7 +146,7 @@ function inLocal(run: string) {
           Get an alert when a job on this schedule doesn't run.
         </p>
         <RouterLink
-          to="/sign-up"
+          :to="signUpLink"
           class="rounded-[10px] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Monitor it free →

@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useConsent } from '@/lib/consent'
 import { trackPageview } from '@/lib/analytics'
 import { routes } from './routes'
+import { intentQuery, parseMonitorIntent } from '@/lib/monitorIntent'
 
 export { routes } from './routes'
 
@@ -44,7 +45,8 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.guest && auth.isAuthenticated) {
-    return { name: 'dashboard' }
+    // Already signed in: a free checker's hand-off still reaches the dashboard.
+    return { name: 'dashboard', query: intentQuery(parseMonitorIntent(to.query)) }
   }
 
   if (to.name === 'home' && auth.isAuthenticated) {

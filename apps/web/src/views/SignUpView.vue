@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import Button from '@/components/ui/Button.vue'
@@ -7,16 +7,19 @@ import Input from '@/components/ui/Input.vue'
 import Label from '@/components/ui/Label.vue'
 import { api, ApiError } from '@/api/client'
 import { trackSignUp } from '@/lib/analytics'
-import { createSignUpMonitor, readSignUpMonitor, signUpMonitorLabel } from '@/lib/signUpMonitor'
+import { createSignUpMonitor, createsOnSignUp, signUpMonitorLabel } from '@/lib/signUpMonitor'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
+import { intentQuery, parseMonitorIntent } from '@/lib/monitorIntent'
 
 const router = useRouter()
 const route = useRoute()
+// A free checker's hand-off (lib/monitorIntent.ts). An SSL certificate or a
+// domain is created right after the account; a DNS host or cron expression
+// is kept through sign-up so the dashboard offers its prefilled form.
+const intent = computed(() => parseMonitorIntent(route.query))
+const creates = computed(() => (intent.value && createsOnSignUp(intent.value) ? intent.value : null))
 const auth = useAuthStore()
-
-// The host or domain a free checker handed on, created right after the account.
-const monitor = readSignUpMonitor(route.query)
 
 const email = ref('')
 const password = ref('')
@@ -43,7 +46,9 @@ async function submit() {
     })
     auth.setUser(user)
     trackSignUp()
-    router.push(monitor ? await createSignUpMonitor(monitor) : { name: 'dashboard' })
+    router.push(
+      creates.value ? await createSignUpMonitor(creates.value) : { name: 'dashboard', query: intentQuery(intent.value) },
+    )
   } catch (err) {
     if (err instanceof ApiError && err.status === 409) {
       error.value = 'An account with this email already exists.'
@@ -60,8 +65,12 @@ async function submit() {
   <AuthLayout>
     <div class="space-y-1">
       <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-[var(--text-strong)]">Create account</h1>
-      <p v-if="monitor" class="text-sm text-[var(--text-dim)]">
-        We'll watch {{ signUpMonitorLabel(monitor) }} and email you before it expires.
+      <p v-if="creates" class="text-sm text-[var(--text-dim)]">
+        We'll watch {{ signUpMonitorLabel(creates) }} and email you before it expires.
+      </p>
+      <p v-else-if="intent" class="text-sm text-[var(--text-dim)]">
+        Free, no card. Next, you'll set up the monitor for
+        <span class="font-medium text-[var(--text-strong)]">{{ intent.target }}</span>.
       </p>
       <p v-else class="text-sm text-[var(--text-dim)]">Start monitoring your services for free.</p>
     </div>
@@ -114,7 +123,7 @@ async function submit() {
 
     <p class="text-center text-sm text-[var(--text-muted)]">
       Already have an account?
-      <RouterLink to="/sign-in" class="font-medium text-[var(--accent)]">
+      <RouterLink :to="{ path: '/sign-in', query: intentQuery(intent) }" class="font-medium text-[var(--accent)]">
         Sign in
       </RouterLink>
     </p>

@@ -2,14 +2,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import ToolChecker from './ToolChecker.vue'
 
-// Renders a location object as the URL the router would build from it.
+// Renders a route object as its URL, so a test can read the hand-off query.
 const RouterLinkStub = {
   name: 'RouterLink',
   props: ['to'],
   computed: {
-    href(): string {
-      const to = (this as unknown as { to: string | { path: string; query: Record<string, string> } }).to
-      return typeof to === 'string' ? to : `${to.path}?${new URLSearchParams(to.query)}`
+    href(this: { to: string | { path: string; query: Record<string, string> } }) {
+      return typeof this.to === 'string'
+        ? this.to
+        : `${this.to.path}?${new URLSearchParams(this.to.query)}`
     },
   },
   template: '<a :href="href"><slot /></a>',
@@ -72,20 +73,25 @@ describe('ToolChecker', () => {
     })
 
     expect(wrapper.find('a[href^="/sign-up"]').attributes('href')).toBe(
-      '/sign-up?monitor=example.com&type=domain',
+      '/sign-up?monitor=domain&target=example.com',
     )
   })
 
   it('hands on the host as the API read it, not the URL typed', async () => {
     const wrapper = await checkDomain(
-      { host: 'www.example.com', expiresAt: '2027-06-01T00:00:00Z', daysLeft: 80, issuer: "Let's Encrypt" },
+      {
+        host: 'www.example.com',
+        expiresAt: '2027-06-01T00:00:00Z',
+        daysLeft: 80,
+        issuer: "Let's Encrypt",
+      },
       200,
       'ssl',
       'https://WWW.example.com/pricing',
     )
 
     expect(wrapper.find('a[href^="/sign-up"]').attributes('href')).toBe(
-      '/sign-up?monitor=www.example.com&type=ssl',
+      '/sign-up?monitor=ssl&target=www.example.com',
     )
   })
 

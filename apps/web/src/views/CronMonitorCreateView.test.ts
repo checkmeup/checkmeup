@@ -5,9 +5,11 @@ import CronMonitorCreateView from './CronMonitorCreateView.vue'
 
 const pushMock = vi.fn()
 
+const routeQuery: Record<string, string> = {}
+
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: pushMock }),
-  useRoute: () => ({ params: {} }),
+  useRoute: () => ({ params: {}, query: routeQuery }),
   RouterLink: { name: 'RouterLink', template: '<a><slot /></a>' },
 }))
 
@@ -66,9 +68,19 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks()
+  delete routeQuery.target
 })
 
 describe('CronMonitorCreateView', () => {
+  it("prefills the schedule from a free checker's hand-off", () => {
+    routeQuery.target = '0 3 * * *'
+    const wrapper = mount(CronMonitorCreateView, {
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+
+    expect((wrapper.find('#schedule').element as HTMLInputElement).value).toBe('0 3 * * *')
+  })
+
   it('renders the form with default field values', () => {
     const wrapper = mount(CronMonitorCreateView, {
       global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },

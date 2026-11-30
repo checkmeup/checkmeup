@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import MonitorFormPage from '@/components/MonitorFormPage.vue'
 import CronMonitorForm from '@/components/CronMonitorForm.vue'
 import { monitorsApi } from '@/api/monitors'
 import { ApiError } from '@/api/client'
+import { prefillTarget } from '@/lib/monitorIntent'
 import {
   createCronMonitorFormState,
   cronMonitorFormPayload,
@@ -13,11 +14,16 @@ import {
 } from '@/lib/cronMonitorForm'
 
 const router = useRouter()
+const route = useRoute()
 
 const form = ref(createCronMonitorFormState())
 const submitting = ref(false)
 const error = ref('')
 const limitReached = ref(false)
+
+// Prefilled from a free checker's hand-off (lib/monitorIntent.ts).
+const prefill = prefillTarget('cron', route.query)
+if (prefill) form.value.schedule = prefill
 
 async function submit() {
   limitReached.value = false

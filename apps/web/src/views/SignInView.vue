@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
@@ -8,8 +8,13 @@ import Label from '@/components/ui/Label.vue'
 import { api, ApiError } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
+import { intentQuery, parseMonitorIntent } from '@/lib/monitorIntent'
 
 const router = useRouter()
+const route = useRoute()
+// A free checker's hand-off (lib/monitorIntent.ts): kept through sign-up so
+// the dashboard can offer to monitor what was just checked.
+const intent = computed(() => parseMonitorIntent(route.query))
 const auth = useAuthStore()
 
 const email = ref('')
@@ -26,7 +31,7 @@ async function submit() {
       password: password.value,
     })
     auth.setUser(user)
-    router.push({ name: 'dashboard' })
+    router.push({ name: 'dashboard', query: intentQuery(intent.value) })
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) {
       error.value = 'Incorrect email or password.'
@@ -88,7 +93,7 @@ async function submit() {
 
     <p class="text-center text-sm text-[var(--text-muted)]">
       No account?
-      <RouterLink to="/sign-up" class="font-medium text-[var(--accent)]">
+      <RouterLink :to="{ path: '/sign-up', query: intentQuery(intent) }" class="font-medium text-[var(--accent)]">
         Sign up
       </RouterLink>
     </p>

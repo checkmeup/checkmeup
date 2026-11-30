@@ -1,16 +1,51 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AddMonitorMenu from '@/components/AddMonitorMenu.vue'
 import AttentionPanel from '@/components/AttentionPanel.vue'
 import MonitorsTable, { type MonitorFilter } from '@/components/MonitorsTable.vue'
 import UpcomingExpirationsCard from '@/components/UpcomingExpirationsCard.vue'
+import OnboardingSteps from '@/components/OnboardingSteps.vue'
 import { useMonitorRows } from '@/composables/useMonitorRows'
 import { useProjects } from '@/composables/useProjects'
 import { useBilling } from '@/composables/useBilling'
+import { useStatusPages } from '@/composables/useStatusPages'
+import { parseMonitorIntent } from '@/lib/monitorIntent'
 
 const { rows, isPending } = useMonitorRows()
 const { data: billingInfo } = useBilling()
+const { data: statusPages } = useStatusPages()
+
+// A free checker's hand-off, carried through sign-up (lib/monitorIntent.ts).
+const route = useRoute()
+const intent = computed(() => parseMonitorIntent(route.query))
+
+// Hiding the status-page step is this browser's own choice, so it lives in
+// localStorage, which can throw or come back empty (private windows).
+const DISMISS_KEY = 'checkmeup:onboarding-dismissed'
+function readDismissed() {
+  try {
+    return localStorage.getItem(DISMISS_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+const dismissed = ref(readDismissed())
+function dismiss() {
+  dismissed.value = true
+  try {
+    localStorage.setItem(DISMISS_KEY, '1')
+  } catch {
+    // Hidden for this visit only.
+  }
+}
+
+// With monitors, the steps stay until the org has a status page; the list
+// must have loaded, or every dashboard would flash the card.
+const showStatusPageStep = computed(
+  () => !dismissed.value && statusPages.value?.length === 0,
+)
 
 const filter = ref<MonitorFilter>('all')
 const project = ref<string | null>(null)
@@ -73,23 +108,8 @@ const facts = computed(() => {
     <div class="mx-auto flex max-w-[1200px] flex-col gap-12 px-4 pt-10 pb-20 md:px-6 md:pt-14">
       <p v-if="isPending" class="text-sm text-[var(--text-dim)]">Loading…</p>
 
-      <!-- No monitors yet -->
-      <section
-        v-else-if="rows.length === 0"
-        class="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--border)] pb-12"
-      >
-        <div class="flex max-w-[640px] flex-col gap-3">
-          <h1
-            class="text-[34px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[44px]"
-          >
-            Nothing to watch yet.
-          </h1>
-          <p class="text-base text-[var(--text-dim)]">
-            No monitors yet. Add a cron, uptime, SSL, domain, port, or DNS monitor to get started.
-          </p>
-        </div>
-        <AddMonitorMenu />
-      </section>
+      <!-- No monitors yet: the two onboarding steps stand in for the dashboard -->
+      <OnboardingSteps v-else-if="rows.length === 0" :has-monitor="false" :intent="intent" />
 
       <template v-else>
         <section class="flex flex-wrap items-end justify-between gap-6">
@@ -104,6 +124,13 @@ const facts = computed(() => {
           </div>
           <AddMonitorMenu />
         </section>
+
+        <OnboardingSteps
+          v-if="showStatusPageStep"
+          :has-monitor="true"
+          :intent="null"
+          @dismiss="dismiss"
+        />
 
         <AttentionPanel :rows="problems" :projects="projects" />
 
