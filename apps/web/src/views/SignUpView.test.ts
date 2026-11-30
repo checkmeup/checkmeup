@@ -4,10 +4,11 @@ import SignUpView from './SignUpView.vue'
 import { findFaqCategory } from '@/faq/faqs'
 
 const pushMock = vi.fn()
+let routeQuery: Record<string, string> = {}
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: pushMock }),
-  useRoute: () => ({ params: {}, query: {} }),
+  useRoute: () => ({ params: {}, query: routeQuery }),
 }))
 
 vi.mock('@/layouts/AuthLayout.vue', () => ({
@@ -61,6 +62,7 @@ async function fillForm(
 
 beforeEach(() => {
   authStoreMock.user = null
+  routeQuery = {}
 })
 
 afterEach(() => {
@@ -210,5 +212,110 @@ describe('SignUpView', () => {
     const link = wrapper.find('a[href="/faq#getting-started"]')
     expect(link.exists()).toBe(true)
     expect(findFaqCategory('getting-started')?.label).toBe('Getting started')
+  })
+
+  describe('with a monitor handed on from a free checker', () => {
+    const user = {
+      id: 'u1',
+      email: 'a@b.com',
+      orgId: 'o1',
+      termsVersion: '1',
+      termsAcceptedAt: '2026-06-01',
+      needsTermsAcceptance: false,
+    }
+
+    async function signUp() {
+      const wrapper = mount(SignUpView, {
+        global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+      })
+      await fillForm(wrapper, 'a@b.com', 'password123')
+      await wrapper.find('form').trigger('submit.prevent')
+      await flushPromises()
+      return wrapper
+    }
+
+    it('says which domain it will watch', () => {
+      routeQuery = { monitor: 'example.com', type: 'domain' }
+      const wrapper = mount(SignUpView, {
+        global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+      })
+
+      expect(wrapper.text()).toContain("We'll watch the domain example.com")
+      expect(wrapper.text()).not.toContain('Start monitoring your services for free.')
+    })
+
+    it('says which certificate it will watch', () => {
+      routeQuery = { monitor: 'www.example.com', type: 'ssl' }
+      const wrapper = mount(SignUpView, {
+        global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+      })
+
+      expect(wrapper.text()).toContain("We'll watch the SSL certificate of www.example.com")
+    })
+
+    it('creates the domain monitor right after the account and opens it', async () => {
+      routeQuery = { monitor: 'example.com', type: 'domain' }
+      postMock.mockResolvedValueOnce(user).mockResolvedValueOnce({ id: 'm1' })
+
+      await signUp()
+
+      expect(postMock).toHaveBeenNthCalledWith(2, '/api/v1/monitors/domain/', {
+        name: 'example.com',
+        domain: 'example.com',
+      })
+      expect(pushMock).toHaveBeenCalledExactlyOnceWith({
+        name: 'domain-monitor-detail',
+        params: { id: 'm1' },
+      })
+      expect(trackSignUpMock).toHaveBeenCalledOnce()
+    })
+
+    it('creates the SSL monitor right after the account and opens it', async () => {
+      routeQuery = { monitor: 'www.example.com', type: 'ssl' }
+      postMock.mockResolvedValueOnce(user).mockResolvedValueOnce({ id: 'm2' })
+
+      await signUp()
+
+      expect(postMock).toHaveBeenNthCalledWith(2, '/api/v1/monitors/ssl/', {
+        name: 'www.example.com',
+        hostname: 'www.example.com',
+      })
+      expect(pushMock).toHaveBeenCalledExactlyOnceWith({
+        name: 'ssl-monitor-detail',
+        params: { id: 'm2' },
+      })
+    })
+
+    it('still opens the dashboard when the monitor cannot be created', async () => {
+      routeQuery = { monitor: 'www.example.com', type: 'domain' }
+      postMock
+        .mockResolvedValueOnce(user)
+        .mockRejectedValueOnce(new ApiError(400, 'enter an apex domain', 'bad_request'))
+
+      const wrapper = await signUp()
+
+      expect(authStoreMock.setUser).toHaveBeenCalledExactlyOnceWith(user)
+      expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard' })
+      expect(wrapper.text()).not.toContain('Something went wrong')
+    })
+
+    it('ignores a monitor that is not a hostname or of an unknown type', async () => {
+      for (const query of [
+        { monitor: 'not a host', type: 'domain' },
+        { monitor: 'example.com', type: 'uptime' },
+        { monitor: 'localhost', type: 'ssl' },
+      ]) {
+        routeQuery = query
+        postMock.mockResolvedValueOnce(user)
+
+        const wrapper = await signUp()
+
+        expect(wrapper.text()).toContain('Start monitoring your services for free.')
+        expect(postMock).toHaveBeenCalledOnce()
+        expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard' })
+        vi.clearAllMocks()
+        wrapper.unmount()
+      }
+    })
   })
 })

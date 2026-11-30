@@ -2,13 +2,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import ToolChecker from './ToolChecker.vue'
 
-const RouterLinkStub = { name: 'RouterLink', props: ['to'], template: '<a :href="to"><slot /></a>' }
+// Renders a location object as the URL the router would build from it.
+const RouterLinkStub = {
+  name: 'RouterLink',
+  props: ['to'],
+  computed: {
+    href(): string {
+      const to = (this as unknown as { to: string | { path: string; query: Record<string, string> } }).to
+      return typeof to === 'string' ? to : `${to.path}?${new URLSearchParams(to.query)}`
+    },
+  },
+  template: '<a :href="href"><slot /></a>',
+}
 
-function mountChecker() {
+function mountChecker(tool = 'domain') {
   return mount(ToolChecker, {
     props: {
-      tool: 'domain',
-      endpoint: '/api/v1/tools/domain',
+      tool,
+      endpoint: `/api/v1/tools/${tool}`,
       param: 'domain',
       inputLabel: 'Domain',
       placeholder: 'example.com',
@@ -20,13 +31,13 @@ function mountChecker() {
   })
 }
 
-async function checkDomain(body: unknown, status = 200) {
+async function checkDomain(body: unknown, status = 200, tool = 'domain', input = 'example.com') {
   vi.stubGlobal(
     'fetch',
     vi.fn(() => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(body) })),
   )
-  const wrapper = mountChecker()
-  await wrapper.find('input').setValue('example.com')
+  const wrapper = mountChecker(tool)
+  await wrapper.find('input').setValue(input)
   await wrapper.find('form').trigger('submit')
   await flushPromises()
   return wrapper
@@ -49,7 +60,33 @@ describe('ToolChecker', () => {
     expect(wrapper.text()).toContain('June 1, 2027')
     expect(wrapper.text()).toContain('Example Registrar')
     expect(wrapper.text()).toContain('Get an alert before this domain expires.')
-    expect(wrapper.find('a[href="/sign-up"]').text()).toContain('Monitor it free')
+    expect(wrapper.find('a[href^="/sign-up"]').text()).toContain('Monitor it free')
+  })
+
+  it('hands the domain just checked on to sign-up', async () => {
+    const wrapper = await checkDomain({
+      domain: 'example.com',
+      expiresAt: '2027-06-01T00:00:00Z',
+      daysLeft: 200,
+      registrar: 'Example Registrar',
+    })
+
+    expect(wrapper.find('a[href^="/sign-up"]').attributes('href')).toBe(
+      '/sign-up?monitor=example.com&type=domain',
+    )
+  })
+
+  it('hands on the host as the API read it, not the URL typed', async () => {
+    const wrapper = await checkDomain(
+      { host: 'www.example.com', expiresAt: '2027-06-01T00:00:00Z', daysLeft: 80, issuer: "Let's Encrypt" },
+      200,
+      'ssl',
+      'https://WWW.example.com/pricing',
+    )
+
+    expect(wrapper.find('a[href^="/sign-up"]').attributes('href')).toBe(
+      '/sign-up?monitor=www.example.com&type=ssl',
+    )
   })
 
   it("shows a domain's lifecycle stage when the registry lists one", async () => {
@@ -90,6 +127,6 @@ describe('ToolChecker', () => {
     )
 
     expect(wrapper.find('[role="alert"]').text()).toBe('domain not found in registry (whois)')
-    expect(wrapper.find('a[href="/sign-up"]').exists()).toBe(false)
+    expect(wrapper.find('a[href^="/sign-up"]').exists()).toBe(false)
   })
 })

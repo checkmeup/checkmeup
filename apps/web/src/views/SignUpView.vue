@@ -1,17 +1,22 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import Label from '@/components/ui/Label.vue'
 import { api, ApiError } from '@/api/client'
 import { trackSignUp } from '@/lib/analytics'
+import { createSignUpMonitor, readSignUpMonitor, signUpMonitorLabel } from '@/lib/signUpMonitor'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
+
+// The host or domain a free checker handed on, created right after the account.
+const monitor = readSignUpMonitor(route.query)
 
 const email = ref('')
 const password = ref('')
@@ -38,7 +43,7 @@ async function submit() {
     })
     auth.setUser(user)
     trackSignUp()
-    router.push({ name: 'dashboard' })
+    router.push(monitor ? await createSignUpMonitor(monitor) : { name: 'dashboard' })
   } catch (err) {
     if (err instanceof ApiError && err.status === 409) {
       error.value = 'An account with this email already exists.'
@@ -55,7 +60,10 @@ async function submit() {
   <AuthLayout>
     <div class="space-y-1">
       <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-[var(--text-strong)]">Create account</h1>
-      <p class="text-sm text-[var(--text-dim)]">Start monitoring your services for free.</p>
+      <p v-if="monitor" class="text-sm text-[var(--text-dim)]">
+        We'll watch {{ signUpMonitorLabel(monitor) }} and email you before it expires.
+      </p>
+      <p v-else class="text-sm text-[var(--text-dim)]">Start monitoring your services for free.</p>
     </div>
 
     <form class="space-y-4" @submit.prevent="submit">

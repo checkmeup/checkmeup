@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import StatusLabel from '@/components/StatusLabel.vue'
 import { trackToolCheck } from '@/lib/analytics'
 import { domainStageLabels, expiryStatus, runToolCheck } from '@/lib/toolCheck'
+import { readSignUpMonitor, signUpMonitorLink } from '@/lib/signUpMonitor'
 
 // The form and result of a free checker (PRD free-tools): one input, one
 // live check, and under the result an offer to monitor it.
@@ -45,6 +46,14 @@ async function check() {
   checking.value = false
 }
 
+// Sign-up carries the host or domain just checked, as the API read it, so the
+// new account starts with its monitor.
+const signUpLink = computed(() => {
+  const target = result.value?.domain ?? result.value?.host
+  const monitor = readSignUpMonitor({ monitor: typeof target === 'string' ? target : null, type: props.tool })
+  return monitor ? signUpMonitorLink(monitor) : '/sign-up'
+})
+
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 }
@@ -79,7 +88,7 @@ function formatDate(iso: string) {
       <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] bg-[var(--surface-raised)] p-4">
         <p class="flex-1 text-sm text-[var(--text-dim)]">{{ monitorCta }}</p>
         <RouterLink
-          to="/sign-up"
+          :to="signUpLink"
           class="rounded-[10px] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Monitor it free →
