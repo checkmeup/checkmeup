@@ -3,13 +3,14 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
 import BillingView from './BillingView.vue'
 
-const { routerReplaceMock } = vi.hoisted(() => ({
+const { routerReplaceMock, routeQuery } = vi.hoisted(() => ({
   routerReplaceMock: vi.fn(),
+  routeQuery: { value: {} as Record<string, string> },
 }))
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ replace: routerReplaceMock }),
-  useRoute: () => ({ query: {} }),
+  useRoute: () => ({ query: routeQuery.value }),
   RouterLink: { name: 'RouterLink', template: '<a><slot /></a>' },
 }))
 
@@ -114,6 +115,7 @@ function findButtonByText(wrapper: ReturnType<typeof mount>, text: string) {
 }
 
 beforeEach(() => {
+  routeQuery.value = {}
   infoData.value = null
   infoPending.value = false
   infoError.value = null
@@ -291,5 +293,40 @@ describe('BillingView', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Network error')
+  })
+
+  it('opens Solo checkout straight away when an in-app offer links with ?upgrade=solo', async () => {
+    vi.stubEnv('VITE_PADDLE_CLIENT_TOKEN', 'test-client-token')
+    routeQuery.value = { upgrade: 'solo' }
+    infoData.value = { ...hobbyInfo }
+    createCheckoutMock.mockResolvedValueOnce({ transactionId: 'txn_01offer' })
+    mount(BillingView)
+    await flushPromises()
+
+    expect(routerReplaceMock).toHaveBeenCalledWith({ query: {} })
+    expect(createCheckoutMock).toHaveBeenCalledExactlyOnceWith('solo', 'monthly')
+    expect(checkoutOpenMock).toHaveBeenCalledOnce()
+  })
+
+  it('waits for billing info before opening the requested checkout', async () => {
+    vi.stubEnv('VITE_PADDLE_CLIENT_TOKEN', 'test-client-token')
+    routeQuery.value = { upgrade: 'solo' }
+    createCheckoutMock.mockResolvedValueOnce({ transactionId: 'txn_01offer' })
+    mount(BillingView)
+    await flushPromises()
+    expect(createCheckoutMock).not.toHaveBeenCalled()
+
+    infoData.value = { ...hobbyInfo }
+    await flushPromises()
+    expect(createCheckoutMock).toHaveBeenCalledExactlyOnceWith('solo', 'monthly')
+  })
+
+  it('ignores ?upgrade= for a plan the org already has or is above', async () => {
+    routeQuery.value = { upgrade: 'solo' }
+    infoData.value = { ...hobbyInfo, plan: 'startup' }
+    mount(BillingView)
+    await flushPromises()
+
+    expect(createCheckoutMock).not.toHaveBeenCalled()
   })
 })

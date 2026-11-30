@@ -59,10 +59,10 @@ A user publishes a page with their monitors in a few minutes and can send client
   → test: apps/web/src/views/StatusPageEditView.test.ts "switches to the grid layout and submits it"
 - Unless branding is hidden, the footer reads "Powered by Checkmeup" and links "Get a free status page like this" to checkmeup.net, UTM-tagged (`utm_source=status_page`) so GA4 counts the visits and sign-ups it brings.
   → test: apps/api/internal/handler/status_public_test.go "TestStatusPublicServeHTTP/a page with no monitors renders the empty state"
-- On a paid plan, hiding branding removes the "Powered by Checkmeup" footer and its links; on Hobby the option is disabled with an upgrade hint and the API refuses it.
+- On a paid plan, hiding branding removes the "Powered by Checkmeup" footer and its links; on Hobby the option is disabled with the Solo offer beside it and the API refuses it.
   → test: apps/api/internal/handler/status_public_test.go "TestStatusPublicServeHTTP/ADR status-pages: hide_branding suppresses the footer's branding and FAQ/Terms/Privacy links"
   → test: apps/api/internal/handler/status_pages_test.go "TestUpdateStatusPage/ADR status-pages: hideBranding requires a paid plan"
-  → test: apps/web/src/views/StatusPageEditView.test.ts "disables the hide-branding checkbox on Hobby and shows an upgrade hint"
+  → test: apps/web/src/views/StatusPageEditView.test.ts "disables the hide-branding checkbox on Hobby and offers Solo beside it"
 - Deleting a page asks for confirmation and leaves its monitors in place.
   → test: apps/web/src/views/StatusPageDetailView.test.ts "deletes the page and navigates back to the list on confirm"
   → test: apps/api/internal/handler/status_pages_test.go "TestDeleteStatusPage/cross-tenant delete is a no-op, owner delete succeeds"

@@ -40,6 +40,11 @@ A user upgrades from the billing page in one checkout, and their new limits appl
   → test: apps/api/internal/handler/status_pages_test.go "TestCreateStatusPage/plan limit enforced at 1 status page on Hobby"
   → test: apps/api/internal/handler/uptime_monitors_test.go "TestCreateUptimeMonitor/an interval below the plan minimum is rejected, not silently clamped"
   → test: apps/web/src/views/CronMonitorCreateView.test.ts "shows an upgrade prompt when the plan limit is reached"
+- A Hobby org that already has its status page is offered Solo on the new-page form before filling it in, and in place of the 402 prompt; a Hobby org sees the same offer beside the disabled hide-branding option. The offer's button opens Solo's checkout directly (`/billing?upgrade=solo`).
+  → test: apps/web/src/views/StatusPageCreateView.test.ts "offers Solo up front when a Hobby org already has its one status page"
+  → test: apps/web/src/views/StatusPageCreateView.test.ts "offers Solo instead of a bare error when a Hobby create is refused with a 402"
+  → test: apps/web/src/views/StatusPageEditView.test.ts "disables the hide-branding checkbox on Hobby and offers Solo beside it"
+  → test: apps/web/src/views/BillingView.test.ts "opens Solo checkout straight away when an in-app offer links with ?upgrade=solo"
 - Choosing a plan opens Paddle's checkout overlay for that plan; with billing not configured, the page says so.
   → test: apps/web/src/views/BillingView.test.ts "starts checkout and opens the Paddle overlay with the returned transaction"
   → test: apps/web/src/views/BillingView.test.ts "shows a not-configured message when billing has not been activated"

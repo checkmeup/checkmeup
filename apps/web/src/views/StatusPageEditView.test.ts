@@ -182,6 +182,7 @@ describe('StatusPageEditView', () => {
 
     const checkbox = wrapper.find('input[type="checkbox"]')
     expect((checkbox.element as HTMLInputElement).disabled).toBe(false)
+    expect(wrapper.find('[data-testid="solo-offer"]').exists()).toBe(false)
     await checkbox.setValue(true)
     await wrapper.get('form').trigger('submit.prevent')
     await flushPromises()
@@ -195,13 +196,14 @@ describe('StatusPageEditView', () => {
     })
   })
 
-  it('disables the hide-branding checkbox on Hobby and shows an upgrade hint', () => {
+  it('disables the hide-branding checkbox on Hobby and offers Solo beside it', () => {
     billingData.value = { plan: 'hobby' }
     pageData.value = { ...page }
     const wrapper = mount(StatusPageEditView)
 
     const checkbox = wrapper.find('input[type="checkbox"]')
     expect((checkbox.element as HTMLInputElement).disabled).toBe(true)
-    expect(wrapper.text()).toContain('Hiding branding requires a paid plan')
+    expect(wrapper.find('[data-testid="solo-offer"]').text()).toContain('Upgrade to Solo · $9/mo')
+    expect(wrapper.text()).toContain('Show your clients your name, not ours')
   })
 })

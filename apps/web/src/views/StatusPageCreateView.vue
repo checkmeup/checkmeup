@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLayout from '@/layouts/AppLayout.vue'
 import Button from '@/components/ui/Button.vue'
@@ -8,6 +8,8 @@ import Label from '@/components/ui/Label.vue'
 import { statusPagesApi } from '@/api/statusPages'
 import { ApiError } from '@/api/client'
 import UpgradePrompt from '@/components/UpgradePrompt.vue'
+import SoloOffer from '@/components/SoloOffer.vue'
+import { useBilling } from '@/composables/useBilling'
 
 const router = useRouter()
 
@@ -20,6 +22,17 @@ const error = ref('')
 const limitReached = ref(false)
 const slugStatus = ref<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle')
 const slugMessage = ref('')
+
+// A Hobby org that already has its page is here for a second client: offer
+// Solo up front, before the form is filled in and refused with a 402.
+const { data: billingInfo } = useBilling()
+const onHobby = computed(() => billingInfo.value?.plan === 'hobby')
+const atPageLimit = computed(
+  () =>
+    onHobby.value &&
+    billingInfo.value!.statusPageLimit !== -1 &&
+    billingInfo.value!.statusPageCount >= billingInfo.value!.statusPageLimit,
+)
 
 let slugTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -121,6 +134,8 @@ async function submit() {
         </h1>
       </div>
 
+      <SoloOffer v-if="atPageLimit" reason="second-page" class="mb-8" />
+
       <form class="flex flex-col gap-6" @submit.prevent="submit">
         <div>
           <Label for="title">Page title</Label>
@@ -166,8 +181,11 @@ async function submit() {
           />
         </div>
 
-        <UpgradePrompt v-if="limitReached" :message="error" />
-        <p v-else-if="error" class="text-sm text-[var(--status-down)]">{{ error }}</p>
+        <SoloOffer v-if="limitReached && onHobby && !atPageLimit" reason="second-page" />
+        <UpgradePrompt v-else-if="limitReached && !onHobby" :message="error" />
+        <p v-else-if="error && !limitReached" class="text-sm text-[var(--status-down)]">
+          {{ error }}
+        </p>
 
         <div class="flex gap-3 pt-1">
           <Button

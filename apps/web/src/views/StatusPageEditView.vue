@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRouter, useRoute, RouterLink } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import AppLayout from '@/layouts/AppLayout.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
@@ -8,6 +8,7 @@ import Label from '@/components/ui/Label.vue'
 import { statusPagesApi } from '@/api/statusPages'
 import { useStatusPage } from '@/composables/useStatusPages'
 import { useBilling } from '@/composables/useBilling'
+import SoloOffer from '@/components/SoloOffer.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -148,11 +149,7 @@ async function submit() {
             <input v-model="hideBranding" type="checkbox" :disabled="hobbyPlanNoBrandingToggle" />
             Hide "Powered by Checkmeup" and FAQ/Terms/Privacy links on this page
           </label>
-          <p v-if="hobbyPlanNoBrandingToggle" class="mt-1 text-xs text-[var(--text-muted)]">
-            Hiding branding requires a paid plan —
-            <RouterLink to="/billing" class="underline text-[var(--accent)]">view plans</RouterLink
-            >.
-          </p>
+          <SoloOffer v-if="hobbyPlanNoBrandingToggle" reason="branding" class="mt-3" />
         </div>
 
         <p v-if="error" class="text-sm text-[var(--status-down)]">{{ error }}</p>

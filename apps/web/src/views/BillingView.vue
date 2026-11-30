@@ -173,6 +173,22 @@ async function upgrade(plan: string) {
   }
 }
 
+// An in-app offer (SoloOffer) links here with ?upgrade=<plan>: open that
+// plan's checkout as soon as billing info shows it is an upgrade, so the
+// offer is one click from Paddle's overlay. Monthly, like the offer's price.
+let requestedUpgrade = typeof route.query.upgrade === 'string' ? route.query.upgrade : ''
+if (requestedUpgrade) router.replace({ query: {} })
+watch(
+  upgradeOptions,
+  (options) => {
+    if (!requestedUpgrade || !info.value) return
+    const plan = requestedUpgrade
+    requestedUpgrade = ''
+    if ((options as string[]).includes(plan)) void upgrade(plan)
+  },
+  { immediate: true },
+)
+
 function confirmDowngrade() {
   if (downgradeTarget.value) downgrade(downgradeTarget.value)
 }

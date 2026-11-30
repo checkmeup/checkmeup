@@ -36,11 +36,29 @@ const { ApiError } = vi.hoisted(() => ({
 
 vi.mock('@/api/client', () => ({ ApiError }))
 
+const { billingData } = vi.hoisted(() => ({
+  billingData: { value: null as unknown },
+}))
+
+vi.mock('@/composables/useBilling', async () => {
+  const { ref } = await import('vue')
+  const data = ref<unknown>(null)
+  return {
+    useBilling: () => {
+      data.value = billingData.value
+      return { data }
+    },
+  }
+})
+
+const hobbyBilling = { plan: 'hobby', statusPageCount: 0, statusPageLimit: 1 }
+
 function findButtonByText(wrapper: ReturnType<typeof mount>, text: string) {
   return wrapper.findAll('button').find((b) => b.text() === text)
 }
 
 beforeEach(() => {
+  billingData.value = null
   vi.useFakeTimers()
   checkSlugMock.mockResolvedValue({ available: true, reason: '' })
 })
@@ -149,7 +167,8 @@ describe('StatusPageCreateView', () => {
     })
   })
 
-  it('shows an upgrade prompt when the plan limit is reached', async () => {
+  it('shows the generic upgrade prompt when a paid plan reaches its limit', async () => {
+    billingData.value = { plan: 'solo', statusPageCount: 3, statusPageLimit: 3 }
     createMock.mockRejectedValueOnce(
       new ApiError(402, 'Upgrade to add more status pages', 'plan_limit_reached'),
     )
@@ -195,5 +214,47 @@ describe('StatusPageCreateView', () => {
     await findButtonByText(wrapper, 'Cancel')!.trigger('click')
 
     expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'status-pages' })
+  })
+
+  it('offers Solo up front when a Hobby org already has its one status page', () => {
+    billingData.value = { ...hobbyBilling, statusPageCount: 1 }
+    const wrapper = mount(StatusPageCreateView)
+
+    const offer = wrapper.get('[data-testid="solo-offer"]')
+    expect(offer.text()).toContain('A status page for every client')
+    expect(offer.text()).toContain('Solo gives you 3')
+    expect(offer.text()).toContain('Upgrade to Solo · $9/mo')
+  })
+
+  it('does not offer Solo to a Hobby org creating its first page', () => {
+    billingData.value = { ...hobbyBilling }
+    const wrapper = mount(StatusPageCreateView)
+
+    expect(wrapper.find('[data-testid="solo-offer"]').exists()).toBe(false)
+  })
+
+  it('does not offer Solo on a paid plan at its limit', () => {
+    billingData.value = { plan: 'solo', statusPageCount: 3, statusPageLimit: 3 }
+    const wrapper = mount(StatusPageCreateView)
+
+    expect(wrapper.find('[data-testid="solo-offer"]').exists()).toBe(false)
+  })
+
+  it('offers Solo instead of a bare error when a Hobby create is refused with a 402', async () => {
+    // Billing info said there was room (e.g. a page made in another tab since).
+    billingData.value = { ...hobbyBilling }
+    createMock.mockRejectedValueOnce(
+      new ApiError(402, 'Upgrade to add more status pages', 'plan_limit_reached'),
+    )
+    const wrapper = mount(StatusPageCreateView)
+
+    await wrapper.get('#title').setValue('Second Client')
+    await vi.advanceTimersByTimeAsync(400)
+    await flushPromises()
+    await wrapper.get('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="solo-offer"]').text()).toContain('Upgrade to Solo')
+    expect(wrapper.text()).not.toContain('View plans')
   })
 })
