@@ -20,9 +20,16 @@
 # body the API refused, 409 an email already taken, 429 the limit of 5 an hour per IP, 5xx our
 # fault. Opened but never sent means people leave the form; sent but not 201 means it fails
 # them. An IP that signs up is signed in afterwards, so it still counts as having opened the page.
+#
+# Each IP that sent the form also gets its trail that UTC day, saved with the day so it outlives
+# the log: the first page it loaded (with its utm_* parameters), the first other site that sent it,
+# and the pages it went through in order, sign-up included. The app navigates client-side, so
+# after the first load the pages come from the Referer of the API calls each page makes. No IP
+# is kept; IDs in paths become :id.
 import json, re, sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
+from urllib.parse import parse_qsl, urlencode, urlparse
 
 BOT = re.compile(r"bot|crawl|spider|slurp|curl|wget|python|go-http|httpclient|java/|okhttp|axios|node-fetch|"
                  r"headless|lighthouse|monitor|uptime|checkmeup|preview|facebookexternalhit|semrush|ahrefs|"
@@ -36,6 +43,8 @@ signed_in = defaultdict(set)  # IPs with a session that day
 bot_by_day = Counter()
 signup_posts = defaultdict(Counter)  # day -> status code -> POSTs to sign-up
 signup_ips = defaultdict(set)  # IPs that sent the sign-up form that day
+trails = defaultdict(lambda: defaultdict(list))  # day -> IP -> (time, kind, value) in log order
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
 saved = {}  # day -> summary line from traffic/days.jsonl
 seen = set()  # request IDs already counted
 fields, total = None, 0
@@ -65,9 +74,20 @@ for line in sys.stdin:
         js_ips[day].add(r.get("remote_addr") or r.get("client_addr"))
     if path.startswith("/api/v1/") and not PUBLIC_API.match(path) and r.get("status") == 200:
         signed_in[day].add(r.get("remote_addr") or r.get("client_addr"))
+    # The Referer header is logged under a key named after it (config/deploy.yml proxy.logging).
+    ref = next((v for k, v in r.items() if "referer" in k.lower()), None)
+    trail = trails[day][r.get("remote_addr") or r.get("client_addr")]
     if r.get("method") == "POST" and path == "/api/v1/auth/sign-up":
         signup_posts[day][str(r.get("status"))] += 1
         signup_ips[day].add(r.get("remote_addr") or r.get("client_addr"))
+    if ref:
+        u = urlparse(ref)
+        trail.append((r.get("time"), "page" if u.netloc == "checkmeup.net" else "from", u.path if u.netloc == "checkmeup.net" else u.netloc))
+    if r.get("method") == "POST" and path == "/api/v1/auth/sign-up":  # after its page, from the Referer
+        trail.append((r.get("time"), "sign-up", str(r.get("status"))))
+    if r.get("method") == "GET" and r.get("status") == 200 and not ASSET.search(path):
+        utm = urlencode([(k, v) for k, v in parse_qsl(r.get("query") or "") if k.startswith("utm_")])
+        trail.append((r.get("time"), "load", path + ("?" + utm if utm else "")))
     if r.get("method") != "GET" or r.get("status") != 200 or ASSET.search(path):
         continue
     if BOT.search(ua):
@@ -76,10 +96,28 @@ for line in sys.stdin:
     ip = r.get("remote_addr") or r.get("client_addr")
     d = days[day]
     d["ips"].add(ip)
-    # The Referer header is logged under a key named after it (config/deploy.yml proxy.logging).
-    ref = next((v for k, v in r.items() if "referer" in k.lower()), None)
     host = re.sub(r"^https?://([^/]+).*", r"\1", ref) if ref and "checkmeup.net" not in ref else None
     d["hits"].append((ip, path, host))
+
+
+def signup_trail(events):
+    events = sorted(events, key=lambda e: str(e[0]))  # stable: a page load stays before its own calls
+    landing = next((v for _, kind, v in events if kind == "load"), None)
+    source = next((v for _, kind, v in events if kind == "from"), None)
+    steps, page = [], None
+    for _, kind, v in events:
+        if kind == "sign-up":
+            steps.append(f"sign-up {v}")
+            continue
+        step = {"load": v.split("?")[0], "page": v}.get(kind)
+        step = step and UUID.sub(":id", step)
+        # Compared with the last page, not the last step: calls the form page makes after
+        # sending it would otherwise list that page again.
+        if step and step != page:
+            steps.append(step)
+            page = step
+    sent = next(str(t) for t, kind, _ in events if kind == "sign-up")
+    return {"sent": sent[11:16], "from": source, "landing": landing, "pages": steps[:40]}
 
 
 def summary(day):
@@ -95,7 +133,9 @@ def summary(day):
             "pageviews": views, "bot_pageviews": bot_by_day[day],
             "pages": dict(pages.most_common(20)), "referrers": dict(refs.most_common(15)),
             "sign_up": {"opened": len(opened), "sent": len(signup_ips[day]),
-                        "status": dict(sorted(signup_posts[day].items()))}}
+                        "status": dict(sorted(signup_posts[day].items())),
+                        "trails": sorted((signup_trail(trails[day][ip]) for ip in signup_ips[day]),
+                                         key=lambda t: t["sent"])}}
 
 
 if "--yesterday" in sys.argv:
@@ -140,3 +180,10 @@ if signups:
         codes.update(su["status"])
     status = ", ".join(f"{code}: {n}" for code, n in sorted(codes.items())) or "-"
     print(f"total       {opened:6}  {sent:4}  {status}")
+    # Days saved before the trails were added have none.
+    trails_by_day = [(day, t) for day in sorted(signups) for t in signups[day].get("trails", [])]
+    if trails_by_day:
+        print("\nsign-up trails: when the form was sent, the site that sent the visitor, the first page loaded, then the pages in order")
+        for day, t in trails_by_day:
+            print(f"{day} {t['sent']}  from {t['from'] or '-'}  landed on {t['landing'] or '-'}")
+            print(f"    {' > '.join(t['pages'])}")
