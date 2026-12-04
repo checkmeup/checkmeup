@@ -167,6 +167,11 @@ func (s *Server) buildRouter() *chi.Mux {
 		// cached an hour in the handler.
 		r.With(httprate.LimitBy(60, time.Minute, clientIPKey)).Get("/stats", stats.ServeStats)
 
+		// A step of the sign-up funnel the app counts for every visitor, cookie
+		// banner or not (ADR frontend, apps/web/src/lib/funnel.ts). The count is
+		// kamal-proxy's log line for the request, so the API keeps nothing.
+		r.With(httprate.LimitBy(60, time.Minute, clientIPKey)).Post("/hit", handleHit)
+
 		// Free SSL, domain expiry and DNS checkers (PRD free-tools), no auth:
 		// each request is a live check against a host the visitor names. The
 		// domain one also has a ceiling across all visitors, since its WHOIS
@@ -516,6 +521,13 @@ func (s *Server) handleSPA(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-cache")
 	}
 	http.ServeFile(w, r, name)
+}
+
+// handleHit answers a funnel count with no content: the request itself,
+// logged by kamal-proxy with its query and Referer, is the count
+// (scripts/proxy-traffic.py).
+func handleHit(w http.ResponseWriter, _ *http.Request) {
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {

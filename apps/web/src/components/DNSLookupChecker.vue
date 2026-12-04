@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import { trackToolCheck } from '@/lib/analytics'
+import { countFunnelStep } from '@/lib/funnel'
 import { runToolCheck } from '@/lib/toolCheck'
 import { cleanTarget } from '@/lib/monitorIntent'
 
@@ -78,6 +79,7 @@ async function check() {
         </p>
         <RouterLink
           :to="signUpLink"
+          @click="countFunnelStep('checker-sign-up', 'dns')"
           class="rounded-[10px] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Monitor it free →

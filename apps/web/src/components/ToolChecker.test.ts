@@ -64,6 +64,21 @@ describe('ToolChecker', () => {
     expect(wrapper.find('a[href^="/sign-up"]').text()).toContain('Monitor it free')
   })
 
+  it('counts a click on "Monitor it free" with the checker it came from', async () => {
+    const sendBeacon = vi.fn(() => true)
+    vi.stubGlobal('navigator', { ...navigator, sendBeacon })
+    const wrapper = await checkDomain({
+      domain: 'example.com',
+      expiresAt: '2027-06-01T00:00:00Z',
+      daysLeft: 200,
+      registrar: 'Example Registrar',
+    })
+
+    await wrapper.find('a[href^="/sign-up"]').trigger('click')
+
+    expect(sendBeacon).toHaveBeenCalledWith('/api/v1/hit?step=checker-sign-up&tool=domain')
+  })
+
   it('hands the domain just checked on to sign-up', async () => {
     const wrapper = await checkDomain({
       domain: 'example.com',

@@ -5,6 +5,7 @@ import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import StatusLabel from '@/components/StatusLabel.vue'
 import { trackToolCheck } from '@/lib/analytics'
+import { countFunnelStep } from '@/lib/funnel'
 import { domainStageLabels, expiryStatus, runToolCheck } from '@/lib/toolCheck'
 import { type IntentType, cleanTarget, intentQuery } from '@/lib/monitorIntent'
 
@@ -96,6 +97,7 @@ function formatDate(iso: string) {
         <p class="flex-1 text-sm text-[var(--text-dim)]">{{ monitorCta }}</p>
         <RouterLink
           :to="signUpLink"
+          @click="countFunnelStep('checker-sign-up', tool)"
           class="rounded-[10px] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Monitor it free →

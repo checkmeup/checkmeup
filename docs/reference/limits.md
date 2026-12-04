@@ -36,6 +36,7 @@ The concrete, file/line-cited claims below are now re-checked mechanically by th
 - Public status page rate-limited at 300/min by IP, same as its badge and `summary.json` endpoints (`server.go`) ✓
 - Free SSL and domain expiry checkers (`GET /api/v1/tools/ssl`, `/api/v1/tools/domain`, no auth, PRD free-tools) rate-limited at 5/min by IP each, and the domain one also at 30/min across all visitors, since its WHOIS queries reach the registries that paying domain monitors use (`server.go`) ✓ — added 2026-10-17
 - Landing page's platform totals (`GET /api/v1/stats`, no auth) rate-limited at 60/min by IP (`server.go`) and cached in memory for an hour (`stats.go`'s `StatsHandler.load`), so its 30-day counts over the check tables run at most hourly however often the page is loaded ✓ — added 2026-10-15
+- Sign-up funnel counts (`POST /api/v1/hit`, no auth, ADR frontend) rate-limited at 60/min by IP (`server.go`); the handler reads nothing and writes nothing, answering 204, since the count is kamal-proxy's log line ✓ — added 2026-12-04
 - Every authenticated route carries a blanket 300 req/min-per-org limit on top of any tighter per-route limit (`server.go`) ✓
 - Monitor creation is plan-limited (10–1000 per plan) ✓
 - Cron pings and uptime check reads are paginated ✓

@@ -20,6 +20,14 @@
 # body the API refused, 409 an email already taken, 429 the limit of 5 an hour per IP, 5xx our
 # fault. Opened but never sent means people leave the form; sent but not 201 means it fails
 # them. An IP that signs up is signed in afterwards, so it still counts as having opened the page.
+# The app navigates client-side, so a visitor who reaches /sign-up by a link loads no page; the
+# form posts to /api/v1/hit?step=sign-up as it opens (apps/web/src/lib/funnel.ts), and opened
+# counts either.
+#
+# The free checkers get the same chain (PRD free-tools): the js_visitors who ran one (a call to
+# /api/v1/tools/<tool>), clicked "Monitor it free" under its result (/api/v1/hit?step=
+# checker-sign-up&tool=<tool>), and of those who clicked, who opened /sign-up, sent the form
+# and got an account (201), with runs and clicks per checker.
 #
 # Each IP that sent the form also gets its trail that UTC day, saved with the day so it outlives
 # the log: the first page it loaded (with its utm_* parameters), the first other site that sent it,
@@ -35,7 +43,8 @@ BOT = re.compile(r"bot|crawl|spider|slurp|curl|wget|python|go-http|httpclient|ja
                  r"headless|lighthouse|monitor|uptime|checkmeup|preview|facebookexternalhit|semrush|ahrefs|"
                  r"mj12|dotbot|petal|bytespider|gptbot|claude|perplexity|scan|zgrab|masscan|nmap|^$", re.I)
 ASSET = re.compile(r"^/(api|assets|up)(/|$)|\.[a-z0-9]{1,5}$", re.I)
-PUBLIC_API = re.compile(r"^/api/v1/(health|stats|tools|auth)(/|$)")  # the rest needs a session (server.go)
+PUBLIC_API = re.compile(r"^/api/v1/(health|stats|tools|auth|hit)(/|$)")
+TOOL_API = re.compile(r"^/api/v1/tools/(ssl|domain|dns|cron)$")  # the rest needs a session (server.go)
 
 days = defaultdict(lambda: {"ips": set(), "hits": []})  # hits: (ip, path, referrer host)
 js_ips = defaultdict(set)  # IPs that also loaded the app's JS: real browsers do, most fake-UA bots don't
@@ -43,6 +52,10 @@ signed_in = defaultdict(set)  # IPs with a session that day
 bot_by_day = Counter()
 signup_posts = defaultdict(Counter)  # day -> status code -> POSTs to sign-up
 signup_ips = defaultdict(set)  # IPs that sent the sign-up form that day
+signup_made = defaultdict(set)  # IPs whose sign-up got a 201 that day
+opened_hits = defaultdict(set)  # IPs whose sign-up form said it opened (step=sign-up)
+checked = defaultdict(lambda: defaultdict(set))  # day -> tool -> IPs that ran that free checker
+clicked = defaultdict(lambda: defaultdict(set))  # day -> tool -> IPs that clicked "Monitor it free"
 trails = defaultdict(lambda: defaultdict(list))  # day -> IP -> (time, kind, value) in log order
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
 saved = {}  # day -> summary line from traffic/days.jsonl
@@ -80,6 +93,19 @@ for line in sys.stdin:
     if r.get("method") == "POST" and path == "/api/v1/auth/sign-up":
         signup_posts[day][str(r.get("status"))] += 1
         signup_ips[day].add(r.get("remote_addr") or r.get("client_addr"))
+        if r.get("status") == 201:
+            signup_made[day].add(r.get("remote_addr") or r.get("client_addr"))
+    if not BOT.search(ua):
+        ip = r.get("remote_addr") or r.get("client_addr")
+        tool = TOOL_API.match(path)
+        if r.get("method") == "GET" and tool:
+            checked[day][tool.group(1)].add(ip)
+        if r.get("method") == "POST" and path == "/api/v1/hit":
+            q = dict(parse_qsl(r.get("query") or ""))
+            if q.get("step") == "sign-up":
+                opened_hits[day].add(ip)
+            elif q.get("step") == "checker-sign-up":
+                clicked[day][q.get("tool") or "-"].add(ip)
     if ref:
         u = urlparse(ref)
         trail.append((r.get("time"), "page" if u.netloc == "checkmeup.net" else "from", u.path if u.netloc == "checkmeup.net" else u.netloc))
@@ -127,13 +153,23 @@ def summary(day):
     pages = Counter(path for ip, path, _ in d["hits"] if ip in js)
     refs = Counter(host for ip, _, host in d["hits"] if ip in js and host)
     views = sum(1 for ip, _, _ in d["hits"] if ip in ips)
-    opened = {ip for ip, path, _ in d["hits"] if path == "/sign-up"} & js_ips[day]
-    opened -= signed_in[day] - signup_ips[day]
+    # Signed in but not by signing up that day: a user, not a visitor.
+    users = signed_in[day] - signup_ips[day]
+    opened = ({ip for ip, path, _ in d["hits"] if path == "/sign-up"} | opened_hits[day]) & js_ips[day]
+    opened -= users
+    ran = {tool: ips & js_ips[day] - users for tool, ips in checked[day].items()}
+    went = {tool: ips & js_ips[day] - users for tool, ips in clicked[day].items()}
+    went_ips = set().union(*went.values())
+    tools = {tool: {"checked": len(ran.get(tool, ())), "clicked": len(went.get(tool, ()))}
+             for tool in sorted(set(ran) | set(went))}
     return {"day": day, "visitors": len(ips), "js_visitors": len(js),
             "pageviews": views, "bot_pageviews": bot_by_day[day],
             "pages": dict(pages.most_common(20)), "referrers": dict(refs.most_common(15)),
             "sign_up": {"opened": len(opened), "sent": len(signup_ips[day]),
                         "status": dict(sorted(signup_posts[day].items())),
+                        "checkers": {"checked": len(set().union(*ran.values())), "clicked": len(went_ips),
+                                     "opened": len(went_ips & opened), "sent": len(went_ips & signup_ips[day]),
+                                     "made": len(went_ips & signup_made[day]), "tools": tools},
                         "trails": sorted((signup_trail(trails[day][ip]) for ip in signup_ips[day]),
                                          key=lambda t: t["sent"])}}
 
@@ -180,6 +216,19 @@ if signups:
         codes.update(su["status"])
     status = ", ".join(f"{code}: {n}" for code, n in sorted(codes.items())) or "-"
     print(f"total       {opened:6}  {sent:4}  {status}")
+    # Days saved before the checker counts were added have none.
+    checkers = {day: su["checkers"] for day, su in signups.items() if "checkers" in su}
+    if checkers:
+        print("\nfree checkers: js_visitors who ran one, clicked \"Monitor it free\", and of those who clicked,")
+        print("who opened /sign-up, sent the form and got an account (201); then runs/clicks per checker")
+        print("day         checked  clicked  opened  sent  made  per checker")
+        sums = Counter()
+        for day in sorted(checkers):
+            c = checkers[day]
+            per = ", ".join(f"{tool} {n['checked']}/{n['clicked']}" for tool, n in c["tools"].items()) or "-"
+            print(f"{day}  {c['checked']:7}  {c['clicked']:7}  {c['opened']:6}  {c['sent']:4}  {c['made']:4}  {per}")
+            sums.update({k: c[k] for k in ("checked", "clicked", "opened", "sent", "made")})
+        print(f"total       {sums['checked']:7}  {sums['clicked']:7}  {sums['opened']:6}  {sums['sent']:4}  {sums['made']:4}")
     # Days saved before the trails were added have none.
     trails_by_day = [(day, t) for day in sorted(signups) for t in signups[day].get("trails", [])]
     if trails_by_day:

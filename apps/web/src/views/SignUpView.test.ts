@@ -47,6 +47,9 @@ vi.mock('@/stores/auth', () => ({
 const { trackSignUpMock } = vi.hoisted(() => ({ trackSignUpMock: vi.fn() }))
 vi.mock('@/lib/analytics', () => ({ trackSignUp: trackSignUpMock }))
 
+const { countFunnelStepMock } = vi.hoisted(() => ({ countFunnelStepMock: vi.fn() }))
+vi.mock('@/lib/funnel', () => ({ countFunnelStep: countFunnelStepMock }))
+
 async function fillForm(
   wrapper: ReturnType<typeof mount>,
   email: string,
@@ -79,6 +82,14 @@ describe('SignUpView', () => {
     expect(wrapper.find('#email').exists()).toBe(true)
     expect(wrapper.find('#password').exists()).toBe(true)
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(true)
+  })
+
+  it('counts the form as opened when it mounts, whatever link led here', () => {
+    mount(SignUpView, {
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+
+    expect(countFunnelStepMock).toHaveBeenCalledWith('sign-up')
   })
 
   it('disables the submit button until terms are accepted', async () => {

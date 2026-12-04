@@ -154,6 +154,16 @@ func TestHandleHealth_WorkerStalled(t *testing.T) {
 
 // ─── routing wiring ──────────────────────────────────────────────────────────
 
+func TestRoutes_HitAnswersNoContentWithoutAuth(t *testing.T) {
+	srv, _ := testServer(t, nil)
+
+	w := httptest.NewRecorder()
+	srv.router.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/v1/hit?step=sign-up", http.NoBody))
+	if w.Code != http.StatusNoContent || w.Body.Len() != 0 {
+		t.Fatalf("POST /api/v1/hit: got %d with %d bytes, want 204 and no body", w.Code, w.Body.Len())
+	}
+}
+
 func TestRoutes_ProtectedEndpointRequiresAuth(t *testing.T) {
 	srv, _ := testServer(t, nil)
 

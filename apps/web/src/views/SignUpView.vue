@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import Button from '@/components/ui/Button.vue'
@@ -7,6 +7,7 @@ import Input from '@/components/ui/Input.vue'
 import Label from '@/components/ui/Label.vue'
 import { api, ApiError } from '@/api/client'
 import { trackSignUp } from '@/lib/analytics'
+import { countFunnelStep } from '@/lib/funnel'
 import { createSignUpMonitor, createsOnSignUp, signUpMonitorLabel } from '@/lib/signUpMonitor'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
@@ -20,6 +21,10 @@ const route = useRoute()
 const intent = computed(() => parseMonitorIntent(route.query))
 const creates = computed(() => (intent.value && createsOnSignUp(intent.value) ? intent.value : null))
 const auth = useAuthStore()
+
+// Counts the form as opened however the visitor got here: a link inside the
+// app loads no page the proxy log would show (lib/funnel.ts).
+onMounted(() => countFunnelStep('sign-up'))
 
 const email = ref('')
 const password = ref('')
