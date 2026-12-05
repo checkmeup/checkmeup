@@ -52,8 +52,8 @@ description = "Lint code, Markdown and Markdown links"
 depends = ["install"]
 run = [
   "bunx turbo run lint",
-  'bunx markdownlint-cli2 "**/*.md" "#node_modules" "#.about/proposals" "#apps/web/node_modules" "#apps/web/dist" "#apps/web/coverage" "#LICENSE.md"',
-  'find . -name "*.md" -not -path "./node_modules/*" -not -path "./.about/proposals/*" -not -path "./apps/web/node_modules/*" -not -path "./apps/web/dist/*" -not -path "./apps/web/coverage/*" -print0 | xargs -0 -n1 bunx markdown-link-check -q -c .markdown-link-check.json',
+  'bunx markdownlint-cli2 "**/*.md" "#node_modules" "#.claude/worktrees" "#.about/proposals" "#apps/web/node_modules" "#apps/web/dist" "#apps/web/coverage" "#LICENSE.md"',
+  'find . -name "*.md" -not -path "./node_modules/*" -not -path "./.claude/worktrees/*" -not -path "./.about/proposals/*" -not -path "./apps/web/node_modules/*" -not -path "./apps/web/dist/*" -not -path "./apps/web/coverage/*" -print0 | xargs -0 -n1 bunx markdown-link-check -q -c .markdown-link-check.json',
 ]
 
 [tasks.test]
