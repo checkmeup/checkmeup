@@ -22,9 +22,7 @@ from _shell_utils import segments, strip_quotes  # noqa: E402
 _GIT = re.compile(r"(?:^|\s)git((?:\s+-[Cc]\s+\S+|\s+--\S+)*)\s+(\S+)(.*)")
 _DASH_C = re.compile(r"-C\s+(\S+)")
 _CD = re.compile(r"^cd\s+(\S+)\s*$")
-_SWITCH_CREATE = re.compile(r"^\s+(?:-c|-C|--create|--force-create)\s+(\S+)")
-_CHECKOUT_CREATE = re.compile(r"^\s+(?:-b|-B)\s+(\S+)")
-_PLAIN_ARG = re.compile(r"^\s+([^-\s]\S*)\s*$")
+_CREATE = {"switch": ("-c", "-C", "--create", "--force-create"), "checkout": ("-b", "-B")}
 
 
 def current_branch(repo: str) -> str:
@@ -46,13 +44,17 @@ def _resolve(cwd: str, path: str) -> str:
 
 def _switched_to(sub: str, rest: str) -> str:
     """The branch a `git switch`/`git checkout` segment moves to, or "" if none is clear."""
-    if sub == "switch":
-        m = _SWITCH_CREATE.match(rest) or _PLAIN_ARG.match(rest)
-    elif sub == "checkout":
-        m = _CHECKOUT_CREATE.match(rest) or _PLAIN_ARG.match(rest)
-    else:
+    if sub not in _CREATE:
         return ""
-    return m.group(1).strip("'\"") if m else ""
+    # Other flags (`-q`, `--no-track`) may come before the one that creates the branch.
+    words = rest.split()
+    for i, word in enumerate(words):
+        if word in _CREATE[sub]:
+            return words[i + 1].strip("'\"") if i + 1 < len(words) else ""
+    if "--" in words:  # `git checkout -- <file>` restores a file, it doesn't switch
+        return ""
+    plain = [w for w in words if not w.startswith("-")]
+    return plain[0].strip("'\"") if len(plain) == 1 else ""
 
 
 def commit_on_main(command: str, cwd: str) -> bool:

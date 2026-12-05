@@ -43,6 +43,11 @@ class CommitOnMainTest(unittest.TestCase):
         self.assertFalse(commit_on_main("git switch -c fix/x && git commit -m x", self.main))
         self.assertFalse(commit_on_main("git checkout -b fix/x; git commit -m x", self.main))
 
+    def test_creating_a_branch_after_other_flags_counts(self) -> None:
+        self.assertFalse(commit_on_main("git switch -q -c fix/x && git commit -m x", self.main))
+        self.assertFalse(commit_on_main("git checkout -q -b fix/x && git commit -m x", self.main))
+        self.assertTrue(commit_on_main("git switch -q main && git commit -m x", self.feature))
+
     def test_switching_to_main_earlier_in_the_command_counts(self) -> None:
         self.assertTrue(commit_on_main("git switch main && git commit -m x", self.feature))
 
