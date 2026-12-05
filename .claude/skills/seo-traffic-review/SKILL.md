@@ -16,16 +16,19 @@ numbers the last review wrote down: the `.about/inbox.md` items dated `SEO and t
    7 days of `js_visitors` with the 7 before, and read the sign-up, free checker and trail
    sections.
 3. **Sign-ups:** `mise run signups`.
-4. **Search Console**, in Claude in Chrome. After each `navigate`, take a screenshot before
-   `get_page_text`: right after navigation the page isn't readable yet.
+4. **Search Console**, in Claude in Chrome. After each `navigate`, wait 3 seconds before
+   `get_page_text`: right after navigation the page isn't readable yet, a screenshot included.
    - Totals and top queries, 28 days against the 28 before:
      `https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Acheckmeup.net&num_of_days=28&compare_date=PREV`
    - Top pages: the same URL with `&breakdown=page`.
    - Indexing: `https://search.google.com/search-console/index?resource_id=sc-domain%3Acheckmeup.net`.
      The expected non-indexed reasons are `noindex` (release notes), robots.txt (app routes),
      redirects, and 404 on `/webhook/paddle` and `/ping/`; report any other.
-5. **GA4:** open `https://analytics.google.com/analytics/web/` only if Claude in Chrome is allowed
-   on that site. On "Permission denied for this action on this domain", say so in one line and
-   move on; GA4 sees only visitors who accept the cookie banner, and the log above counts everyone.
+5. **GA4:** open Checkmeup's property directly,
+   `https://analytics.google.com/analytics/web/#/a399961704p544091556/reports/intelligenthome`:
+   the bare GA4 URL opens another property of the same Google account. Report active users,
+   sessions and key events (`sign_up`) for 30 days. GA4 sees only visitors who accept the cookie
+   banner, so a handful is expected; the log above counts everyone. On "Permission denied for this
+   action on this domain", say so in one line and move on.
 
 Report in the order above, leading with what changed. Close the Chrome tab you opened.
