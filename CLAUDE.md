@@ -23,3 +23,4 @@ Read the relevant ADR in [`.about/adr/`](.about/adr/) before changing what it co
 - Expect an eagerly imported module (even one export) to also be its own lazy chunk — Rollup bundles all of it eagerly. Keep cheap metadata in a separate file nothing lazy imports from, as `apps/web/src/blog/postsMeta.ts` does for `posts/*.ts`.
 - Build a public feature-request board, voting or ticketing — feedback reaches the founder privately (in-app form, email, GitHub Issues) on purpose.
 - Commit directly onto local `main` — branch first (a hook blocks it). If it happens anyway: create the branch at those commits, `git reset --hard origin/main`, then push the branch and open the PR.
+A commit message's description starts in lowercase and ends without a period, a blank line comes before its body, and every line, the body's too, keeps within `.hathi.yml`'s `max-length`, 100 where it sets none.
