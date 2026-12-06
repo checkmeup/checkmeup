@@ -1,6 +1,6 @@
 ---
 name: seo-traffic-review
-description: Check the live site's SEO, traffic, sign-ups and Search Console, and say what changed since the last review. Use when asked to "check SEO", "check traffic", "Search Console", "Web Analytics", "any changes?", or for the periodic SEO and traffic review.
+description: Check the live site's SEO, traffic, sign-ups, Search Console and Bing Webmaster Tools, and say what changed since the last review. Use when asked to "check SEO", "check traffic", "Search Console", "Bing", "Web Analytics", "any changes?", or for the periodic SEO and traffic review.
 ---
 
 # SEO and traffic review
@@ -24,7 +24,13 @@ numbers the last review wrote down: the `.about/inbox.md` items dated `SEO and t
    - Indexing: `https://search.google.com/search-console/index?resource_id=sc-domain%3Acheckmeup.net`.
      The expected non-indexed reasons are `noindex` (release notes), robots.txt (app routes),
      redirects, and 404 on `/webhook/paddle` and `/ping/`; report any other.
-5. **GA4:** open Checkmeup's property directly,
+5. **Bing Webmaster Tools**, in the same tab:
+   - Clicks, impressions and keywords, 3 months by default:
+     `https://www.bing.com/webmasters/searchperf?siteUrl=https://checkmeup.net/`
+   - IndexNow: `https://www.bing.com/webmasters/indexnow?siteUrl=https://checkmeup.net/`. A
+     deploy submits only the pages it changed (`scripts/indexnow.mjs`; its log says `0 changed`
+     when none), so no submission since the last deploy is not by itself a fault.
+6. **GA4:** open Checkmeup's property directly,
    `https://analytics.google.com/analytics/web/#/a399961704p544091556/reports/intelligenthome`:
    the bare GA4 URL opens another property of the same Google account. Report active users,
    sessions and key events (`sign_up`) for 30 days. GA4 sees only visitors who accept the cookie
