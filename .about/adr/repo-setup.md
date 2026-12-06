@@ -1,6 +1,6 @@
 # This repo is set up as any project is: its Git hooks in `.githooks/` run `hathi`
 
-Date: 2026-11-13
+Date: 2026-12-06
 
 The repo is set up for bunderlog's plugins the way the setup skill writes it, and nothing in that
 setup lives outside the commit. The Git hooks are the three committed scripts in `.githooks/`
@@ -12,8 +12,12 @@ and how a clone turns them on, is in [dev-environment](dev-environment.md).
 
 Claude Code's committed settings are `.claude/settings.json`: the project's `PreToolUse` hooks in
 `.claude/hooks/`, the deny list for secret files, the plugins the project enables, and
-`enableWorkflows` for louie's Workflows. `/.claude/worktrees/`, where louie builds an Issue, is
-ignored.
+`enableWorkflows` for louie's Workflows. A `SessionStart` hook, `.claude/hooks/sync_main.py`, runs
+`git fetch` and fast-forwards a local `main` that is checked out and clean with `--ff-only`, and
+otherwise only says how many commits `main` is behind, so a session never works from a stale `main`.
+`/.claude/worktrees/`, where louie builds an Issue, is ignored by Git and left out of the lint
+task's Markdown lint and link check in `mise.toml`, since a worktree there holds its own
+`node_modules`.
 
 Nothing an earlier baloo wrote is left: the setup run of 2026-11-13 removed `.claude/baloo.yml`,
 the untracked config of baloo's own session-start Git hooks, which baloo no longer reads.

@@ -1,6 +1,6 @@
 # Search indexing and URL form of the public site
 
-Date: 2026-11-22
+Date: 2026-12-06
 
 Release notes stay at `/blog/<slug>` but carry `noindex, follow` in their prerendered HTML, so dozens of thin per-version pages don't drag down the whole site's ranking. `/changelog` is the one indexed page for them: every release, newest first, each with its own anchor and a link to the full notes. Articles stay indexed and are the only posts on `/blog` and in `sitemap.xml`. `robots.txt` doesn't disallow release notes, because a crawler blocked from a page never sees its `noindex`.
 
@@ -13,6 +13,8 @@ A path no route of the web app matches gets a 404 with a prerendered `404.html` 
 Each page's social image (PRD social-images) is drawn in the same prerender step: `apps/web/scripts/social-image.mts` lays the page's `<h1>` out with satori into an SVG and rasterizes it to PNG with `@resvg/resvg-js`, two dev dependencies and no headless browser. resvg is a native module, so it is imported lazily inside the render (`await import('@resvg/resvg-js')`): if its binary doesn't load on the deploy image (Alpine), only the images fail, each page keeps the homepage card, and the build and the deploy go on. Don't turn it into a top-level import.
 
 Each deploy tells the IndexNow engines (Bing, Yandex and others; Google doesn't take part) which public pages it changed, so they recrawl them within hours rather than weeks. The release workflow hashes the live HTML of every URL in `sitemap.xml` before `kamal deploy` and again after it, with asset file names and the footer's version number taken out, and `scripts/indexnow.mjs` sends the URLs whose hash changed, or that are new, to `api.indexnow.org`. The key is the one in `apps/web/public/b76076cc360a44c49982ee5d5143ea9b.txt`, which proves the site owns it. Both steps run with `continue-on-error`, so a failed ping never fails a deploy.
+
+`scripts/seo-check.sh [base URL]` checks the live site against this ADR and exits 1 on any failure: every `sitemap.xml` URL answers 200 with its own canonical, one `<h1>`, no `noindex` and a social image that loads; a trailing slash gets a 301 to the bare form with the query kept; a missing path gets a `noindex` 404; release notes carry `noindex, follow`; the IndexNow key file is served; and the free checkers' API answers. It is the first step of the SEO and traffic review (the `seo-traffic-review` skill).
 
 ## Considered options
 
