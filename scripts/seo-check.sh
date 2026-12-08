@@ -6,9 +6,12 @@ set -uo pipefail
 base="${1:-https://checkmeup.net}"
 fails=0
 fail() { echo "FAIL $*"; fails=$((fails + 1)); }
+# Whether text $1 contains $2. Not `| grep -q`: it exits at the first match, and under pipefail the
+# writer's broken pipe then fails the pipeline although the text is there.
+has() { [[ "$1" == *"$2"* ]]; }
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 
-curl -s "$base/robots.txt" | grep -q "^Sitemap: $base/sitemap.xml" || fail "robots.txt has no Sitemap line"
+has $'\n'"$(curl -s "$base/robots.txt")" $'\n'"Sitemap: $base/sitemap.xml" || fail "robots.txt has no Sitemap line"
 
 urls=$(curl -s "$base/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//')
 n=0
@@ -22,7 +25,7 @@ for u in $urls; do
   [ "$status" = 200 ] || fail "$u answers $status"
   [ "$canon" = "$u" ] || fail "$u has canonical '$canon'"
   [ "$h1" = 1 ] || fail "$u has $h1 <h1> lines"
-  echo "$page" | grep -q '<meta name="robots" content="noindex' && fail "$u in the sitemap is noindex"
+  has "$page" '<meta name="robots" content="noindex' && fail "$u in the sitemap is noindex"
   [ -n "$og" ] && [ "$(code "$og")" = 200 ] || fail "$u social image '$og' doesn't load"
 done
 echo "sitemap: $n URLs checked"
@@ -38,13 +41,13 @@ echo "redirects: checked"
 
 page=$(curl -s -w '\n%{http_code}' "$base/no-such-page-seo-check")
 [ "$(echo "$page" | tail -1)" = 404 ] || fail "a missing page doesn't answer 404"
-echo "$page" | grep -q '<meta name="robots" content="noindex' || fail "the 404 page isn't noindex"
+has "$page" '<meta name="robots" content="noindex' || fail "the 404 page isn't noindex"
 
 note=$(curl -s "$base/changelog" | grep -o 'href="/blog/v[^"#]*' | head -1 | sed 's/href="//')
 if [ -z "$note" ]; then
   fail "/changelog links no release note"
 else
-  curl -s "$base$note" | grep -q '<meta name="robots" content="noindex, follow' || fail "release note $note isn't noindex, follow"
+  has "$(curl -s "$base$note")" '<meta name="robots" content="noindex, follow' || fail "release note $note isn't noindex, follow"
 fi
 
 key=$(find "$(dirname "$0")/../apps/web/public" -maxdepth 1 -name '*.txt' ! -name robots.txt -exec basename {} \; | head -1)
