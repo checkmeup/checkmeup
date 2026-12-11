@@ -18,7 +18,8 @@ const expiring = computed(() =>
 const hasSslOrDomain = computed(() => props.rows.some((r) => r.type === 'ssl' || r.type === 'domain'))
 
 function color(row: MonitorRow) {
-  return daysLeftColor(row.status, row.daysUntilExpiry!) ?? 'var(--text)'
+  if (row.daysUntilExpiry === null) return 'var(--text)'
+  return daysLeftColor(row.status, row.daysUntilExpiry) ?? 'var(--text)'
 }
 </script>
 
