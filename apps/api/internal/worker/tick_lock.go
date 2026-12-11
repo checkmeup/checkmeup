@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -22,17 +23,17 @@ type tickLock struct {
 	locked bool
 }
 
-// held reports whether this worker holds the lock, taking it when it's free.
-// A connection error drops the connection, and with it the lock, so the next
-// call tries afresh.
-func (l *tickLock) held(ctx context.Context) bool {
+// held reports whether this worker holds the lock, taking it when it's free,
+// and the error that kept it from finding out. A connection error drops the
+// connection, and with it the lock, so the next call tries afresh.
+func (l *tickLock) held(ctx context.Context) (bool, error) {
 	if l.pool == nil {
-		return true
+		return true, nil
 	}
 	if l.conn == nil {
 		conn, err := l.pool.Acquire(ctx)
 		if err != nil {
-			return false
+			return false, fmt.Errorf("acquire tick lock connection: %w", err)
 		}
 		l.conn = conn
 	}
@@ -41,15 +42,15 @@ func (l *tickLock) held(ctx context.Context) bool {
 		// a live connection still holds the one it has.
 		if err := l.conn.Ping(ctx); err != nil {
 			l.release()
-			return false
+			return false, fmt.Errorf("ping tick lock connection: %w", err)
 		}
-		return true
+		return true, nil
 	}
 	if err := l.conn.QueryRow(ctx, "SELECT pg_try_advisory_lock($1)", l.key).Scan(&l.locked); err != nil {
 		l.release()
-		return false
+		return false, fmt.Errorf("take tick lock: %w", err)
 	}
-	return l.locked
+	return l.locked, nil
 }
 
 // release lets the lock go before handing the connection back to the pool:

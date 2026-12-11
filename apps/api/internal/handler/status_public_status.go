@@ -132,7 +132,7 @@ func (h *StatusPublicHandler) expiryBar(ctx context.Context, monitorType string,
 	since := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, -89)
 	changes, err := loadStatusChanges(ctx, h.queries, monitorType, []uuid.UUID{id}, since)
 	if err != nil {
-		slog.ErrorContext(ctx, "status page expiry bar failed", "err", err)
+		slog.ErrorContext(ctx, "status page: read status changes for the bar failed", "err", err)
 	}
 	return expiryBar(changes[id])
 }

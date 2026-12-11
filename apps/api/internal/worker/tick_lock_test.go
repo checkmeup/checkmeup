@@ -18,24 +18,32 @@ func TestTickLock_OneWorkerAtATime(t *testing.T) {
 	next := &tickLock{pool: pool, key: key}
 	defer next.release()
 
-	if !old.held(ctx) {
+	held := func(l *tickLock) bool {
+		t.Helper()
+		ok, err := l.held(ctx)
+		if err != nil {
+			t.Fatalf("held: %v", err)
+		}
+		return ok
+	}
+	if !held(old) {
 		t.Fatal("the first worker: want the lock")
 	}
-	if !old.held(ctx) {
+	if !held(old) {
 		t.Fatal("the first worker, next tick: want the lock still held")
 	}
-	if next.held(ctx) {
+	if held(next) {
 		t.Fatal("a second worker while the first runs: want no lock")
 	}
 	old.release()
-	if !next.held(ctx) {
+	if !held(next) {
 		t.Fatal("the second worker once the first stopped: want the lock")
 	}
 }
 
 func TestTickLock_NoPoolAlwaysTicks(t *testing.T) {
 	var l tickLock
-	if !l.held(context.Background()) {
+	if ok, err := l.held(context.Background()); !ok || err != nil {
 		t.Fatal("no pool (tests that run the worker alone): want it to tick")
 	}
 	l.release()

@@ -117,8 +117,12 @@ func Run(ctx context.Context, n Notifiers) {
 			// The old container's worker still ticks until a deploy stops it.
 			// Waiting finishes no tick, so this process's health check fails
 			// if that takes longer than stallAfter.
-			if !lock.held(ctx) {
-				if !waiting {
+			ok, err := lock.held(ctx)
+			if err != nil {
+				n.Logger.Error("worker: tick lock", "err", err)
+			}
+			if !ok {
+				if !waiting && err == nil {
 					n.Logger.Info("worker: another process's worker is ticking, waiting for it to stop")
 				}
 				waiting = true
