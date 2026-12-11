@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/checkmeup/checkmeup/internal/db"
 	"github.com/checkmeup/checkmeup/internal/respond"
 	"github.com/checkmeup/checkmeup/internal/whois"
@@ -22,6 +24,7 @@ type domainMonitorResponse struct {
 	AlertsEnabled        bool     `json:"alertsEnabled"`
 	AlertAfterNFailures  int32    `json:"alertAfterNFailures"`
 	MaxAlertsPerIncident int32    `json:"maxAlertsPerIncident"`
+	ExpiryThresholds     []int32  `json:"expiryThresholds"`
 	ExpiresAt            *string  `json:"expiresAt"`
 	Registrar            *string  `json:"registrar"`
 	ErrorMsg             *string  `json:"errorMsg"`
@@ -43,6 +46,7 @@ func domainMonitorToResponse(m db.DomainMonitor) domainMonitorResponse {
 		AlertsEnabled:        m.AlertsEnabled,
 		AlertAfterNFailures:  m.AlertAfterNFailures,
 		MaxAlertsPerIncident: m.MaxAlertsPerIncident,
+		ExpiryThresholds:     m.ExpiryThresholds,
 		CreatedAt:            m.CreatedAt.Time.UTC().Format("2006-01-02T15:04:05Z"),
 		ProjectID:            projectIDString(m.ProjectID),
 	}
@@ -107,6 +111,8 @@ type createDomainMonitorRequest struct {
 	Domain     string            `json:"domain"`
 	ChannelIDs []string          `json:"channelIds"`
 	ProjectID  optionalProjectID `json:"projectId,omitzero"`
+	// Left out: the type's default.
+	ExpiryThresholds []int32 `json:"expiryThresholds"`
 }
 
 // CreateDomainMonitor POST /api/v1/monitors/domain
@@ -137,6 +143,11 @@ func (h *MonitorHandler) CreateDomainMonitor(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	thresholds, ok := parseExpiryThresholds(w, req.ExpiryThresholds, defaultDomainExpiryThresholds)
+	if !ok {
+		return
+	}
+
 	if !h.allowNewMonitor(w, r, orgID, "domain_monitor") {
 		return
 	}
@@ -146,10 +157,11 @@ func (h *MonitorHandler) CreateDomainMonitor(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	monitor, err := h.queries.CreateDomainMonitor(r.Context(), db.CreateDomainMonitorParams{
-		ProjectID: projectID,
-		OrgID:     orgID,
-		Name:      req.Name,
-		Domain:    domain,
+		ExpiryThresholds: thresholds,
+		ProjectID:        projectID,
+		OrgID:            orgID,
+		Name:             req.Name,
+		Domain:           domain,
 	})
 	if respondProjectRefused(w, err) {
 		return
@@ -195,6 +207,8 @@ type updateDomainMonitorRequest struct {
 	MaxAlertsPerIncident int32             `json:"maxAlertsPerIncident"`
 	ChannelIDs           []string          `json:"channelIds"`
 	ProjectID            optionalProjectID `json:"projectId,omitzero"`
+	// Left out: unchanged.
+	ExpiryThresholds []int32 `json:"expiryThresholds"`
 }
 
 // UpdateDomainMonitor PATCH /api/v1/monitors/domain/{id}
@@ -225,6 +239,10 @@ func (h *MonitorHandler) UpdateDomainMonitor(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
+	thresholds, ok := parseExpiryThresholds(w, req.ExpiryThresholds, nil)
+	if !ok {
+		return
+	}
 	monitor, err := h.queries.UpdateDomainMonitor(r.Context(), db.UpdateDomainMonitorParams{
 		SetProject:           req.ProjectID.Set,
 		ProjectID:            projectID,
@@ -241,6 +259,18 @@ func (h *MonitorHandler) UpdateDomainMonitor(w http.ResponseWriter, r *http.Requ
 	}
 	if respondMonitorNotFoundOrInternal(w, err) {
 		return
+	}
+	if thresholds != nil {
+		updated, err := h.queries.SetDomainExpiryThresholds(r.Context(), db.SetDomainExpiryThresholdsParams{
+			ExpiryThresholds: thresholds, ID: monitorID, OrgID: orgID,
+		})
+		switch {
+		case err == nil:
+			monitor = updated
+		case !errors.Is(err, pgx.ErrNoRows): // no row: unchanged
+			respond.InternalError(w)
+			return
+		}
 	}
 	if err := h.setMonitorNotificationChannels(r.Context(), orgID, "domain", monitorID, req.ChannelIDs); err != nil {
 		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")

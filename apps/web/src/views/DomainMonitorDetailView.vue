@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { daysLeftColor } from '@/lib/expiryThresholds'
 import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -42,11 +43,9 @@ function fmtDate(iso: string | null) {
 }
 
 const daysColor = computed(() => {
-  const d = monitor.value?.daysUntilExpiry
-  if (d === null || d === undefined) return undefined
-  if (d <= 14) return 'var(--status-down)'
-  if (d <= 30) return 'var(--status-degraded)'
-  return undefined
+  const m = monitor.value
+  if (!m || m.daysUntilExpiry === null) return undefined
+  return daysLeftColor(m.status, m.daysUntilExpiry)
 })
 
 const summary = computed(() => {

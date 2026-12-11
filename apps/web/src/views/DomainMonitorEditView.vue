@@ -8,6 +8,8 @@ import { monitorsApi } from '@/api/monitors'
 import { ApiError } from '@/api/client'
 import NotificationChannelPicker from '@/components/NotificationChannelPicker.vue'
 import ProjectField from '@/components/ProjectField.vue'
+import ExpiryThresholdsField from '@/components/ExpiryThresholdsField.vue'
+import { DEFAULT_DOMAIN_EXPIRY_THRESHOLDS } from '@/lib/expiryThresholds'
 import { useDomainMonitor } from '@/composables/useDomainMonitors'
 
 const router = useRouter()
@@ -19,6 +21,7 @@ const domain = ref('') // read-only; passed through on save
 const alertsEnabled = ref(true)
 const alertAfterNFailures = ref(0)
 const maxAlertsPerIncident = ref(3)
+const expiryThresholds = ref([...DEFAULT_DOMAIN_EXPIRY_THRESHOLDS])
 const channelIds = ref<string[]>([])
 const projectId = ref<string | null>(null)
 const submitting = ref(false)
@@ -51,6 +54,7 @@ watch(
     alertsEnabled.value = m.alertsEnabled
     alertAfterNFailures.value = m.alertAfterNFailures
     maxAlertsPerIncident.value = m.maxAlertsPerIncident
+    expiryThresholds.value = m.expiryThresholds
     channelIds.value = m.channelIds ?? []
     projectId.value = m.projectId ?? null
   },
@@ -76,6 +80,7 @@ async function submit() {
       alertsEnabled: alertsEnabled.value,
       alertAfterNFailures: alertAfterNFailures.value,
       maxAlertsPerIncident: maxAlertsPerIncident.value,
+      expiryThresholds: expiryThresholds.value,
       channelIds: channelIds.value,
       projectId: projectId.value,
     })
@@ -122,6 +127,11 @@ async function submit() {
       <input id="alerts" v-model="alertsEnabled" type="checkbox" class="rounded" />
       <Label for="alerts" class="cursor-pointer">Send alerts</Label>
     </div>
+
+    <ExpiryThresholdsField
+      v-model="expiryThresholds"
+      :default-thresholds="DEFAULT_DOMAIN_EXPIRY_THRESHOLDS"
+    />
 
     <div>
       <Label for="alertLimit">Alert limit per expiry cycle</Label>

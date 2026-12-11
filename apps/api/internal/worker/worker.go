@@ -594,8 +594,8 @@ func dispatchFallbackEmail(ctx context.Context, n Notifiers, orgID uuid.UUID, ms
 
 // expiryAlertSubject describes the per-monitor-type wording for
 // expiredMessages/expiringSoonMessages below, shared by the SSL and domain
-// checks — both follow the same 30/14/7-day threshold pattern
-// (sslCrossedThreshold) and only differ in what's being checked and which
+// checks — both follow the same three-threshold pattern
+// (crossedExpiryThreshold) and only differ in what's being checked and which
 // field to display.
 type expiryAlertSubject struct {
 	Name       string // monitor name

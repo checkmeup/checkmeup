@@ -174,6 +174,8 @@ export interface SSLMonitor {
   alertsEnabled: boolean
   alertAfterNFailures: number
   maxAlertsPerIncident: number
+  // Days before expiry it warns at, highest first (PRD expiry-thresholds).
+  expiryThresholds: number[]
   expiresAt: string | null
   issuer: string | null
   errorMsg: string | null
@@ -187,6 +189,8 @@ export interface SSLMonitor {
 export interface CreateSSLMonitorInput {
   name: string
   hostname: string
+  // Left out: the type's default.
+  expiryThresholds?: number[]
   channelIds?: string[]
   // Left out: unchanged; null: no project.
   projectId?: string | null
@@ -198,6 +202,8 @@ export interface UpdateSSLMonitorInput {
   alertsEnabled: boolean
   alertAfterNFailures: number
   maxAlertsPerIncident: number
+  // Left out: unchanged.
+  expiryThresholds?: number[]
   channelIds: string[]
   // Left out: unchanged; null: no project.
   projectId?: string | null
@@ -211,6 +217,8 @@ export interface DomainMonitor {
   alertsEnabled: boolean
   alertAfterNFailures: number
   maxAlertsPerIncident: number
+  // Days before expiry it warns at, highest first (PRD expiry-thresholds).
+  expiryThresholds: number[]
   expiresAt: string | null
   registrar: string | null
   errorMsg: string | null
@@ -224,6 +232,8 @@ export interface DomainMonitor {
 export interface CreateDomainMonitorInput {
   name: string
   domain: string
+  // Left out: the type's default.
+  expiryThresholds?: number[]
   channelIds?: string[]
   // Left out: unchanged; null: no project.
   projectId?: string | null
@@ -235,6 +245,8 @@ export interface UpdateDomainMonitorInput {
   alertsEnabled: boolean
   alertAfterNFailures: number
   maxAlertsPerIncident: number
+  // Left out: unchanged.
+  expiryThresholds?: number[]
   channelIds: string[]
   // Left out: unchanged; null: no project.
   projectId?: string | null

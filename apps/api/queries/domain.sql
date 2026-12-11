@@ -1,6 +1,6 @@
 -- name: CreateDomainMonitor :one
-INSERT INTO domain_monitors (org_id, name, domain, project_id)
-VALUES ($1, $2, $3, sqlc.narg('project_id'))
+INSERT INTO domain_monitors (org_id, name, domain, project_id, expiry_thresholds)
+VALUES ($1, $2, $3, sqlc.narg('project_id'), sqlc.arg(expiry_thresholds)::int[])
 RETURNING *;
 
 -- name: GetDomainMonitor :one
@@ -139,3 +139,22 @@ WHERE c.monitor_id = ANY(sqlc.arg(monitor_ids)::uuid[])
      WHERE p.monitor_id = c.monitor_id AND p.changed_at < sqlc.arg(since)::timestamptz),
     sqlc.arg(since)::timestamptz)
 ORDER BY c.monitor_id, c.changed_at;
+
+-- name: SetDomainExpiryThresholds :one
+-- New thresholds clear the warnings of this expiry cycle and set the status
+-- from the last known expiry at once; the next daily check warns for the
+-- lowest threshold already crossed (PRD expiry-thresholds). A check counts
+-- whole days left, so N or fewer days left is less than N+1 days. No row
+-- when the thresholds are unchanged.
+UPDATE domain_monitors
+SET expiry_thresholds = sqlc.arg(expiry_thresholds)::int[],
+    alerted_30d = false, alerted_14d = false, alerted_7d = false, alert_count = 0,
+    status = CASE
+        WHEN status IN ('up', 'expiring_soon') AND expires_at IS NOT NULL THEN
+            CASE WHEN expires_at - NOW() < make_interval(days => (sqlc.arg(expiry_thresholds)::int[])[1] + 1)
+                 THEN 'expiring_soon'::domain_monitor_status ELSE 'up'::domain_monitor_status END
+        ELSE status END,
+    updated_at = NOW()
+WHERE id = sqlc.arg(id) AND org_id = sqlc.arg(org_id)
+  AND expiry_thresholds IS DISTINCT FROM sqlc.arg(expiry_thresholds)::int[]
+RETURNING *;

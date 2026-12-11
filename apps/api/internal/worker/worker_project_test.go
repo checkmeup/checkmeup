@@ -36,8 +36,8 @@ func everyAlertVariant() map[string]AlertMessage {
 		var a30, a14, a7 bool
 		return *alert(&a30, &a14, &a7)
 	}
-	ssl := db.SslMonitor{Name: "Site", Hostname: "example.com"}
-	domain := db.DomainMonitor{Name: "Site", Domain: "example.com"}
+	ssl := db.SslMonitor{Name: "Site", Hostname: "example.com", ExpiryThresholds: []int32{30, 14, 7}}
+	domain := db.DomainMonitor{Name: "Site", Domain: "example.com", ExpiryThresholds: []int32{30, 14, 7}}
 	return map[string]AlertMessage{
 		"cron down":           buildOverdueAlert(db.CronMonitor{Name: "Site", Schedule: "every 1h", NextPingAt: past}),
 		"cron recovery":       CronRecoveryAlert("Site", "5m"),

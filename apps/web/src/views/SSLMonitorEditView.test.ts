@@ -15,7 +15,9 @@ vi.mock('@/layouts/AppLayout.vue', () => ({
   default: { name: 'AppLayout', template: '<div><slot /></div>' },
 }))
 
-const projectsData = ref<{ id: string; name: string; monitorCount: number; createdAt: string }[]>([])
+const projectsData = ref<{ id: string; name: string; monitorCount: number; createdAt: string }[]>(
+  [],
+)
 const addProjectMock = vi.fn()
 
 vi.mock('@/composables/useProjects', () => ({
@@ -59,6 +61,7 @@ const monitor = {
   lastCheckedAt: new Date(Date.now() - 5 * 60000).toISOString(),
   createdAt: '2026-01-01T00:00:00Z',
   channelIds: [] as string[],
+  expiryThresholds: [30, 14, 7],
 }
 
 function findButtonByText(wrapper: ReturnType<typeof mount>, text: string) {
@@ -138,6 +141,7 @@ describe('SSLMonitorEditView', () => {
       name: 'Renamed API',
       hostname: 'api.example.com',
       alertsEnabled: true,
+      expiryThresholds: [30, 14, 7],
       channelIds: [],
       projectId: null,
     })
@@ -145,6 +149,23 @@ describe('SSLMonitorEditView', () => {
       name: 'ssl-monitor-detail',
       params: { id: 's1' },
     })
+  })
+
+  it("shows the monitor's expiry warnings and saves the preset picked", async () => {
+    detailData.value = { ...monitor }
+    updateSSLMock.mockResolvedValueOnce(undefined)
+    const wrapper = mount(SSLMonitorEditView, {
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+
+    const select = wrapper.find('#expiryThresholds')
+    expect((select.element as HTMLSelectElement).value).toBe('30,14,7')
+    expect(select.text()).toContain('14, 7 and 3 days before (default)')
+    await select.setValue('7,3,1')
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(updateSSLMock.mock.calls[0][1].expiryThresholds).toEqual([7, 3, 1])
   })
 
   it('shows an upgrade prompt when the plan limit is reached', async () => {

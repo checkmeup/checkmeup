@@ -10,12 +10,12 @@ Developers and freelancers responsible for their own or their clients' domains.
 
 ## Success signal
 
-Every certificate is renewed before it expires, with three warnings in hand: 30, 14 and 7 days ahead.
+Every certificate is renewed before it expires, with three warnings in hand, at the days ahead its owner picked (PRD expiry-thresholds).
 
 ## Scope
 
 - An SSL monitor for a hostname, checking the certificate's issuer, expiry and validity.
-- One alert at each of 30, 14 and 7 days before expiry, and once the recheck confirms it when the certificate is expired or invalid or the check fails.
+- One alert at each of the monitor's three thresholds before expiry (PRD expiry-thresholds), and once the recheck confirms it when the certificate is expired or invalid or the check fails.
 - List, detail, edit, pause and resume, delete.
 
 ## Non-goals
@@ -30,15 +30,15 @@ Every certificate is renewed before it expires, with three warnings in hand: 30,
 - A new monitor starts as "waiting" and the detail page says the first check is pending.
   → test: apps/api/internal/handler/ssl_monitors_test.go "TestCreateSSLMonitor/success defaults to waiting status with alerts enabled"
   → test: apps/web/src/views/SSLMonitorDetailView.test.ts "shows the first-check notice when the monitor has never been checked"
-- A check records issuer, expiry and days left; more than 30 days left is up.
+- A check records issuer, expiry and days left; more days left than the first threshold is up.
   → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/more than 30 days left is up and resets alert state"
 - An unreachable host or an invalid certificate is recorded as an error, with its message shown on the detail page, once a recheck about 30 seconds later fails too (ADR alerting).
   → test: apps/api/internal/worker/worker_test.go "TestCheckSSLMonitors/a first error is rechecked about 30 seconds later before the monitor shows Error"
   → test: apps/api/internal/worker/worker_test.go "TestCheckSSLMonitors/a connection failure is recorded as an error status"
   → test: apps/web/src/views/SSLMonitorDetailView.test.ts "shows the error message block when the monitor has an error"
-- Crossing 30, 14 or 7 days left sends one alert per threshold, never twice for the same one.
-  → test: apps/api/internal/worker/worker_test.go "TestSslCrossedThreshold/crosses the 30-day threshold without touching 14d or 7d"
-  → test: apps/api/internal/worker/worker_test.go "TestSslCrossedThreshold/does not re-alert once every threshold up to daysLeft has already fired"
+- Crossing one of the monitor's thresholds sends one alert for it, never twice for the same one (PRD expiry-thresholds).
+  → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/at the first threshold: warns once for it"
+  → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/every threshold already warned: none"
 - An expired or invalid certificate, or a host not answering on port 443, alerts once the recheck fails too, again at each daily check up to the per-incident cap, and a recovery follows when the check works again (ADR alerting). The handshake rejects an expired certificate, so it alerts as an error.
   → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/an error after an expiring certificate starts a new incident and alerts"
   → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/a check error waits for alert_after_n_failures and respects muting"

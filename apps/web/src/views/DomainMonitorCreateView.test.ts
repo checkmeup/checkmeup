@@ -17,7 +17,9 @@ vi.mock('@/layouts/AppLayout.vue', () => ({
   default: { name: 'AppLayout', template: '<div><slot /></div>' },
 }))
 
-const projectsData = ref<{ id: string; name: string; monitorCount: number; createdAt: string }[]>([])
+const projectsData = ref<{ id: string; name: string; monitorCount: number; createdAt: string }[]>(
+  [],
+)
 const addProjectMock = vi.fn()
 
 vi.mock('@/composables/useProjects', () => ({
@@ -126,6 +128,7 @@ describe('DomainMonitorCreateView', () => {
     expect(createDomainMock).toHaveBeenCalledExactlyOnceWith({
       name: 'Production domain',
       domain: 'example.com',
+      expiryThresholds: [30, 14, 7],
       channelIds: [],
       projectId: null,
     })

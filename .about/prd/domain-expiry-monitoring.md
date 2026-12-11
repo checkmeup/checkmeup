@@ -10,12 +10,12 @@ Developers and freelancers who own or manage domains for themselves or clients.
 
 ## Success signal
 
-Every monitored domain is renewed before it expires, with warnings at 30, 14 and 7 days.
+Every monitored domain is renewed before it expires, with three warnings at the days ahead its owner picked (PRD expiry-thresholds).
 
 ## Scope
 
 - A domain monitor for an apex domain, looked up daily through RDAP, or WHOIS for the TLDs whose registries have no RDAP but publish an expiry date there (.il, .io, .co, .me, .us, .it, .ru, .jp, .cn, .se): registrar, expiry, days left. A TLD whose expiry dates can't be read at all, because the registry publishes none (.de, .eu, .at) or only answers WHOIS for allow-listed clients (.ch, .li, .es), is refused with the reason ([ADR domain-lookups](../adr/domain-lookups.md)).
-- One alert at each of 30, 14 and 7 days before expiry, and at once when expired.
+- One alert at each of the monitor's three thresholds before expiry (PRD expiry-thresholds), and at once when expired.
 - List, detail, edit, pause and resume, delete; counted in the plan's monitor total.
 
 ## Non-goals
@@ -50,7 +50,7 @@ Every monitored domain is renewed before it expires, with warnings at 30, 14 and
 - A domain under a TLD whose registry publishes no expiry date can't be added, and the form says why; an existing one shows that reason as its error.
   → test: apps/api/internal/handler/domain_monitors_test.go "TestCreateDomainMonitor/a TLD without RDAP but with WHOIS is accepted, and a refused one says why"
   → test: apps/api/internal/worker/worker_test.go "TestCheckDomainMonitors/a TLD whose registry publishes no expiry says so instead of asking anyone"
-- Crossing 30, 14 or 7 days left sends one alert per threshold; an expired domain is alerted on at once, once, even after all three warnings and past the alert cap.
+- Crossing one of the monitor's thresholds (30, 14 and 7 days by default) sends one alert for it; an expired domain is alerted on at once, once, even after all three warnings and past the alert cap.
   → test: apps/api/internal/worker/worker_test.go "TestCheckDomainMonitors/crossing the 30-day threshold sends one alert via the fallback email"
   → test: apps/api/internal/worker/worker_test.go "TestCheckDomainMonitors/expiring sends its alert after all three warnings, past the cap, and only once"
   → test: apps/api/internal/worker/worker_test.go "TestDomainExpiredMessages"

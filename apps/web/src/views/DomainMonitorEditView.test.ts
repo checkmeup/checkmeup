@@ -15,7 +15,9 @@ vi.mock('@/layouts/AppLayout.vue', () => ({
   default: { name: 'AppLayout', template: '<div><slot /></div>' },
 }))
 
-const projectsData = ref<{ id: string; name: string; monitorCount: number; createdAt: string }[]>([])
+const projectsData = ref<{ id: string; name: string; monitorCount: number; createdAt: string }[]>(
+  [],
+)
 const addProjectMock = vi.fn()
 
 vi.mock('@/composables/useProjects', () => ({
@@ -79,6 +81,7 @@ const monitor = {
   lastCheckedAt: '2026-06-20T00:00:00Z',
   createdAt: '2026-01-01T00:00:00Z',
   channelIds: ['ch1'],
+  expiryThresholds: [30, 14, 7],
 }
 
 function findButtonByText(wrapper: ReturnType<typeof mount>, text: string) {
@@ -172,6 +175,7 @@ describe('DomainMonitorEditView', () => {
       name: 'Renamed domain',
       domain: 'example.com',
       alertsEnabled: false,
+      expiryThresholds: [30, 14, 7],
       channelIds: ['ch1'],
       projectId: null,
     })

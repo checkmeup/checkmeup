@@ -17,7 +17,9 @@ vi.mock('@/layouts/AppLayout.vue', () => ({
   default: { name: 'AppLayout', template: '<div><slot /></div>' },
 }))
 
-const projectsData = ref<{ id: string; name: string; monitorCount: number; createdAt: string }[]>([])
+const projectsData = ref<{ id: string; name: string; monitorCount: number; createdAt: string }[]>(
+  [],
+)
 const addProjectMock = vi.fn()
 
 vi.mock('@/composables/useProjects', () => ({
@@ -98,6 +100,7 @@ describe('SSLMonitorCreateView', () => {
     expect(createSSLMock).toHaveBeenCalledExactlyOnceWith({
       name: 'Production API',
       hostname: 'example.com',
+      expiryThresholds: [14, 7, 3],
       channelIds: [],
       projectId: null,
     })

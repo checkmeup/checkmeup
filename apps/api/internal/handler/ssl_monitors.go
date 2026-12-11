@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/checkmeup/checkmeup/internal/db"
 	"github.com/checkmeup/checkmeup/internal/respond"
 )
@@ -21,6 +23,7 @@ type sslMonitorResponse struct {
 	AlertsEnabled        bool     `json:"alertsEnabled"`
 	AlertAfterNFailures  int32    `json:"alertAfterNFailures"`
 	MaxAlertsPerIncident int32    `json:"maxAlertsPerIncident"`
+	ExpiryThresholds     []int32  `json:"expiryThresholds"`
 	ExpiresAt            *string  `json:"expiresAt"`
 	Issuer               *string  `json:"issuer"`
 	ErrorMsg             *string  `json:"errorMsg"`
@@ -42,6 +45,7 @@ func sslMonitorToResponse(m db.SslMonitor) sslMonitorResponse {
 		AlertsEnabled:        m.AlertsEnabled,
 		AlertAfterNFailures:  m.AlertAfterNFailures,
 		MaxAlertsPerIncident: m.MaxAlertsPerIncident,
+		ExpiryThresholds:     m.ExpiryThresholds,
 		CreatedAt:            m.CreatedAt.Time.UTC().Format("2006-01-02T15:04:05Z"),
 		ProjectID:            projectIDString(m.ProjectID),
 	}
@@ -108,6 +112,8 @@ type createSSLMonitorRequest struct {
 	Hostname   string            `json:"hostname"`
 	ChannelIDs []string          `json:"channelIds"`
 	ProjectID  optionalProjectID `json:"projectId,omitzero"`
+	// Left out: the type's default.
+	ExpiryThresholds []int32 `json:"expiryThresholds"`
 }
 
 // CreateSSLMonitor POST /api/v1/monitors/ssl
@@ -135,6 +141,11 @@ func (h *MonitorHandler) CreateSSLMonitor(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	thresholds, ok := parseExpiryThresholds(w, req.ExpiryThresholds, defaultSSLExpiryThresholds)
+	if !ok {
+		return
+	}
+
 	if !h.allowNewMonitor(w, r, orgID, "ssl_monitor") {
 		return
 	}
@@ -144,10 +155,11 @@ func (h *MonitorHandler) CreateSSLMonitor(w http.ResponseWriter, r *http.Request
 		return
 	}
 	monitor, err := h.queries.CreateSSLMonitor(r.Context(), db.CreateSSLMonitorParams{
-		ProjectID: projectID,
-		OrgID:     orgID,
-		Name:      req.Name,
-		Hostname:  hostname,
+		ExpiryThresholds: thresholds,
+		ProjectID:        projectID,
+		OrgID:            orgID,
+		Name:             req.Name,
+		Hostname:         hostname,
 	})
 	if respondProjectRefused(w, err) {
 		return
@@ -193,6 +205,8 @@ type updateSSLMonitorRequest struct {
 	MaxAlertsPerIncident int32             `json:"maxAlertsPerIncident"`
 	ChannelIDs           []string          `json:"channelIds"`
 	ProjectID            optionalProjectID `json:"projectId,omitzero"`
+	// Left out: unchanged.
+	ExpiryThresholds []int32 `json:"expiryThresholds"`
 }
 
 // UpdateSSLMonitor PATCH /api/v1/monitors/ssl/{id}
@@ -223,6 +237,10 @@ func (h *MonitorHandler) UpdateSSLMonitor(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
+	thresholds, ok := parseExpiryThresholds(w, req.ExpiryThresholds, nil)
+	if !ok {
+		return
+	}
 	monitor, err := h.queries.UpdateSSLMonitor(r.Context(), db.UpdateSSLMonitorParams{
 		SetProject:           req.ProjectID.Set,
 		ProjectID:            projectID,
@@ -239,6 +257,18 @@ func (h *MonitorHandler) UpdateSSLMonitor(w http.ResponseWriter, r *http.Request
 	}
 	if respondMonitorNotFoundOrInternal(w, err) {
 		return
+	}
+	if thresholds != nil {
+		updated, err := h.queries.SetSSLExpiryThresholds(r.Context(), db.SetSSLExpiryThresholdsParams{
+			ExpiryThresholds: thresholds, ID: monitorID, OrgID: orgID,
+		})
+		switch {
+		case err == nil:
+			monitor = updated
+		case !errors.Is(err, pgx.ErrNoRows): // no row: unchanged
+			respond.InternalError(w)
+			return
+		}
 	}
 	if err := h.setMonitorNotificationChannels(r.Context(), orgID, "ssl", monitorID, req.ChannelIDs); err != nil {
 		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")

@@ -18,8 +18,8 @@ import (
 
 // ─── Domain monitor checks ───────────────────────────────────────────────────
 //
-// Mirrors the SSL monitor checks in worker_ssl.go (same 30/14/7-day threshold
-// pattern via that file's sslCrossedThreshold, same flag-reset-on-renewal
+// Mirrors the SSL monitor checks in worker_ssl.go (same three-threshold
+// pattern via that file's crossedExpiryThreshold, same flag-reset-on-renewal
 // logic) — the only differences are the data source (an RDAP or WHOIS lookup
 // instead of a TLS handshake) and the field names (registrar instead of issuer).
 
@@ -174,7 +174,7 @@ func buildDomainCheckResult(m db.DomainMonitor, expiresAt time.Time, registrar s
 			r.sendExpired(m, expiresAt)
 		}
 		return r
-	case daysLeft <= 30:
+	case daysLeft <= int(m.ExpiryThresholds[0]):
 		r.status = db.DomainMonitorStatusExpiringSoon
 		r.alertedExpired = false
 		r.consecutiveFailures = m.ConsecutiveFailures + 1
@@ -207,7 +207,7 @@ func (r *domainCheckResult) sendExpired(m db.DomainMonitor, expiresAt time.Time)
 	r.alerted30d, r.alerted14d, r.alerted7d, r.alertedExpired = true, true, true, true
 }
 
-// warn sends the warning for a newly crossed 30, 14 or 7-day threshold, within
+// warn sends the warning for a newly crossed threshold (crossedExpiryThreshold), within
 // the cap and once past alert_after_n_failures.
 func (r *domainCheckResult) warn(m db.DomainMonitor, daysLeft int, expiresAt time.Time) {
 	withinLimit := m.MaxAlertsPerIncident == 0 || m.AlertCount < m.MaxAlertsPerIncident
@@ -221,10 +221,10 @@ func (r *domainCheckResult) warn(m db.DomainMonitor, daysLeft int, expiresAt tim
 }
 
 // domainThresholdAlert returns the warning for the first newly-crossed
-// threshold of a domain not yet expired (7/14/30 days), setting the matching
+// threshold of a domain not yet expired, setting the matching
 // alerted flag so checkOneDomainMonitor only sends one notification per crossing.
 func domainThresholdAlert(m db.DomainMonitor, daysLeft int, expiresAt time.Time, alerted30d, alerted14d, alerted7d *bool) *AlertMessage {
-	if !sslCrossedThreshold(daysLeft, alerted30d, alerted14d, alerted7d) {
+	if !crossedExpiryThreshold(daysLeft, m.ExpiryThresholds, alerted30d, alerted14d, alerted7d) {
 		return nil
 	}
 	subject, telegramMsg, emailHTML := domainExpiringSoonMessages(m, daysLeft, expiresAt.Format("2006-01-02"))

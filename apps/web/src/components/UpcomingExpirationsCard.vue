@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { type MonitorRow, detailRouteName, fmtDaysLeft, typeLabel } from '@/lib/monitorRows'
+import { daysLeftColor } from '@/lib/expiryThresholds'
 
 const props = defineProps<{
   rows: MonitorRow[]
@@ -16,10 +17,8 @@ const expiring = computed(() =>
 
 const hasSslOrDomain = computed(() => props.rows.some((r) => r.type === 'ssl' || r.type === 'domain'))
 
-function color(days: number) {
-  if (days < 7) return 'var(--status-down)'
-  if (days < 30) return 'var(--status-degraded)'
-  return 'var(--text)'
+function color(row: MonitorRow) {
+  return daysLeftColor(row.status, row.daysUntilExpiry!) ?? 'var(--text)'
 }
 </script>
 
@@ -50,7 +49,7 @@ function color(days: number) {
       </span>
       <span
         class="flex-shrink-0 font-mono text-[13.5px]"
-        :style="{ color: color(row.daysUntilExpiry!) }"
+        :style="{ color: color(row) }"
       >
         {{ fmtDaysLeft(row.daysUntilExpiry) }}
       </span>

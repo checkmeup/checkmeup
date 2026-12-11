@@ -160,7 +160,7 @@ func buildSSLCheckResult(m db.SslMonitor, expiresAt time.Time, issuer string, da
 	switch {
 	case daysLeft < 0:
 		r.status = db.SslMonitorStatusExpired
-	case daysLeft <= 30:
+	case daysLeft <= int(m.ExpiryThresholds[0]):
 		r.status = db.SslMonitorStatusExpiringSoon
 	default:
 		r.status = db.SslMonitorStatusUp
@@ -217,11 +217,11 @@ func buildSSLRecoveryAlert(m db.SslMonitor, failedChecks int32) AlertMessage {
 	})
 }
 
-// sslThresholdAlert returns the alert for the first newly-crossed expiry
-// threshold (expired, then 7/14/30 days), setting the matching alerted flag
+// sslThresholdAlert returns the alert for a newly crossed expiry threshold
+// (crossedExpiryThreshold), or for expiry, setting the matching alerted flags
 // so checkOneSSLMonitor only sends one notification per crossing.
 func sslThresholdAlert(m db.SslMonitor, daysLeft int, expiresAt time.Time, alerted30d, alerted14d, alerted7d *bool) *AlertMessage {
-	if !sslCrossedThreshold(daysLeft, alerted30d, alerted14d, alerted7d) {
+	if !crossedExpiryThreshold(daysLeft, m.ExpiryThresholds, alerted30d, alerted14d, alerted7d) {
 		return nil
 	}
 
@@ -249,27 +249,28 @@ func sslThresholdAlert(m db.SslMonitor, daysLeft int, expiresAt time.Time, alert
 	}
 }
 
-// sslCrossedThreshold reports whether daysLeft just crossed a new expiry
-// threshold (expired/7/14/30 days) and, if so, sets the matching alerted
-// flag so the crossing only fires once. Expired and the 7-day threshold
-// share alerted7d since expiring is a subset of the 7-day window.
-//
-// Shared with domainThresholdAlert in worker_domain.go — domain monitors
-// mirror the same 30/14/7-day threshold pattern.
-func sslCrossedThreshold(daysLeft int, alerted30d, alerted14d, alerted7d *bool) bool {
-	switch {
-	case daysLeft <= 7 && !*alerted7d:
-		*alerted7d = true
-		return true
-	case daysLeft <= 14 && !*alerted14d:
-		*alerted14d = true
-		return true
-	case daysLeft <= 30 && !*alerted30d:
-		*alerted30d = true
-		return true
-	default:
+// crossedExpiryThreshold reports whether daysLeft newly crossed one of an
+// SSL or domain monitor's three thresholds (days before expiry, highest
+// first; PRD expiry-thresholds), the flags marking the first, second and
+// third warned. It warns once, for the lowest threshold crossed, and counts
+// every higher one as warned: a monitor first checked at 10 days left with
+// 30, 14 and 7 warns for 14, then not for 30 the next day. Expired counts as
+// crossing the third, so the SSL expired alert shares its flag.
+func crossedExpiryThreshold(daysLeft int, thresholds []int32, first, second, third *bool) bool {
+	flags := []*bool{first, second, third}
+	lowest := -1
+	for i, days := range thresholds {
+		if daysLeft <= int(days) {
+			lowest = i
+		}
+	}
+	if lowest < 0 || *flags[lowest] {
 		return false
 	}
+	for i := 0; i <= lowest; i++ {
+		*flags[i] = true
+	}
+	return true
 }
 
 // sslExpiredMessages/sslExpiringSoonMessages delegate to the shared

@@ -77,16 +77,17 @@ func (q *Queries) ClearDomainPendingAlert(ctx context.Context, id uuid.UUID) err
 }
 
 const createDomainMonitor = `-- name: CreateDomainMonitor :one
-INSERT INTO domain_monitors (org_id, name, domain, project_id)
-VALUES ($1, $2, $3, $4)
-RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at
+INSERT INTO domain_monitors (org_id, name, domain, project_id, expiry_thresholds)
+VALUES ($1, $2, $3, $4, $5::int[])
+RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at, expiry_thresholds
 `
 
 type CreateDomainMonitorParams struct {
-	OrgID     uuid.UUID   `json:"org_id"`
-	Name      string      `json:"name"`
-	Domain    string      `json:"domain"`
-	ProjectID pgtype.UUID `json:"project_id"`
+	OrgID            uuid.UUID   `json:"org_id"`
+	Name             string      `json:"name"`
+	Domain           string      `json:"domain"`
+	ProjectID        pgtype.UUID `json:"project_id"`
+	ExpiryThresholds []int32     `json:"expiry_thresholds"`
 }
 
 func (q *Queries) CreateDomainMonitor(ctx context.Context, arg CreateDomainMonitorParams) (DomainMonitor, error) {
@@ -95,6 +96,7 @@ func (q *Queries) CreateDomainMonitor(ctx context.Context, arg CreateDomainMonit
 		arg.Name,
 		arg.Domain,
 		arg.ProjectID,
+		arg.ExpiryThresholds,
 	)
 	var i DomainMonitor
 	err := row.Scan(
@@ -124,6 +126,7 @@ func (q *Queries) CreateDomainMonitor(ctx context.Context, arg CreateDomainMonit
 		&i.AlertedExpired,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }
@@ -160,7 +163,7 @@ func (q *Queries) DeleteOldDomainStatusChanges(ctx context.Context) error {
 }
 
 const getDomainMonitor = `-- name: GetDomainMonitor :one
-SELECT id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at FROM domain_monitors WHERE id = $1 AND org_id = $2
+SELECT id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at, expiry_thresholds FROM domain_monitors WHERE id = $1 AND org_id = $2
 `
 
 type GetDomainMonitorParams struct {
@@ -198,12 +201,13 @@ func (q *Queries) GetDomainMonitor(ctx context.Context, arg GetDomainMonitorPara
 		&i.AlertedExpired,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }
 
 const listDomainMonitors = `-- name: ListDomainMonitors :many
-SELECT id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at FROM domain_monitors WHERE org_id = $1 ORDER BY created_at DESC
+SELECT id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at, expiry_thresholds FROM domain_monitors WHERE org_id = $1 ORDER BY created_at DESC
 `
 
 func (q *Queries) ListDomainMonitors(ctx context.Context, orgID uuid.UUID) ([]DomainMonitor, error) {
@@ -242,6 +246,7 @@ func (q *Queries) ListDomainMonitors(ctx context.Context, orgID uuid.UUID) ([]Do
 			&i.AlertedExpired,
 			&i.Alert,
 			&i.AlertAttemptedAt,
+			&i.ExpiryThresholds,
 		); err != nil {
 			return nil, err
 		}
@@ -299,7 +304,7 @@ func (q *Queries) ListDomainStatusChanges(ctx context.Context, arg ListDomainSta
 }
 
 const listDueDomainMonitors = `-- name: ListDueDomainMonitors :many
-SELECT id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at FROM domain_monitors
+SELECT id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at, expiry_thresholds FROM domain_monitors
 WHERE next_check_at <= NOW() AND status != 'paused'
   AND NOT EXISTS (
     SELECT 1 FROM maintenance_window_monitors mwm
@@ -345,6 +350,7 @@ func (q *Queries) ListDueDomainMonitors(ctx context.Context) ([]DomainMonitor, e
 			&i.AlertedExpired,
 			&i.Alert,
 			&i.AlertAttemptedAt,
+			&i.ExpiryThresholds,
 		); err != nil {
 			return nil, err
 		}
@@ -359,7 +365,7 @@ func (q *Queries) ListDueDomainMonitors(ctx context.Context) ([]DomainMonitor, e
 const pauseDomainMonitor = `-- name: PauseDomainMonitor :one
 UPDATE domain_monitors SET status = 'paused', updated_at = NOW()
 WHERE id = $1 AND org_id = $2
-RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at
+RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at, expiry_thresholds
 `
 
 type PauseDomainMonitorParams struct {
@@ -397,6 +403,7 @@ func (q *Queries) PauseDomainMonitor(ctx context.Context, arg PauseDomainMonitor
 		&i.AlertedExpired,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }
@@ -435,7 +442,7 @@ func (q *Queries) RestoreDomainPendingAlert(ctx context.Context, arg RestoreDoma
 const resumeDomainMonitor = `-- name: ResumeDomainMonitor :one
 UPDATE domain_monitors SET status = 'waiting', next_check_at = NOW(), updated_at = NOW()
 WHERE id = $1 AND org_id = $2
-RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at
+RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at, expiry_thresholds
 `
 
 type ResumeDomainMonitorParams struct {
@@ -473,6 +480,7 @@ func (q *Queries) ResumeDomainMonitor(ctx context.Context, arg ResumeDomainMonit
 		&i.AlertedExpired,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }
@@ -493,13 +501,74 @@ func (q *Queries) ScheduleDomainRecheck(ctx context.Context, id uuid.UUID) error
 	return err
 }
 
+const setDomainExpiryThresholds = `-- name: SetDomainExpiryThresholds :one
+UPDATE domain_monitors
+SET expiry_thresholds = $1::int[],
+    alerted_30d = false, alerted_14d = false, alerted_7d = false, alert_count = 0,
+    status = CASE
+        WHEN status IN ('up', 'expiring_soon') AND expires_at IS NOT NULL THEN
+            CASE WHEN expires_at - NOW() < make_interval(days => ($1::int[])[1] + 1)
+                 THEN 'expiring_soon'::domain_monitor_status ELSE 'up'::domain_monitor_status END
+        ELSE status END,
+    updated_at = NOW()
+WHERE id = $2 AND org_id = $3
+  AND expiry_thresholds IS DISTINCT FROM $1::int[]
+RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at, expiry_thresholds
+`
+
+type SetDomainExpiryThresholdsParams struct {
+	ExpiryThresholds []int32   `json:"expiry_thresholds"`
+	ID               uuid.UUID `json:"id"`
+	OrgID            uuid.UUID `json:"org_id"`
+}
+
+// New thresholds clear the warnings of this expiry cycle and set the status
+// from the last known expiry at once; the next daily check warns for the
+// lowest threshold already crossed (PRD expiry-thresholds). A check counts
+// whole days left, so N or fewer days left is less than N+1 days. No row
+// when the thresholds are unchanged.
+func (q *Queries) SetDomainExpiryThresholds(ctx context.Context, arg SetDomainExpiryThresholdsParams) (DomainMonitor, error) {
+	row := q.db.QueryRow(ctx, setDomainExpiryThresholds, arg.ExpiryThresholds, arg.ID, arg.OrgID)
+	var i DomainMonitor
+	err := row.Scan(
+		&i.ID,
+		&i.OrgID,
+		&i.Name,
+		&i.Domain,
+		&i.Status,
+		&i.AlertsEnabled,
+		&i.ExpiresAt,
+		&i.Registrar,
+		&i.ErrorMsg,
+		&i.Alerted30d,
+		&i.Alerted14d,
+		&i.Alerted7d,
+		&i.LastCheckedAt,
+		&i.NextCheckAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.AlertAfterNFailures,
+		&i.ConsecutiveFailures,
+		&i.MaxAlertsPerIncident,
+		&i.AlertCount,
+		&i.ProjectID,
+		&i.RecheckPending,
+		&i.AlertAttempts,
+		&i.AlertedExpired,
+		&i.Alert,
+		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
+	)
+	return i, err
+}
+
 const updateDomainMonitor = `-- name: UpdateDomainMonitor :one
 UPDATE domain_monitors
 SET name = $3, domain = $4, alerts_enabled = $5, alert_after_n_failures = $6, max_alerts_per_incident = $7, 
     project_id = CASE WHEN $8::bool THEN $9::uuid ELSE project_id END,
     updated_at = NOW()
 WHERE id = $1 AND org_id = $2
-RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at
+RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at, expiry_thresholds
 `
 
 type UpdateDomainMonitorParams struct {
@@ -554,6 +623,7 @@ func (q *Queries) UpdateDomainMonitor(ctx context.Context, arg UpdateDomainMonit
 		&i.AlertedExpired,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }
@@ -580,7 +650,7 @@ SET status               = $1,
                            + (created_at - date_trunc('day', created_at, 'UTC')),
     updated_at           = NOW()
 WHERE id = $13 AND status <> 'paused'
-RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at
+RETURNING id, org_id, name, domain, status, alerts_enabled, expires_at, registrar, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alerted_expired, alert, alert_attempted_at, expiry_thresholds
 `
 
 type UpdateDomainMonitorCheckParams struct {
@@ -651,6 +721,7 @@ func (q *Queries) UpdateDomainMonitorCheck(ctx context.Context, arg UpdateDomain
 		&i.AlertedExpired,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }

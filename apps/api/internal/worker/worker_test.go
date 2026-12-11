@@ -175,7 +175,7 @@ func testUptimeMonitor(t *testing.T, queries *db.Queries, orgID uuid.UUID, url s
 func testSSLMonitor(t *testing.T, queries *db.Queries, orgID uuid.UUID, hostname string) db.SslMonitor {
 	t.Helper()
 	m, err := queries.CreateSSLMonitor(context.Background(), db.CreateSSLMonitorParams{
-		OrgID: orgID, Name: "SSL monitor", Hostname: hostname,
+		OrgID: orgID, Name: "SSL monitor", Hostname: hostname, ExpiryThresholds: []int32{30, 14, 7},
 	})
 	if err != nil {
 		t.Fatalf("create test ssl monitor: %v", err)
@@ -186,7 +186,7 @@ func testSSLMonitor(t *testing.T, queries *db.Queries, orgID uuid.UUID, hostname
 func testDomainMonitor(t *testing.T, queries *db.Queries, orgID uuid.UUID, domain string) db.DomainMonitor {
 	t.Helper()
 	m, err := queries.CreateDomainMonitor(context.Background(), db.CreateDomainMonitorParams{
-		OrgID: orgID, Name: "Domain monitor", Domain: domain,
+		OrgID: orgID, Name: "Domain monitor", Domain: domain, ExpiryThresholds: []int32{30, 14, 7},
 	})
 	if err != nil {
 		t.Fatalf("create test domain monitor: %v", err)
@@ -2310,63 +2310,36 @@ func TestCheckUptimeMonitors(t *testing.T) {
 
 // ─── SSL alert building (pure functions) ──────────────────────────────────
 
-func TestSslCrossedThreshold(t *testing.T) {
-	t.Run("crosses the 7-day threshold and sets alerted7d", func(t *testing.T) {
-		alerted30d, alerted14d, alerted7d := false, false, false
-		if !sslCrossedThreshold(5, &alerted30d, &alerted14d, &alerted7d) {
-			t.Fatal("want a crossing at 5 days left")
-		}
-		if !alerted7d || alerted14d || alerted30d {
-			t.Fatalf("want only alerted7d set, got 30d=%v 14d=%v 7d=%v", alerted30d, alerted14d, alerted7d)
-		}
-	})
-
-	t.Run("expired (negative days) also crosses the 7-day threshold", func(t *testing.T) {
-		alerted30d, alerted14d, alerted7d := false, false, false
-		if !sslCrossedThreshold(-1, &alerted30d, &alerted14d, &alerted7d) {
-			t.Fatal("want a crossing when already expired")
-		}
-		if !alerted7d {
-			t.Fatal("want alerted7d set for an expired cert")
-		}
-	})
-
-	t.Run("does not re-alert once every threshold up to daysLeft has already fired", func(t *testing.T) {
-		// Falling through to a higher, not-yet-alerted threshold (14d, 30d)
-		// is itself a crossing, so all three flags need to already be set
-		// for daysLeft=3 to genuinely produce no crossing.
-		alerted30d, alerted14d, alerted7d := true, true, true
-		if sslCrossedThreshold(3, &alerted30d, &alerted14d, &alerted7d) {
-			t.Fatal("want no crossing once every threshold is already alerted")
-		}
-	})
-
-	t.Run("crosses the 14-day threshold without touching 7d", func(t *testing.T) {
-		alerted30d, alerted14d, alerted7d := false, false, false
-		if !sslCrossedThreshold(10, &alerted30d, &alerted14d, &alerted7d) {
-			t.Fatal("want a crossing at 10 days left")
-		}
-		if !alerted14d || alerted7d {
-			t.Fatalf("want only alerted14d set, got 14d=%v 7d=%v", alerted14d, alerted7d)
-		}
-	})
-
-	t.Run("crosses the 30-day threshold without touching 14d or 7d", func(t *testing.T) {
-		alerted30d, alerted14d, alerted7d := false, false, false
-		if !sslCrossedThreshold(25, &alerted30d, &alerted14d, &alerted7d) {
-			t.Fatal("want a crossing at 25 days left")
-		}
-		if !alerted30d || alerted14d || alerted7d {
-			t.Fatalf("want only alerted30d set, got 30d=%v 14d=%v 7d=%v", alerted30d, alerted14d, alerted7d)
-		}
-	})
-
-	t.Run("beyond 30 days is not a crossing", func(t *testing.T) {
-		alerted30d, alerted14d, alerted7d := false, false, false
-		if sslCrossedThreshold(45, &alerted30d, &alerted14d, &alerted7d) {
-			t.Fatal("want no crossing beyond the 30-day threshold")
-		}
-	})
+func TestCrossedExpiryThreshold(t *testing.T) {
+	cases := []struct {
+		name       string
+		daysLeft   int
+		thresholds []int32
+		alerted    [3]bool
+		want       bool
+		wantFlags  [3]bool
+	}{
+		{"before the first threshold: none", 20, []int32{14, 7, 3}, [3]bool{}, false, [3]bool{}},
+		{"at the first threshold: warns once for it", 14, []int32{14, 7, 3}, [3]bool{}, true, [3]bool{true, false, false}},
+		{"at the second: warns for it", 7, []int32{14, 7, 3}, [3]bool{true, false, false}, true, [3]bool{true, true, false}},
+		{"at the third: warns for it", 3, []int32{14, 7, 3}, [3]bool{true, true, false}, true, [3]bool{true, true, true}},
+		{"first checked at 10 days with 30, 14 and 7: warns for 14 and counts 30 as warned", 10, []int32{30, 14, 7}, [3]bool{}, true, [3]bool{true, true, false}},
+		{"the day after: no stale 30-day warning", 9, []int32{30, 14, 7}, [3]bool{true, true, false}, false, [3]bool{true, true, false}},
+		{"expired: warns for the last threshold", -1, []int32{30, 14, 7}, [3]bool{true, true, false}, true, [3]bool{true, true, true}},
+		{"every threshold already warned: none", 3, []int32{30, 14, 7}, [3]bool{true, true, true}, false, [3]bool{true, true, true}},
+		{"beyond the first threshold: none", 45, []int32{30, 14, 7}, [3]bool{}, false, [3]bool{}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := tc.alerted
+			if got := crossedExpiryThreshold(tc.daysLeft, tc.thresholds, &f[0], &f[1], &f[2]); got != tc.want {
+				t.Fatalf("crossed = %v, want %v", got, tc.want)
+			}
+			if f != tc.wantFlags {
+				t.Fatalf("flags = %v, want %v", f, tc.wantFlags)
+			}
+		})
+	}
 }
 
 func TestSslExpiredMessages(t *testing.T) {
@@ -2400,7 +2373,7 @@ func TestSslExpiringSoonMessages(t *testing.T) {
 }
 
 func TestSslThresholdAlert(t *testing.T) {
-	m := db.SslMonitor{Name: "Prod API", Hostname: "api.example.com"}
+	m := db.SslMonitor{Name: "Prod API", Hostname: "api.example.com", ExpiryThresholds: []int32{30, 14, 7}}
 	expiresAt := time.Now().Add(5 * 24 * time.Hour)
 
 	t.Run("returns nil when no new threshold is crossed", func(t *testing.T) {
@@ -2443,8 +2416,19 @@ func TestSslThresholdAlert(t *testing.T) {
 func TestBuildSSLCheckResult(t *testing.T) {
 	baseMonitor := db.SslMonitor{
 		Name: "Prod API", Hostname: "api.example.com",
-		AlertsEnabled: true, MaxAlertsPerIncident: 3,
+		AlertsEnabled: true, MaxAlertsPerIncident: 3, ExpiryThresholds: []int32{30, 14, 7},
 	}
+
+	t.Run("PRD expiry-thresholds: with 14, 7 and 3, up at 20 days left and expiring soon at 14", func(t *testing.T) {
+		m := baseMonitor
+		m.ExpiryThresholds = []int32{14, 7, 3}
+		if r := buildSSLCheckResult(m, time.Now().Add(20*24*time.Hour), "Let's Encrypt", 20, nil); r.status != db.SslMonitorStatusUp || r.alert != nil {
+			t.Fatalf("20 days left: want up and no warning, got %q, alert %v", r.status, r.alert != nil)
+		}
+		if r := buildSSLCheckResult(m, time.Now().Add(14*24*time.Hour), "Let's Encrypt", 14, nil); r.status != db.SslMonitorStatusExpiringSoon || r.alert == nil {
+			t.Fatalf("14 days left: want expiring soon and a warning, got %q, alert %v", r.status, r.alert != nil)
+		}
+	})
 
 	t.Run("a check error sets status error and increments consecutive failures", func(t *testing.T) {
 		m := baseMonitor
@@ -3022,6 +3006,32 @@ func TestCheckDomainMonitors(t *testing.T) {
 		}
 		if !alerted30d || alerted14d || alerted7d {
 			t.Fatalf("want only alerted_30d set, got 30d=%v 14d=%v 7d=%v", alerted30d, alerted14d, alerted7d)
+		}
+	})
+	t.Run("PRD expiry-thresholds: with 7, 3 and 1, 20 days left is up and sends nothing", func(t *testing.T) {
+		expiresAt := time.Now().Add(20 * 24 * time.Hour).UTC().Truncate(time.Second)
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = fmt.Fprintf(w, `{"events": [{"eventAction": "expiration", "eventDate": %q}]}`, expiresAt.Format(time.RFC3339))
+		}))
+		defer srv.Close()
+		n := Notifiers{Queries: queries, Telegram: tg, Mailer: mailer, Webhook: wh, RDAP: rdap.NewClientWithHTTPClient(srv.Client(), srv.URL+"/domain/"), Logger: logger}
+
+		org := testOrg(t, queries, pool)
+		mon := testDomainMonitor(t, queries, org.ID, "example.com")
+		mustExecWorker(t, pool, "UPDATE domain_monitors SET expiry_thresholds = '{7,3,1}' WHERE id = $1", mon.ID)
+
+		checkDomainMonitors(context.Background(), n)
+		WaitForAlerts()
+
+		var status string
+		var alerted30d bool
+		if err := pool.QueryRow(context.Background(),
+			"SELECT status, alerted_30d FROM domain_monitors WHERE id = $1", mon.ID,
+		).Scan(&status, &alerted30d); err != nil {
+			t.Fatalf("query monitor: %v", err)
+		}
+		if status != "up" || alerted30d {
+			t.Fatalf("want up with no warning, got %q, first warned %v", status, alerted30d)
 		}
 	})
 	t.Run("expiring sends its alert after all three warnings, past the cap, and only once", func(t *testing.T) {

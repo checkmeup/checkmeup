@@ -77,16 +77,17 @@ func (q *Queries) ClearSSLPendingAlert(ctx context.Context, id uuid.UUID) error 
 }
 
 const createSSLMonitor = `-- name: CreateSSLMonitor :one
-INSERT INTO ssl_monitors (org_id, name, hostname, project_id)
-VALUES ($1, $2, $3, $4)
-RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at
+INSERT INTO ssl_monitors (org_id, name, hostname, project_id, expiry_thresholds)
+VALUES ($1, $2, $3, $4, $5::int[])
+RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at, expiry_thresholds
 `
 
 type CreateSSLMonitorParams struct {
-	OrgID     uuid.UUID   `json:"org_id"`
-	Name      string      `json:"name"`
-	Hostname  string      `json:"hostname"`
-	ProjectID pgtype.UUID `json:"project_id"`
+	OrgID            uuid.UUID   `json:"org_id"`
+	Name             string      `json:"name"`
+	Hostname         string      `json:"hostname"`
+	ProjectID        pgtype.UUID `json:"project_id"`
+	ExpiryThresholds []int32     `json:"expiry_thresholds"`
 }
 
 func (q *Queries) CreateSSLMonitor(ctx context.Context, arg CreateSSLMonitorParams) (SslMonitor, error) {
@@ -95,6 +96,7 @@ func (q *Queries) CreateSSLMonitor(ctx context.Context, arg CreateSSLMonitorPara
 		arg.Name,
 		arg.Hostname,
 		arg.ProjectID,
+		arg.ExpiryThresholds,
 	)
 	var i SslMonitor
 	err := row.Scan(
@@ -123,6 +125,7 @@ func (q *Queries) CreateSSLMonitor(ctx context.Context, arg CreateSSLMonitorPara
 		&i.AlertAttempts,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }
@@ -159,7 +162,7 @@ func (q *Queries) DeleteSSLMonitor(ctx context.Context, arg DeleteSSLMonitorPara
 }
 
 const getSSLMonitor = `-- name: GetSSLMonitor :one
-SELECT id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at FROM ssl_monitors WHERE id = $1 AND org_id = $2
+SELECT id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at, expiry_thresholds FROM ssl_monitors WHERE id = $1 AND org_id = $2
 `
 
 type GetSSLMonitorParams struct {
@@ -196,12 +199,13 @@ func (q *Queries) GetSSLMonitor(ctx context.Context, arg GetSSLMonitorParams) (S
 		&i.AlertAttempts,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }
 
 const listDueSSLMonitors = `-- name: ListDueSSLMonitors :many
-SELECT id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at FROM ssl_monitors
+SELECT id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at, expiry_thresholds FROM ssl_monitors
 WHERE next_check_at <= NOW() AND status != 'paused'
   AND NOT EXISTS (
     SELECT 1 FROM maintenance_window_monitors mwm
@@ -246,6 +250,7 @@ func (q *Queries) ListDueSSLMonitors(ctx context.Context) ([]SslMonitor, error) 
 			&i.AlertAttempts,
 			&i.Alert,
 			&i.AlertAttemptedAt,
+			&i.ExpiryThresholds,
 		); err != nil {
 			return nil, err
 		}
@@ -258,7 +263,7 @@ func (q *Queries) ListDueSSLMonitors(ctx context.Context) ([]SslMonitor, error) 
 }
 
 const listSSLMonitors = `-- name: ListSSLMonitors :many
-SELECT id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at FROM ssl_monitors WHERE org_id = $1 ORDER BY created_at DESC
+SELECT id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at, expiry_thresholds FROM ssl_monitors WHERE org_id = $1 ORDER BY created_at DESC
 `
 
 func (q *Queries) ListSSLMonitors(ctx context.Context, orgID uuid.UUID) ([]SslMonitor, error) {
@@ -296,6 +301,7 @@ func (q *Queries) ListSSLMonitors(ctx context.Context, orgID uuid.UUID) ([]SslMo
 			&i.AlertAttempts,
 			&i.Alert,
 			&i.AlertAttemptedAt,
+			&i.ExpiryThresholds,
 		); err != nil {
 			return nil, err
 		}
@@ -355,7 +361,7 @@ func (q *Queries) ListSSLStatusChanges(ctx context.Context, arg ListSSLStatusCha
 const pauseSSLMonitor = `-- name: PauseSSLMonitor :one
 UPDATE ssl_monitors SET status = 'paused', updated_at = NOW()
 WHERE id = $1 AND org_id = $2
-RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at
+RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at, expiry_thresholds
 `
 
 type PauseSSLMonitorParams struct {
@@ -392,6 +398,7 @@ func (q *Queries) PauseSSLMonitor(ctx context.Context, arg PauseSSLMonitorParams
 		&i.AlertAttempts,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }
@@ -430,7 +437,7 @@ func (q *Queries) RestoreSSLPendingAlert(ctx context.Context, arg RestoreSSLPend
 const resumeSSLMonitor = `-- name: ResumeSSLMonitor :one
 UPDATE ssl_monitors SET status = 'waiting', next_check_at = NOW(), updated_at = NOW()
 WHERE id = $1 AND org_id = $2
-RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at
+RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at, expiry_thresholds
 `
 
 type ResumeSSLMonitorParams struct {
@@ -467,6 +474,7 @@ func (q *Queries) ResumeSSLMonitor(ctx context.Context, arg ResumeSSLMonitorPara
 		&i.AlertAttempts,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }
@@ -487,13 +495,73 @@ func (q *Queries) ScheduleSSLRecheck(ctx context.Context, id uuid.UUID) error {
 	return err
 }
 
+const setSSLExpiryThresholds = `-- name: SetSSLExpiryThresholds :one
+UPDATE ssl_monitors
+SET expiry_thresholds = $1::int[],
+    alerted_30d = false, alerted_14d = false, alerted_7d = false, alert_count = 0,
+    status = CASE
+        WHEN status IN ('up', 'expiring_soon') AND expires_at IS NOT NULL THEN
+            CASE WHEN expires_at - NOW() < make_interval(days => ($1::int[])[1] + 1)
+                 THEN 'expiring_soon'::ssl_monitor_status ELSE 'up'::ssl_monitor_status END
+        ELSE status END,
+    updated_at = NOW()
+WHERE id = $2 AND org_id = $3
+  AND expiry_thresholds IS DISTINCT FROM $1::int[]
+RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at, expiry_thresholds
+`
+
+type SetSSLExpiryThresholdsParams struct {
+	ExpiryThresholds []int32   `json:"expiry_thresholds"`
+	ID               uuid.UUID `json:"id"`
+	OrgID            uuid.UUID `json:"org_id"`
+}
+
+// New thresholds clear the warnings of this expiry cycle and set the status
+// from the last known expiry at once; the next daily check warns for the
+// lowest threshold already crossed (PRD expiry-thresholds). A check counts
+// whole days left, so N or fewer days left is less than N+1 days. No row
+// when the thresholds are unchanged.
+func (q *Queries) SetSSLExpiryThresholds(ctx context.Context, arg SetSSLExpiryThresholdsParams) (SslMonitor, error) {
+	row := q.db.QueryRow(ctx, setSSLExpiryThresholds, arg.ExpiryThresholds, arg.ID, arg.OrgID)
+	var i SslMonitor
+	err := row.Scan(
+		&i.ID,
+		&i.OrgID,
+		&i.Name,
+		&i.Hostname,
+		&i.Status,
+		&i.AlertsEnabled,
+		&i.ExpiresAt,
+		&i.Issuer,
+		&i.ErrorMsg,
+		&i.Alerted30d,
+		&i.Alerted14d,
+		&i.Alerted7d,
+		&i.LastCheckedAt,
+		&i.NextCheckAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.AlertAfterNFailures,
+		&i.ConsecutiveFailures,
+		&i.MaxAlertsPerIncident,
+		&i.AlertCount,
+		&i.ProjectID,
+		&i.RecheckPending,
+		&i.AlertAttempts,
+		&i.Alert,
+		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
+	)
+	return i, err
+}
+
 const updateSSLMonitor = `-- name: UpdateSSLMonitor :one
 UPDATE ssl_monitors
 SET name = $3, hostname = $4, alerts_enabled = $5, alert_after_n_failures = $6, max_alerts_per_incident = $7,
     project_id = CASE WHEN $8::bool THEN $9::uuid ELSE project_id END,
     updated_at = NOW()
 WHERE id = $1 AND org_id = $2
-RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at
+RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at, expiry_thresholds
 `
 
 type UpdateSSLMonitorParams struct {
@@ -547,6 +615,7 @@ func (q *Queries) UpdateSSLMonitor(ctx context.Context, arg UpdateSSLMonitorPara
 		&i.AlertAttempts,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }
@@ -572,7 +641,7 @@ SET status               = $1,
                            + (created_at - date_trunc('day', created_at, 'UTC')),
     updated_at           = NOW()
 WHERE id = $12 AND status <> 'paused'
-RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at
+RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at, expiry_thresholds
 `
 
 type UpdateSSLMonitorCheckParams struct {
@@ -640,6 +709,7 @@ func (q *Queries) UpdateSSLMonitorCheck(ctx context.Context, arg UpdateSSLMonito
 		&i.AlertAttempts,
 		&i.Alert,
 		&i.AlertAttemptedAt,
+		&i.ExpiryThresholds,
 	)
 	return i, err
 }

@@ -43,21 +43,41 @@ renewal failed is still warned about in time to fix it.
 
 - A monitor with thresholds 14, 7 and 3 sends no warning at 20 days left, one at 14 or fewer, one
   at 7 or fewer and one at 3 or fewer, each once per expiry cycle.
+  → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/before the first threshold: none"
+  → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/at the first threshold: warns once for it"
+  → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/at the second: warns for it"
+  → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/at the third: warns for it"
 - A check sends at most one warning, for the lowest threshold crossed, and counts every higher one
   as warned: a monitor first checked at 10 days left with 30, 14 and 7 warns once, for 14 days,
   and not for 30 days the next day.
+  → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/first checked at 10 days with 30, 14 and 7: warns for 14 and counts 30 as warned"
+  → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/the day after: no stale 30-day warning"
 - The expired alert, the alert filter and the alert limit per expiry cycle work as they do today,
   whatever the thresholds.
+  → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/expired: warns for the last threshold"
+  → test: apps/api/internal/worker/worker_test.go "TestCheckDomainMonitors/expiring sends its alert after all three warnings, past the cap, and only once"
+  → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/a check error waits for alert_after_n_failures and respects muting"
 - A monitor shows "expiring soon" in the app once its first threshold's days or fewer are left,
   and up while more are left; the detail page and the dashboard's upcoming expirations color the
   days left by that status, not by a fixed 30. The free SSL and domain checkers keep 30.
+  → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/PRD expiry-thresholds: with 14, 7 and 3, up at 20 days left and expiring soon at 14"
+  → test: apps/api/internal/worker/worker_test.go "TestCheckDomainMonitors/PRD expiry-thresholds: with 7, 3 and 1, 20 days left is up and sends nothing"
+  → test: apps/web/src/lib/expiryThresholds.test.ts "follows the monitor's status, not a fixed number of days"
 - A new SSL monitor created without thresholds gets 14, 7 and 3; a new domain monitor gets 30, 14
   and 7. Each monitor's thresholds are returned with it.
+  → test: apps/api/internal/handler/expiry_thresholds_test.go "TestExpiryThresholds/ssl: a new monitor gets its type's default"
+  → test: apps/api/internal/handler/expiry_thresholds_test.go "TestExpiryThresholds/domain: a new monitor gets its type's default"
+  → test: apps/web/src/views/SSLMonitorEditView.test.ts "shows the monitor's expiry warnings and saves the preset picked"
 - A monitor that existed before this ships has 30, 14 and 7.
+  → test: apps/api/internal/handler/expiry_thresholds_test.go "TestExpiryThresholds/ssl: a monitor from before thresholds were picked warns at 30, 14 and 7"
 - Thresholds other than one of the three presets are refused with `400` and a message listing
   them.
+  → test: apps/api/internal/handler/expiry_thresholds_test.go "TestExpiryThresholds/ssl: a preset is kept, anything else refused with the presets listed"
 - Saving new thresholds updates the monitor's status from its last known expiry at once, and
   clears its warnings for this cycle; its next daily check then warns for the lowest threshold
   already crossed, if any.
+  → test: apps/api/internal/handler/expiry_thresholds_test.go "TestExpiryThresholds/ssl: new thresholds clear the cycle's warnings and set the status at once"
+  → test: apps/api/internal/handler/expiry_thresholds_test.go "TestExpiryThresholds/domain: new thresholds clear the cycle's warnings and set the status at once"
 - A check that finds more days left than the first threshold, as after a renewal, clears the
   warnings, as it does today.
+  → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/more than 30 days left is up and resets alert state"

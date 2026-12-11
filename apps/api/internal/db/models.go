@@ -627,6 +627,7 @@ type DomainMonitor struct {
 	AlertedExpired       bool                `json:"alerted_expired"`
 	Alert                []byte              `json:"alert"`
 	AlertAttemptedAt     pgtype.Timestamptz  `json:"alert_attempted_at"`
+	ExpiryThresholds     []int32             `json:"expiry_thresholds"`
 }
 
 type DomainStatusChange struct {
@@ -800,6 +801,7 @@ type SslMonitor struct {
 	AlertAttempts        int32              `json:"alert_attempts"`
 	Alert                []byte             `json:"alert"`
 	AlertAttemptedAt     pgtype.Timestamptz `json:"alert_attempted_at"`
+	ExpiryThresholds     []int32            `json:"expiry_thresholds"`
 }
 
 type SslStatusChange struct {

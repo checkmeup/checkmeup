@@ -9,6 +9,8 @@ import { ApiError } from '@/api/client'
 import { prefillTarget } from '@/lib/monitorIntent'
 import NotificationChannelPicker from '@/components/NotificationChannelPicker.vue'
 import ProjectField from '@/components/ProjectField.vue'
+import ExpiryThresholdsField from '@/components/ExpiryThresholdsField.vue'
+import { DEFAULT_DOMAIN_EXPIRY_THRESHOLDS } from '@/lib/expiryThresholds'
 
 const router = useRouter()
 const route = useRoute()
@@ -16,6 +18,7 @@ const route = useRoute()
 const name = ref('')
 const domain = ref('')
 const channelIds = ref<string[]>([])
+const expiryThresholds = ref([...DEFAULT_DOMAIN_EXPIRY_THRESHOLDS])
 const projectId = ref<string | null>(null)
 const submitting = ref(false)
 const error = ref('')
@@ -46,6 +49,7 @@ async function submit() {
       name: name.value.trim(),
       domain: domain.value.trim(),
       channelIds: channelIds.value,
+      expiryThresholds: expiryThresholds.value,
       projectId: projectId.value,
     })
     router.push({ name: 'domain-monitor-detail', params: { id: monitor.id } })
@@ -85,6 +89,11 @@ async function submit() {
         Apex domain only — no https:// or path. Registration expiry checked daily.
       </p>
     </div>
+
+    <ExpiryThresholdsField
+      v-model="expiryThresholds"
+      :default-thresholds="DEFAULT_DOMAIN_EXPIRY_THRESHOLDS"
+    />
 
     <ProjectField v-model="projectId" />
 
