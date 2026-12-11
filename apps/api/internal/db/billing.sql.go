@@ -269,7 +269,7 @@ func (q *Queries) SetNotificationChannelEnabled(ctx context.Context, arg SetNoti
 	return i, err
 }
 
-const updateOrgPlan = `-- name: UpdateOrgPlan :exec
+const updateOrgPlan = `-- name: UpdateOrgPlan :execrows
 UPDATE orgs
 SET
     plan                    = $2,
@@ -278,8 +278,10 @@ SET
     paddle_subscription_id  = $5,
     subscription_status     = $6,
     plan_renews_at      = $7,
+    paddle_event_occurred_at = $8,
     updated_at          = NOW()
 WHERE id = $1
+    AND (paddle_event_occurred_at IS NULL OR paddle_event_occurred_at <= $8)
 `
 
 type UpdateOrgPlanParams struct {
@@ -290,10 +292,14 @@ type UpdateOrgPlanParams struct {
 	PaddleSubscriptionID pgtype.Text        `json:"paddle_subscription_id"`
 	SubscriptionStatus   string             `json:"subscription_status"`
 	PlanRenewsAt         pgtype.Timestamptz `json:"plan_renews_at"`
+	EventOccurredAt      pgtype.Timestamptz `json:"event_occurred_at"`
 }
 
-func (q *Queries) UpdateOrgPlan(ctx context.Context, arg UpdateOrgPlanParams) error {
-	_, err := q.db.Exec(ctx, updateOrgPlan,
+// A webhook that occurred before the last one applied changes nothing: Paddle
+// retries and may deliver out of order (PRD billing). Equal is let through, so
+// a redelivery of the same event applies the same values again.
+func (q *Queries) UpdateOrgPlan(ctx context.Context, arg UpdateOrgPlanParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateOrgPlan,
 		arg.ID,
 		arg.Plan,
 		arg.BillingCycle,
@@ -301,6 +307,10 @@ func (q *Queries) UpdateOrgPlan(ctx context.Context, arg UpdateOrgPlanParams) er
 		arg.PaddleSubscriptionID,
 		arg.SubscriptionStatus,
 		arg.PlanRenewsAt,
+		arg.EventOccurredAt,
 	)
-	return err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

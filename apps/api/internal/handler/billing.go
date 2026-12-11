@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -356,8 +357,9 @@ func respondForPaddlePlanChangeError(w http.ResponseWriter, r *http.Request, org
 // paddleWebhookPayload is the subset of a Paddle subscription webhook body
 // (subscription.created/.updated/.canceled) that Webhook reads.
 type paddleWebhookPayload struct {
-	EventType string `json:"event_type"`
-	Data      struct {
+	EventType  string    `json:"event_type"`
+	OccurredAt time.Time `json:"occurred_at"`
+	Data       struct {
 		ID                   string  `json:"id"`
 		Status               string  `json:"status"`
 		CustomerID           string  `json:"customer_id"`
@@ -463,6 +465,12 @@ func (h *BillingHandler) Webhook(w http.ResponseWriter, r *http.Request) {
 // ok is false if it already wrote the response.
 func (h *BillingHandler) isOrgsSubscription(w http.ResponseWriter, r *http.Request, orgID uuid.UUID, subscriptionID string) bool {
 	org, err := h.queries.GetOrgByID(r.Context(), orgID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		// A deleted org: acknowledge, or Paddle retries for days.
+		slog.WarnContext(r.Context(), "ignored paddle webhook for an org that doesn't exist", "org_id", orgID)
+		w.WriteHeader(http.StatusOK)
+		return false
+	}
 	if err != nil {
 		slog.ErrorContext(r.Context(), "failed to load org for paddle webhook", "org_id", orgID, "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
@@ -523,6 +531,12 @@ func (h *BillingHandler) decodeWebhookTarget(w http.ResponseWriter, body []byte)
 		w.WriteHeader(http.StatusBadRequest)
 		return orgID, pc, payload, false
 	}
+	// Paddle sends occurred_at on every event; without it a late event can't
+	// be told from a new one.
+	if payload.OccurredAt.IsZero() {
+		w.WriteHeader(http.StatusBadRequest)
+		return orgID, pc, payload, false
+	}
 
 	if len(payload.Data.Items) == 0 {
 		w.WriteHeader(http.StatusBadRequest)
@@ -542,7 +556,7 @@ func (h *BillingHandler) decodeWebhookTarget(w http.ResponseWriter, body []byte)
 func (h *BillingHandler) applyPaddlePlanUpdate(w http.ResponseWriter, r *http.Request, orgID uuid.UUID, pc planCycle, payload *paddleWebhookPayload) {
 	plan, cycle, status, subscriptionID, customerID, renewsAt := resolveOrgPlanUpdate(pc, payload)
 
-	if err := h.queries.UpdateOrgPlan(r.Context(), db.UpdateOrgPlanParams{
+	updated, err := h.queries.UpdateOrgPlan(r.Context(), db.UpdateOrgPlanParams{
 		ID:                   orgID,
 		Plan:                 plan,
 		BillingCycle:         cycle,
@@ -550,9 +564,16 @@ func (h *BillingHandler) applyPaddlePlanUpdate(w http.ResponseWriter, r *http.Re
 		PaddleSubscriptionID: pgtype.Text{String: subscriptionID, Valid: subscriptionID != ""},
 		SubscriptionStatus:   status,
 		PlanRenewsAt:         renewsAt,
-	}); err != nil {
+		EventOccurredAt:      pgtype.Timestamptz{Time: payload.OccurredAt, Valid: true},
+	})
+	if err != nil {
 		slog.ErrorContext(r.Context(), "failed to update org plan from paddle webhook", "org_id", orgID, "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	if updated == 0 {
+		slog.WarnContext(r.Context(), "ignored paddle webhook older than the last one applied", "org_id", orgID, "subscription_id", payload.Data.ID, "occurred_at", payload.OccurredAt)
+		w.WriteHeader(http.StatusOK)
 		return
 	}
 

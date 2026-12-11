@@ -106,7 +106,7 @@ WHERE id = $1
     AND (CASE WHEN sms_credits_reset_at <= CURRENT_DATE THEN 0 ELSE sms_credits_used_this_month END) + sqlc.arg(credit_cost)::int <= sqlc.arg(credit_limit)::int
 RETURNING sms_credits_used_this_month;
 
--- name: UpdateOrgPlan :exec
+-- name: UpdateOrgPlan :execrows
 UPDATE orgs
 SET
     plan                    = $2,
@@ -115,5 +115,10 @@ SET
     paddle_subscription_id  = $5,
     subscription_status     = $6,
     plan_renews_at      = $7,
+    paddle_event_occurred_at = sqlc.narg('event_occurred_at'),
     updated_at          = NOW()
-WHERE id = $1;
+-- A webhook that occurred before the last one applied changes nothing: Paddle
+-- retries and may deliver out of order (PRD billing). Equal is let through, so
+-- a redelivery of the same event applies the same values again.
+WHERE id = $1
+    AND (paddle_event_occurred_at IS NULL OR paddle_event_occurred_at <= sqlc.narg('event_occurred_at'));

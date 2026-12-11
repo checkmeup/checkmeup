@@ -696,6 +696,7 @@ type Org struct {
 	PaddleSubscriptionID    pgtype.Text        `json:"paddle_subscription_id"`
 	SmsCreditsUsedThisMonth int32              `json:"sms_credits_used_this_month"`
 	SmsCreditsResetAt       pgtype.Date        `json:"sms_credits_reset_at"`
+	PaddleEventOccurredAt   pgtype.Timestamptz `json:"paddle_event_occurred_at"`
 }
 
 type PasswordResetToken struct {

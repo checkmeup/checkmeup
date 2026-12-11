@@ -57,6 +57,9 @@ A user upgrades from the billing page in one checkout, and their new limits appl
 - A webhook for a subscription other than the org's own, once the org has one, changes nothing: a stray or replaced subscription renewing or cancelling leaves the org's plan as it is.
   → test: apps/api/internal/handler/billing_test.go "TestWebhook/subscription.updated for a subscription other than the org's own is ignored"
   → test: apps/api/internal/handler/billing_test.go "TestWebhook/subscription.canceled for a subscription other than the org's own is ignored"
+- A webhook that occurred before the last one applied to the org changes nothing, though Paddle delivers it later (a retry, or out of order): a cancellation stands against an earlier update that arrives after it. One without `occurred_at` is refused.
+  → test: apps/api/internal/handler/billing_test.go "TestWebhook/an event that occurred before the last one applied is ignored, though delivered after it"
+  → test: apps/api/internal/handler/billing_test.go "TestWebhook/an event with no occurred_at returns 400"
 - A cancelled subscription keeps the plan until its period ends ("Access until"), then drops to Hobby.
   → test: apps/api/internal/handler/billing_test.go "TestWebhook/scheduled cancellation marks status cancel_scheduled without downgrading yet"
   → test: apps/api/internal/handler/billing_test.go "TestWebhook/cancellation downgrades to hobby and clears subscription fields"

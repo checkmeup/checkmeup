@@ -84,8 +84,9 @@ func webhookEvent(eventType, orgID, status, priceID, customerID, subscriptionID 
 		data["current_billing_period"] = map[string]any{"ends_at": *periodEndsAt}
 	}
 	return map[string]any{
-		"event_type": eventType,
-		"data":       data,
+		"event_type":  eventType,
+		"occurred_at": time.Now().UTC().Format(time.RFC3339Nano),
+		"data":        data,
 	}
 }
 
@@ -284,7 +285,8 @@ func TestWebhook(t *testing.T) {
 
 		effectiveAt := time.Now().Add(20 * 24 * time.Hour).UTC().Format(time.RFC3339)
 		payload := map[string]any{
-			"event_type": "subscription.updated",
+			"event_type":  "subscription.updated",
+			"occurred_at": time.Now().UTC().Format(time.RFC3339Nano),
 			"data": map[string]any{
 				"id":             "sub_abc",
 				"status":         "active",
@@ -431,6 +433,48 @@ func TestWebhook(t *testing.T) {
 		}
 	})
 
+	t.Run("an event that occurred before the last one applied is ignored, though delivered after it", func(t *testing.T) {
+		authH, billH, pool := testBillingHandler(t)
+		u := signUpTestUser(t, authH, pool)
+		orgID := uuid.MustParse(u.resp.OrgID)
+		at := func(e map[string]any, ts time.Time) map[string]any {
+			e["occurred_at"] = ts.UTC().Format(time.RFC3339Nano)
+			return e
+		}
+		t0 := time.Now().Add(-time.Hour)
+
+		nextBilledAt := time.Now().Add(30 * 24 * time.Hour).UTC().Format(time.RFC3339)
+		periodEndsAt := time.Now().UTC().Format(time.RFC3339)
+		for _, e := range []map[string]any{
+			at(webhookEvent("subscription.created", u.resp.OrgID, "active", testSoloPriceID, "ctm_4242", "sub_abc", &nextBilledAt, nil), t0),
+			at(webhookEvent("subscription.canceled", u.resp.OrgID, "canceled", testSoloPriceID, "ctm_4242", "sub_abc", nil, &periodEndsAt), t0.Add(2*time.Minute)),
+			// A retry of an update Paddle sent before the cancellation.
+			at(webhookEvent("subscription.updated", u.resp.OrgID, "active", testSoloPriceID, "ctm_4242", "sub_abc", &nextBilledAt, nil), t0.Add(time.Minute)),
+		} {
+			if w := doWebhook(t, billH, e); w.Code != http.StatusOK {
+				t.Fatalf("want 200, got %d: %s", w.Code, w.Body.String())
+			}
+		}
+
+		info, err := billH.queries.GetOrgBillingInfo(context.Background(), orgID)
+		if err != nil {
+			t.Fatalf("lookup billing info: %v", err)
+		}
+		if info.Plan != db.PlanHobby || info.SubscriptionStatus != "canceled" || info.PaddleSubscriptionID.Valid {
+			t.Fatalf("want the cancellation to stand (hobby, canceled, no subscription), got %s / %q / %+v", info.Plan, info.SubscriptionStatus, info.PaddleSubscriptionID)
+		}
+	})
+
+	t.Run("an event with no occurred_at returns 400", func(t *testing.T) {
+		authH, billH, pool := testBillingHandler(t)
+		u := signUpTestUser(t, authH, pool)
+		e := webhookEvent("subscription.created", u.resp.OrgID, "active", testSoloPriceID, "ctm_4242", "sub_abc", nil, nil)
+		delete(e, "occurred_at")
+		if w := doWebhook(t, billH, e); w.Code != http.StatusBadRequest {
+			t.Fatalf("want 400, got %d: %s", w.Code, w.Body.String())
+		}
+	})
+
 	for _, tc := range []struct{ eventType, status string }{
 		{"subscription.updated", "active"},
 		{"subscription.canceled", "canceled"},
@@ -514,7 +558,7 @@ func TestGetBillingInfo(t *testing.T) {
 	t.Run("a paid plan reports its sms credit limit", func(t *testing.T) {
 		u := signUpTestUser(t, authH, pool)
 		orgID := uuid.MustParse(u.resp.OrgID)
-		if err := billH.queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
+		if _, err := billH.queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
 			ID: orgID, Plan: db.PlanSolo, BillingCycle: cycleMonthly, SubscriptionStatus: "active",
 		}); err != nil {
 			t.Fatalf("seed plan: %v", err)
@@ -530,7 +574,7 @@ func TestGetBillingInfo(t *testing.T) {
 	t.Run("reflects credits already consumed this month", func(t *testing.T) {
 		u := signUpTestUser(t, authH, pool)
 		orgID := uuid.MustParse(u.resp.OrgID)
-		if err := billH.queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
+		if _, err := billH.queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
 			ID: orgID, Plan: db.PlanSolo, BillingCycle: cycleMonthly, SubscriptionStatus: "active",
 		}); err != nil {
 			t.Fatalf("seed plan: %v", err)
@@ -549,7 +593,7 @@ func TestGetBillingInfo(t *testing.T) {
 	t.Run("displays 0 used once the reset date has passed, even before any send applies it", func(t *testing.T) {
 		u := signUpTestUser(t, authH, pool)
 		orgID := uuid.MustParse(u.resp.OrgID)
-		if err := billH.queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
+		if _, err := billH.queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
 			ID: orgID, Plan: db.PlanSolo, BillingCycle: cycleMonthly, SubscriptionStatus: "active",
 		}); err != nil {
 			t.Fatalf("seed plan: %v", err)
@@ -577,7 +621,7 @@ func TestGetBillingInfo(t *testing.T) {
 	t.Run("plan reflects an upgrade even when the portal session call fails", func(t *testing.T) {
 		u := signUpTestUser(t, authH, pool)
 		orgID := uuid.MustParse(u.resp.OrgID)
-		if err := billH.queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
+		if _, err := billH.queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
 			ID:                 orgID,
 			Plan:               db.PlanSolo,
 			BillingCycle:       cycleMonthly,

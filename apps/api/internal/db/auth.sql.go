@@ -41,7 +41,7 @@ func (q *Queries) AcceptUserTerms(ctx context.Context, arg AcceptUserTermsParams
 const createOrg = `-- name: CreateOrg :one
 INSERT INTO orgs (name)
 VALUES ($1)
-RETURNING id, name, plan, created_at, updated_at, subscription_status, plan_renews_at, billing_cycle, paddle_customer_id, paddle_subscription_id, sms_credits_used_this_month, sms_credits_reset_at
+RETURNING id, name, plan, created_at, updated_at, subscription_status, plan_renews_at, billing_cycle, paddle_customer_id, paddle_subscription_id, sms_credits_used_this_month, sms_credits_reset_at, paddle_event_occurred_at
 `
 
 func (q *Queries) CreateOrg(ctx context.Context, name string) (Org, error) {
@@ -60,6 +60,7 @@ func (q *Queries) CreateOrg(ctx context.Context, name string) (Org, error) {
 		&i.PaddleSubscriptionID,
 		&i.SmsCreditsUsedThisMonth,
 		&i.SmsCreditsResetAt,
+		&i.PaddleEventOccurredAt,
 	)
 	return i, err
 }

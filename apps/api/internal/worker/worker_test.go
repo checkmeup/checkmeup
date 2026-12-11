@@ -103,7 +103,7 @@ func testOrg(t *testing.T, queries *db.Queries, pool *pgxpool.Pool) db.Org {
 // path (rather than credit exhaustion itself) need a paid plan first.
 func upgradeOrgPlan(t *testing.T, queries *db.Queries, orgID uuid.UUID, plan db.Plan) {
 	t.Helper()
-	if err := queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
+	if _, err := queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
 		ID: orgID, Plan: plan, BillingCycle: "monthly", SubscriptionStatus: "active",
 	}); err != nil {
 		t.Fatalf("upgrade org plan: %v", err)

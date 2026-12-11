@@ -122,7 +122,7 @@ func TestListNotificationChannels(t *testing.T) {
 func upgradeOrgPlan(t *testing.T, h *NotificationChannelHandler, u signedUpUser, plan db.Plan) {
 	t.Helper()
 	orgID := uuid.MustParse(u.resp.OrgID)
-	if err := h.queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
+	if _, err := h.queries.UpdateOrgPlan(context.Background(), db.UpdateOrgPlanParams{
 		ID: orgID, Plan: plan, BillingCycle: "monthly", SubscriptionStatus: "active",
 	}); err != nil {
 		t.Fatalf("seed plan: %v", err)
