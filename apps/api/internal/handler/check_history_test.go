@@ -84,31 +84,37 @@ func TestBuildCheckHistory(t *testing.T) {
 }
 
 func TestExpiryTicks(t *testing.T) {
-	now := time.Date(2026, 10, 15, 12, 30, 0, 0, time.UTC)
+	now := time.Date(2026, 10, 15, 1, 30, 0, 0, time.UTC) // the 4 hours: 22:00, 23:00, 00:00, 01:00
+	long := now.Add(-100 * time.Hour)
 	cases := []struct {
 		name    string
 		created time.Time
-		status  string
+		changes []statusChange
 		want    string
 	}{
-		{"valid since before the window: every hour up", now.Add(-100 * time.Hour), "up", "uuuu"},
-		{"created 2 hours ago: the hours before have no data", now.Add(-2 * time.Hour), "up", "-uuu"},
-		{"expiring soon is warn", now.Add(-100 * time.Hour), "expiring_soon", "wwww"},
-		{"expired is down", now.Add(-100 * time.Hour), "expired", "dddd"},
-		{"a lookup error is down", now.Add(-100 * time.Hour), "error", "dddd"},
+		{"valid since before the window: every hour up", long, []statusChange{{long, "up"}}, "uuuu"},
+		{"created an hour ago: the hours before have no data", now.Add(-time.Hour), []statusChange{{now.Add(-time.Hour), "up"}}, "--uu"},
+		{"expiring soon is warn", long, []statusChange{{long, "expiring_soon"}}, "wwww"},
+		{"expired is down", long, []statusChange{{long, "expired"}}, "dddd"},
+		{"a failure colors its whole day, and the day before keeps its own", long,
+			[]statusChange{{long, "up"}, {now.Add(-20 * time.Minute), "error"}}, "uudd"},
+		{"paused since yesterday: the day it was paused keeps its status", long,
+			[]statusChange{{long, "up"}, {now.Add(-3 * time.Hour), "paused"}}, "uu--"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := ticksString(expiryTicks(now, 4, tc.created, tc.status)); got != tc.want {
+			if got := ticksString(expiryTicks(now, 4, tc.created, tc.changes)); got != tc.want {
 				t.Fatalf("ticks = %q, want %q", got, tc.want)
 			}
 		})
 	}
-	for _, status := range []string{"waiting", "paused"} {
-		if got := expiryTicks(now, 4, now.Add(-100*time.Hour), status); got != nil {
-			t.Fatalf("%s: ticks = %v, want no strip", status, got)
+	t.Run("nothing checked in the window: no strip", func(t *testing.T) {
+		for _, changes := range [][]statusChange{nil, {{long, "waiting"}}, {{long, "paused"}}} {
+			if got := expiryTicks(now, 4, long, changes); got != nil {
+				t.Fatalf("%v: ticks = %v, want no strip", changes, got)
+			}
 		}
-	}
+	})
 }
 
 func TestListCheckHistory(t *testing.T) {
@@ -240,7 +246,7 @@ func TestListCheckHistory(t *testing.T) {
 		}
 	})
 
-	t.Run("an SSL or domain monitor's strip is its status since it was created, and only once checked", func(t *testing.T) {
+	t.Run("an SSL or domain monitor's strip is its daily status since it was created, and only once checked", func(t *testing.T) {
 		u := signUpTestUser(t, authH, pool)
 		other := signUpTestUser(t, authH, pool)
 		cert := createSSLMonitor(t, monitorH, u.access, "Cert")
@@ -254,7 +260,11 @@ func TestListCheckHistory(t *testing.T) {
 			}
 		}
 		exec(`UPDATE ssl_monitors SET status = 'up', created_at = NOW() - INTERVAL '5 hours' WHERE id = $1`, cert.ID)
+		exec(`DELETE FROM ssl_status_changes WHERE monitor_id = $1`, cert.ID)
+		exec(`INSERT INTO ssl_status_changes (monitor_id, changed_at, status) VALUES ($1, NOW() - INTERVAL '5 hours', 'up')`, cert.ID)
 		exec(`UPDATE domain_monitors SET status = 'expiring_soon', created_at = NOW() - INTERVAL '100 hours' WHERE id = $1`, dom.ID)
+		exec(`DELETE FROM domain_status_changes WHERE monitor_id = $1`, dom.ID)
+		exec(`INSERT INTO domain_status_changes (monitor_id, changed_at, status) VALUES ($1, NOW() - INTERVAL '100 hours', 'expiring_soon')`, dom.ID)
 		exec(`UPDATE ssl_monitors SET status = 'up' WHERE id = $1`, theirs.ID)
 
 		body := decodeBody[checkHistoryResponse](t, doAuthed(t, http.MethodGet, monitorH.ListCheckHistory, u.access, nil))

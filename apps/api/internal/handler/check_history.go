@@ -24,8 +24,8 @@ type checkHistoryMonitor struct {
 	// "up" when every check that hour passed, "down" when any failed, null
 	// when no check ran. A cron monitor is "up" every hour from its first
 	// ping on that no incident was open (ListCronPingHistory). SSL and domain
-	// monitors keep no check history: every hour since they were created is
-	// their current status, "warn" when expiring soon (expiryTicks).
+	// monitors are checked once a day: every hour since they were created
+	// takes the status their day had, "warn" when expiring soon (expiryTicks).
 	Ticks []*string `json:"ticks"`
 }
 
@@ -121,54 +121,79 @@ func (h *MonitorHandler) ListCheckHistory(w http.ResponseWriter, r *http.Request
 	})
 }
 
-// expiryHistory gives the org's SSL and domain monitors their strips, which
-// expiryTicks draws from the status alone: they keep no check history.
+// expiryHistory gives the org's SSL and domain monitors their strips from
+// their status changes (PRD expiry-history).
 func (h *MonitorHandler) expiryHistory(ctx context.Context, orgID uuid.UUID, now time.Time, hours int) ([]checkHistoryMonitor, error) {
+	since := now.UTC().Truncate(time.Hour).Add(-time.Duration(hours-1) * time.Hour).Truncate(24 * time.Hour)
 	var out []checkHistoryMonitor
-	add := func(monitorType string, id uuid.UUID, status string, created time.Time) {
-		if ticks := expiryTicks(now, hours, created, status); ticks != nil {
-			out = append(out, checkHistoryMonitor{Type: monitorType, ID: id.String(), Ticks: ticks})
+	add := func(monitorType string, created map[uuid.UUID]time.Time, ids []uuid.UUID) error {
+		changes, err := loadStatusChanges(ctx, h.queries, monitorType, ids, since)
+		if err != nil {
+			return err
 		}
+		for _, id := range ids {
+			if ticks := expiryTicks(now, hours, created[id], changes[id]); ticks != nil {
+				out = append(out, checkHistoryMonitor{Type: monitorType, ID: id.String(), Ticks: ticks})
+			}
+		}
+		return nil
 	}
 	ssl, err := h.queries.ListSSLMonitors(ctx, orgID)
 	if err != nil {
 		return nil, fmt.Errorf("ssl: %w", err)
 	}
+	created := map[uuid.UUID]time.Time{}
+	var ids []uuid.UUID
 	for _, m := range ssl {
-		add("ssl", m.ID, string(m.Status), m.CreatedAt.Time)
+		created[m.ID] = m.CreatedAt.Time
+		ids = append(ids, m.ID)
+	}
+	if err := add("ssl", created, ids); err != nil {
+		return nil, err
 	}
 	domains, err := h.queries.ListDomainMonitors(ctx, orgID)
 	if err != nil {
 		return nil, fmt.Errorf("domain: %w", err)
 	}
+	ids = nil
 	for _, m := range domains {
-		add("domain", m.ID, string(m.Status), m.CreatedAt.Time)
+		created[m.ID] = m.CreatedAt.Time
+		ids = append(ids, m.ID)
+	}
+	if err := add("domain", created, ids); err != nil {
+		return nil, err
 	}
 	return out, nil
 }
 
-// expiryTicks colors every hour since an SSL or domain monitor was created by
-// its current status, as the status page's bar does (solidColorBar): a
-// certificate or registration changes state in days, not hours, and the
-// monitor keeps no record of when it did. A monitor not yet checked, or
-// paused, has no strip (nil).
-func expiryTicks(now time.Time, hours int, created time.Time, status string) []*string {
-	var tick *string
-	switch status {
-	case "up":
-		tick = &tickUp
-	case "expiring_soon":
-		tick = &tickWarn
-	case "expired", "error":
-		tick = &tickDown
-	default:
-		return nil
-	}
+// expiryTicks colors each hour since an SSL or domain monitor was created by
+// the status its UTC day had (expiryDayStatuses): it is checked once a day,
+// so a day has one status. nil, no strip, when no hour has one.
+func expiryTicks(now time.Time, hours int, created time.Time, changes []statusChange) []*string {
 	current := now.UTC().Truncate(time.Hour)
-	first := hours - 1 - int(current.Sub(created.UTC().Truncate(time.Hour))/time.Hour)
+	start := current.Add(-time.Duration(hours-1) * time.Hour)
+	firstDay := start.Truncate(24 * time.Hour)
+	days := expiryDayStatuses(now, int(current.Truncate(24*time.Hour).Sub(firstDay)/(24*time.Hour))+1, changes)
+	createdHour := created.UTC().Truncate(time.Hour)
 	ticks := make([]*string, hours)
-	for i := max(first, 0); i < hours; i++ {
-		ticks[i] = tick
+	colored := false
+	for i := range ticks {
+		hour := start.Add(time.Duration(i) * time.Hour)
+		if hour.Before(createdHour) {
+			continue
+		}
+		switch days[int(hour.Truncate(24*time.Hour).Sub(firstDay)/(24*time.Hour))] {
+		case "up":
+			ticks[i] = &tickUp
+		case "expiring_soon":
+			ticks[i] = &tickWarn
+		case "expired", "error":
+			ticks[i] = &tickDown
+		}
+		colored = colored || ticks[i] != nil
+	}
+	if !colored {
+		return nil
 	}
 	return ticks
 }

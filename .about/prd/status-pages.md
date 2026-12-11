@@ -46,8 +46,8 @@ A user publishes a page with their monitors in a few minutes and can send client
 - A day is red when one of the monitor's incidents covered any part of it, so the bar agrees with the alerts: a failed check that its recheck cleared opened no incident and leaves its day green.
   → test: apps/api/internal/handler/status_public_test.go "TestCheckMonitorBarColorsIncidentDays"
   → test: apps/api/internal/handler/status_public_test.go "TestBarWithStats"
-- An SSL or domain monitor, which keeps no check history, colors its bar by its current status from the day it was created; the days before have no data.
-  → test: apps/api/internal/handler/status_public_test.go "TestSolidColorBar"
+- An SSL or domain monitor colors each day by the status it had that day (PRD expiry-history).
+  → test: apps/api/internal/handler/status_public_test.go "TestCheckMonitorBarColorsIncidentDays/ssl: each day takes the status it had that day"
 - A certificate or domain expiring soon still works, so the page shows it as valid and green, with its days left, and it doesn't change the overall banner or badges; the owner still sees the warning in the app and gets its alerts.
   → test: apps/api/internal/handler/status_public_test.go "TestStatusPublicServeHTTP/a certificate expiring soon reads as valid and leaves the page operational"
   → test: apps/api/internal/handler/status_public_test.go "TestExpiryStatusDisplay"

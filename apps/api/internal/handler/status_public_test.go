@@ -856,31 +856,28 @@ func TestSummarizeDays_TakesEachDaysWorstTone(t *testing.T) {
 	}
 }
 
-// SSL and domain monitors keep no daily history, so their bar repeats today's
-// status on every day; only today is real.
-func TestSummarizeDays_CountsSSLAndDomainMonitorsOnlyToday(t *testing.T) {
+// PRD expiry-history: SSL and domain monitors keep a daily history, so the
+// summary counts them on every day, as their bars show them.
+func TestSummarizeDays_CountsSSLAndDomainMonitorsOnEveryDay(t *testing.T) {
 	bar := func(color string) []publicBar {
 		b := make([]publicBar, 90)
 		for i := range b {
-			b[i] = publicBar{Color: color, Label: "day"}
+			b[i] = publicBar{Color: statusColorGreen, Label: "day"}
 		}
+		b[3].Color = color
 		return b
 	}
 	rows := []publicMonitorRow{
 		{Type: "uptime", Bar: bar(statusColorGreen)},
 		{Type: "ssl", Bar: bar(statusColorRed)},
-		{Type: "domain", Bar: bar(statusColorAmber)},
 	}
 
 	days := summarizeDays(rows)
-	if days[0].Tone != "up" || days[88].Tone != "up" {
-		t.Fatalf("past days: want up from the uptime monitor alone, got %q / %q", days[0].Tone, days[88].Tone)
+	if days[3].Tone != "down" {
+		t.Fatalf("a past day the SSL monitor failed: want down, got %q", days[3].Tone)
 	}
-	if days[89].Tone != "down" {
-		t.Fatalf("today: want down from the failing SSL monitor, got %q", days[89].Tone)
-	}
-	if got := summarizeDays(rows[1:2]); got[0].Tone != "none" || got[0].Date != "day" {
-		t.Fatalf("a page with only an SSL monitor: want past days dated but without data, got %+v", got[0])
+	if days[2].Tone != "up" || days[89].Tone != "up" {
+		t.Fatalf("other days: want up, got %q / %q", days[2].Tone, days[89].Tone)
 	}
 }
 
@@ -986,6 +983,39 @@ func TestCheckMonitorBarColorsIncidentDays(t *testing.T) {
 		})
 	}
 
+	for _, kind := range []string{"ssl", "domain"} {
+		t.Run(kind+": each day takes the status it had that day", func(t *testing.T) {
+			var ref monitorRef
+			if kind == "ssl" {
+				ref = createSSLMonitor(t, monitorH, u.access, "Cert")
+			} else {
+				ref = createDomainMonitor(t, monitorH, u.access, "Domain")
+			}
+			id := uuid.MustParse(ref.ID)
+			changes := kind + "_status_changes"
+			// Up from 10 days ago, failing for four hours 3 days ago, and
+			// expiring soon since yesterday.
+			mustExec(t, pool, "DELETE FROM "+changes+" WHERE monitor_id = $1", id)
+			mustExec(t, pool, "INSERT INTO "+changes+" (monitor_id, changed_at, status) VALUES ($1, $2, 'up'), ($1, $3, 'error'), ($1, $4, 'up'), ($1, $5, 'expiring_soon')",
+				id, midnight.AddDate(0, 0, -10).Add(9*time.Hour), midnight.AddDate(0, 0, -3).Add(time.Hour),
+				midnight.AddDate(0, 0, -3).Add(5*time.Hour), midnight.AddDate(0, 0, -1).Add(9*time.Hour))
+			mustExec(t, pool, "UPDATE "+kind+"_monitors SET status = 'expiring_soon' WHERE id = $1", id)
+
+			bar := publicH.buildRow(ctx, db.StatusPageMonitor{MonitorType: kind, MonitorID: id}).Bar
+			if bar[86].Color != statusColorRed {
+				t.Fatalf("the day it failed: want red, got %q", bar[86].Color)
+			}
+			for _, i := range []int{79, 85, 87, 88, 89} {
+				if bar[i].Color != statusColorGreen {
+					t.Fatalf("day %d: want green, got %q", i, bar[i].Color)
+				}
+			}
+			if bar[78].Color != statusColorLight {
+				t.Fatalf("before its history starts: want the no-data color, got %q", bar[78].Color)
+			}
+		})
+	}
+
 	t.Run("cron: days before the monitor existed have no data", func(t *testing.T) {
 		ref := createCronMonitor(t, monitorH, u.access, "Backups")
 		id := uuid.MustParse(ref.ID)
@@ -1046,32 +1076,6 @@ func TestStatusPublicServeSummary(t *testing.T) {
 		}
 		if got.Monitors != 1 || len(got.Days) != 90 {
 			t.Fatalf("want 1 monitor and 90 days, got %d and %d", got.Monitors, len(got.Days))
-		}
-	})
-}
-
-func TestSolidColorBar(t *testing.T) {
-	t.Run("an SSL or domain monitor's days before it was created have no data", func(t *testing.T) {
-		bar := solidColorBar("up", time.Now().AddDate(0, 0, -2))
-		if bar[86].Color != statusColorLight {
-			t.Fatalf("3 days ago = %q, want no data (%q)", bar[86].Color, statusColorLight)
-		}
-		for i := 87; i < 90; i++ {
-			if bar[i].Color != statusColorGreen {
-				t.Fatalf("day %d = %q, want green", i, bar[i].Color)
-			}
-		}
-	})
-	t.Run("one created before the 90 days is its status throughout", func(t *testing.T) {
-		bar := solidColorBar("expired", time.Now().AddDate(-1, 0, 0))
-		if bar[0].Color != statusColorRed || bar[89].Color != statusColorRed {
-			t.Fatalf("first, last = %q, %q, want red", bar[0].Color, bar[89].Color)
-		}
-	})
-	t.Run("expiring soon is still valid: green", func(t *testing.T) {
-		bar := solidColorBar("expiring_soon", time.Now().AddDate(-1, 0, 0))
-		if bar[89].Color != statusColorGreen {
-			t.Fatalf("today = %q, want green", bar[89].Color)
 		}
 	})
 }

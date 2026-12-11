@@ -2730,8 +2730,8 @@ func TestCheckSSLMonitors(t *testing.T) {
 		if !firstCheck.Valid {
 			t.Fatal("want the monitor checked")
 		}
-		if gap := nextCheck.Time.Sub(firstCheck.Time); gap != 24*time.Hour {
-			t.Fatalf("want the next check a day after this one, got %v later", gap)
+		if got, want := nextCheck.Time.UTC().Truncate(24*time.Hour), firstCheck.Time.UTC().Truncate(24*time.Hour).Add(24*time.Hour); !got.Equal(want) {
+			t.Fatalf("want the next check on the next UTC day, %v, got %v", want, nextCheck.Time.UTC())
 		}
 
 		checkSSLMonitors(context.Background(), n)
@@ -3144,8 +3144,8 @@ func TestCheckDomainMonitors(t *testing.T) {
 		if !lastCheck.Valid {
 			t.Fatal("want the domain checked")
 		}
-		if gap := nextCheck.Time.Sub(lastCheck.Time); gap != 24*time.Hour {
-			t.Fatalf("want the next check a day after this one, got %v later", gap)
+		if got, want := nextCheck.Time.UTC().Truncate(24*time.Hour), lastCheck.Time.UTC().Truncate(24*time.Hour).Add(24*time.Hour); !got.Equal(want) {
+			t.Fatalf("want the next check on the next UTC day, %v, got %v", want, nextCheck.Time.UTC())
 		}
 
 		checkDomainMonitors(context.Background(), n)

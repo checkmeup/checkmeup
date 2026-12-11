@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"github.com/google/uuid"
@@ -77,7 +78,7 @@ func (h *StatusPublicHandler) fillSSLRow(ctx context.Context, id uuid.UUID, row 
 		row.ExpiresAt = mon.ExpiresAt.Time.Format("2006-01-02")
 		row.DaysLeft = int(time.Until(mon.ExpiresAt.Time).Hours() / 24)
 	}
-	row.Bar = solidColorBar(string(mon.Status), mon.CreatedAt.Time)
+	row.Bar = h.expiryBar(ctx, "ssl", id)
 }
 
 func (h *StatusPublicHandler) fillDomainRow(ctx context.Context, id uuid.UUID, row *publicMonitorRow) {
@@ -90,7 +91,7 @@ func (h *StatusPublicHandler) fillDomainRow(ctx context.Context, id uuid.UUID, r
 		row.ExpiresAt = mon.ExpiresAt.Time.Format("2006-01-02")
 		row.DaysLeft = int(time.Until(mon.ExpiresAt.Time).Hours() / 24)
 	}
-	row.Bar = solidColorBar(string(mon.Status), mon.CreatedAt.Time)
+	row.Bar = h.expiryBar(ctx, "domain", id)
 }
 
 func (h *StatusPublicHandler) fillPortRow(ctx context.Context, id uuid.UUID, row *publicMonitorRow) {
@@ -123,6 +124,17 @@ func (h *StatusPublicHandler) fillDNSRow(ctx context.Context, id uuid.UUID, row 
 		}
 	}
 	row.Bar = barWithStats(stats, incidentDayKeys(h.queries.GetDNSIncidentDays90d(ctx, id)))
+}
+
+// expiryBar is an SSL or domain monitor's bar from its status changes; all no
+// data when they can't be read, rather than 90 clean days.
+func (h *StatusPublicHandler) expiryBar(ctx context.Context, monitorType string, id uuid.UUID) []publicBar {
+	since := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, -89)
+	changes, err := loadStatusChanges(ctx, h.queries, monitorType, []uuid.UUID{id}, since)
+	if err != nil {
+		slog.ErrorContext(ctx, "status page expiry bar failed", "err", err)
+	}
+	return expiryBar(changes[id])
 }
 
 // dayCheckStats is one day of a check-based monitor's results: how many

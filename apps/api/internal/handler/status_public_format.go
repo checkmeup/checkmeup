@@ -131,26 +131,18 @@ func expiryStatusDisplay(s string) (label, color string) {
 	}
 }
 
-// solidColorBar colors an SSL or domain monitor's 90 days by its current
-// status, as it keeps no check history; the days before it was created have
-// no data.
-func solidColorBar(status string, created time.Time) []publicBar {
-	color := statusColorGreen
-	switch status {
-	case "expired", "error":
-		color = statusColorRed
-	case "waiting", "paused":
-		color = statusColorLight
-	}
-	firstDay := created.UTC().Format("2006-01-02")
-	today := time.Now().UTC()
-	bar := make([]publicBar, 90)
-	for i := range bar {
-		c := color
-		if today.AddDate(0, 0, i-89).Format("2006-01-02") < firstDay {
-			c = statusColorLight
+// expiryBar colors an SSL or domain monitor's last 90 days by the status it
+// had each day (PRD expiry-history). Expiring soon still works, so it is
+// green (PRD status-pages).
+func expiryBar(changes []statusChange) []publicBar {
+	bar := build90DayBar(nil, nil)
+	for i, status := range expiryDayStatuses(time.Now(), len(bar), changes) {
+		switch status {
+		case "up", "expiring_soon":
+			bar[i].Color = statusColorGreen
+		case "expired", "error":
+			bar[i].Color = statusColorRed
 		}
-		bar[i] = publicBar{Color: c}
 	}
 	return bar
 }

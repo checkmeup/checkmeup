@@ -127,6 +127,23 @@ func (q *Queries) CreateSSLMonitor(ctx context.Context, arg CreateSSLMonitorPara
 	return i, err
 }
 
+const deleteOldSSLStatusChanges = `-- name: DeleteOldSSLStatusChanges :exec
+DELETE FROM ssl_status_changes c
+WHERE c.changed_at < NOW() - INTERVAL '90 days'
+  AND EXISTS (
+    SELECT 1 FROM ssl_status_changes n
+    WHERE n.monitor_id = c.monitor_id AND n.changed_at > c.changed_at
+      AND n.changed_at < NOW() - INTERVAL '90 days'
+  )
+`
+
+// Keeps each monitor's last change before the 90 days: it still holds on
+// their first days (PRD expiry-history).
+func (q *Queries) DeleteOldSSLStatusChanges(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, deleteOldSSLStatusChanges)
+	return err
+}
+
 const deleteSSLMonitor = `-- name: DeleteSSLMonitor :exec
 DELETE FROM ssl_monitors WHERE id = $1 AND org_id = $2
 `
@@ -280,6 +297,51 @@ func (q *Queries) ListSSLMonitors(ctx context.Context, orgID uuid.UUID) ([]SslMo
 			&i.Alert,
 			&i.AlertAttemptedAt,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSSLStatusChanges = `-- name: ListSSLStatusChanges :many
+SELECT c.monitor_id, c.changed_at, c.status::text AS status
+FROM ssl_status_changes c
+WHERE c.monitor_id = ANY($1::uuid[])
+  AND c.changed_at >= COALESCE(
+    (SELECT MAX(p.changed_at) FROM ssl_status_changes p
+     WHERE p.monitor_id = c.monitor_id AND p.changed_at < $2::timestamptz),
+    $2::timestamptz)
+ORDER BY c.monitor_id, c.changed_at
+`
+
+type ListSSLStatusChangesParams struct {
+	MonitorIds []uuid.UUID        `json:"monitor_ids"`
+	Since      pgtype.Timestamptz `json:"since"`
+}
+
+type ListSSLStatusChangesRow struct {
+	MonitorID uuid.UUID          `json:"monitor_id"`
+	ChangedAt pgtype.Timestamptz `json:"changed_at"`
+	Status    string             `json:"status"`
+}
+
+// The monitors' status changes from `since` on, each with its last change
+// before then, which still holds at `since` (PRD expiry-history), oldest
+// first. The ids come from an org-scoped list or a status page's own monitors.
+func (q *Queries) ListSSLStatusChanges(ctx context.Context, arg ListSSLStatusChangesParams) ([]ListSSLStatusChangesRow, error) {
+	rows, err := q.db.Query(ctx, listSSLStatusChanges, arg.MonitorIds, arg.Since)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListSSLStatusChangesRow{}
+	for rows.Next() {
+		var i ListSSLStatusChangesRow
+		if err := rows.Scan(&i.MonitorID, &i.ChangedAt, &i.Status); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -506,7 +568,8 @@ SET status               = $1,
     alert_attempts       = CASE WHEN $10::jsonb IS NOT NULL THEN 1 ELSE alert_attempts END,
     recheck_pending      = false,
     last_checked_at      = NOW(),
-    next_check_at        = NOW() + INTERVAL '24 hours',
+    next_check_at        = date_trunc('day', NOW(), 'UTC') + INTERVAL '1 day'
+                           + (created_at - date_trunc('day', created_at, 'UTC')),
     updated_at           = NOW()
 WHERE id = $12 AND status <> 'paused'
 RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at
@@ -527,6 +590,10 @@ type UpdateSSLMonitorCheckParams struct {
 	ID                  uuid.UUID          `json:"id"`
 }
 
+// The next check is due the next UTC day at the time of day the monitor was
+// created, not 24 hours after this one: that drifts later each day by the
+// tick's wait and the check's own time, and now and then skips a day (PRD
+// expiry-history).
 // An alert this check raised is kept, attempted now, until it is delivered
 // (ClearSSLPendingAlert) or the monitor is fine again; ClaimSSLAlertRetries
 // sends it again meanwhile (PRD alert-delivery). A newer alert replaces it. A check that finishes after a pause writes

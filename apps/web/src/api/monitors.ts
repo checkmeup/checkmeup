@@ -391,8 +391,8 @@ export interface UpdateDNSMonitorInput {
 
 // One tick per hour over the last `hours`, oldest first: 'up' when every
 // check passed, 'down' when any failed, null when none ran. SSL and domain
-// monitors keep no check history: their ticks are their current status,
-// 'warn' when expiring soon, from the hour they were created.
+// monitors are checked once a day: each hour takes its day's status, 'warn'
+// when expiring soon, from the hour they were created (PRD expiry-history).
 export interface CheckHistory {
   hours: number
   monitors: {

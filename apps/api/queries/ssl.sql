@@ -51,6 +51,10 @@ SET recheck_pending = true,
 WHERE id = $1 AND status <> 'paused';
 
 -- name: UpdateSSLMonitorCheck :one
+-- The next check is due the next UTC day at the time of day the monitor was
+-- created, not 24 hours after this one: that drifts later each day by the
+-- tick's wait and the check's own time, and now and then skips a day (PRD
+-- expiry-history).
 -- An alert this check raised is kept, attempted now, until it is delivered
 -- (ClearSSLPendingAlert) or the monitor is fine again; ClaimSSLAlertRetries
 -- sends it again meanwhile (PRD alert-delivery). A newer alert replaces it. A check that finishes after a pause writes
@@ -71,7 +75,8 @@ SET status               = sqlc.arg(status),
     alert_attempts       = CASE WHEN sqlc.narg(alert)::jsonb IS NOT NULL THEN 1 ELSE alert_attempts END,
     recheck_pending      = false,
     last_checked_at      = NOW(),
-    next_check_at        = NOW() + INTERVAL '24 hours',
+    next_check_at        = date_trunc('day', NOW(), 'UTC') + INTERVAL '1 day'
+                           + (created_at - date_trunc('day', created_at, 'UTC')),
     updated_at           = NOW()
 WHERE id = sqlc.arg(id) AND status <> 'paused'
 RETURNING *;
@@ -109,3 +114,27 @@ WHERE m.alert IS NOT NULL
       AND mw.starts_at <= NOW() AND (mw.ends_at IS NULL OR mw.ends_at > NOW())
   )
 RETURNING m.id, m.id AS monitor_id, m.org_id, m.alert, m.alert_attempts;
+
+-- name: DeleteOldSSLStatusChanges :exec
+-- Keeps each monitor's last change before the 90 days: it still holds on
+-- their first days (PRD expiry-history).
+DELETE FROM ssl_status_changes c
+WHERE c.changed_at < NOW() - INTERVAL '90 days'
+  AND EXISTS (
+    SELECT 1 FROM ssl_status_changes n
+    WHERE n.monitor_id = c.monitor_id AND n.changed_at > c.changed_at
+      AND n.changed_at < NOW() - INTERVAL '90 days'
+  );
+
+-- name: ListSSLStatusChanges :many
+-- The monitors' status changes from `since` on, each with its last change
+-- before then, which still holds at `since` (PRD expiry-history), oldest
+-- first. The ids come from an org-scoped list or a status page's own monitors.
+SELECT c.monitor_id, c.changed_at, c.status::text AS status
+FROM ssl_status_changes c
+WHERE c.monitor_id = ANY(sqlc.arg(monitor_ids)::uuid[])
+  AND c.changed_at >= COALESCE(
+    (SELECT MAX(p.changed_at) FROM ssl_status_changes p
+     WHERE p.monitor_id = c.monitor_id AND p.changed_at < sqlc.arg(since)::timestamptz),
+    sqlc.arg(since)::timestamptz)
+ORDER BY c.monitor_id, c.changed_at;

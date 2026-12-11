@@ -821,6 +821,16 @@ func pruneOldPings(ctx context.Context, queries *db.Queries, logger *slog.Logger
 	} else {
 		logger.Info("worker: pruned dns_checks older than 90 days")
 	}
+	if err := queries.DeleteOldSSLStatusChanges(ctx); err != nil {
+		logger.Error("worker: prune old ssl status changes", "err", err)
+	} else {
+		logger.Info("worker: pruned ssl_status_changes older than 90 days")
+	}
+	if err := queries.DeleteOldDomainStatusChanges(ctx); err != nil {
+		logger.Error("worker: prune old domain status changes", "err", err)
+	} else {
+		logger.Info("worker: pruned domain_status_changes older than 90 days")
+	}
 	if err := queries.DeleteOldStatusPageIncidents(ctx); err != nil {
 		logger.Error("worker: prune old status page incidents", "err", err)
 	} else {

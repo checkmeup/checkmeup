@@ -629,6 +629,12 @@ type DomainMonitor struct {
 	AlertAttemptedAt     pgtype.Timestamptz  `json:"alert_attempted_at"`
 }
 
+type DomainStatusChange struct {
+	MonitorID uuid.UUID           `json:"monitor_id"`
+	ChangedAt pgtype.Timestamptz  `json:"changed_at"`
+	Status    DomainMonitorStatus `json:"status"`
+}
+
 type FeatureSuggestion struct {
 	ID        uuid.UUID          `json:"id"`
 	OrgID     uuid.UUID          `json:"org_id"`
@@ -794,6 +800,12 @@ type SslMonitor struct {
 	AlertAttempts        int32              `json:"alert_attempts"`
 	Alert                []byte             `json:"alert"`
 	AlertAttemptedAt     pgtype.Timestamptz `json:"alert_attempted_at"`
+}
+
+type SslStatusChange struct {
+	MonitorID uuid.UUID          `json:"monitor_id"`
+	ChangedAt pgtype.Timestamptz `json:"changed_at"`
+	Status    SslMonitorStatus   `json:"status"`
 }
 
 type StatusPage struct {

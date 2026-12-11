@@ -48,21 +48,39 @@ color it has now.
 - A day on which a check confirmed the certificate or domain as expired or failing is red on the
   status page's bar, the summary strip and the dashboard strip, even if a later check that day
   passed; the days before and after it keep their own colors.
+  → test: apps/api/internal/handler/expiry_history_test.go "TestExpiryDayStatuses/a failure only colors the day it happened"
+  → test: apps/api/internal/handler/status_public_test.go "TestCheckMonitorBarColorsIncidentDays/ssl: each day takes the status it had that day"
+  → test: apps/api/internal/handler/status_public_test.go "TestSummarizeDays_CountsSSLAndDomainMonitorsOnEveryDay"
+  → test: apps/api/internal/handler/check_history_test.go "TestExpiryTicks/a failure colors its whole day, and the day before keeps its own"
 - A day whose checks all found it valid is green; one whose worst check found it expiring soon is
   green on the status page and summary strip and amber on the dashboard strip.
+  → test: apps/api/internal/handler/status_public_test.go "TestCheckMonitorBarColorsIncidentDays/domain: each day takes the status it had that day"
+  → test: apps/api/internal/handler/check_history_test.go "TestExpiryTicks/expiring soon is warn"
 - A failed check that the recheck about 30 seconds later cleared leaves its day as if it hadn't
   happened, as it opens no alert (ADR alerting).
+  → test: apps/api/internal/worker/worker_test.go "TestCheckSSLMonitors/a first error is rechecked about 30 seconds later before the monitor shows Error"
+  → test: apps/api/internal/handler/expiry_history_test.go "TestStatusChangesRecordEveryChange"
 - A day with no check of its own, such as one the worker was down for or the monitor was under
   maintenance, takes the status of the last check before it, as far back as the kept 90 days go.
   The monitor's current status counts as its last check, so today is colored before today's check
   runs.
+  → test: apps/api/internal/handler/expiry_history_test.go "TestExpiryDayStatuses/a status holds from its change until the next, and the days before have no data"
+  → test: apps/api/internal/handler/expiry_history_test.go "TestExpiryDayStatuses/a change before the days shown carries into them"
+  → test: apps/api/internal/handler/expiry_history_test.go "TestStatusChangesRecordEveryChange"
 - A day on which the monitor was paused from start to end has no data; a day paused for part of it
   takes the status of its checks, or of the last check before it when it had none.
+  → test: apps/api/internal/handler/expiry_history_test.go "TestExpiryDayStatuses/a day paused from start to end has no data; one paused for part of it keeps its status"
+  → test: apps/api/internal/handler/check_history_test.go "TestExpiryTicks/paused since yesterday: the day it was paused keeps its status"
 - A day before the monitor was created has no data, on the bar and the dashboard strip alike; a
   monitor created before this ships has no data for the days before it, rather than days filled
   in from today's status.
+  → test: apps/api/internal/handler/check_history_test.go "TestExpiryTicks/created an hour ago: the hours before have no data"
+  → test: apps/api/internal/handler/status_public_test.go "TestCheckMonitorBarColorsIncidentDays/ssl: each day takes the status it had that day"
 - A day that is 91 or more days old is no longer kept.
+  → test: apps/api/internal/worker/expiry_history_test.go "TestPruneOldStatusChanges"
 - The summary strip counts these monitors on every day, as the status page's bar shows them, not
   only today (ADR status-pages).
+  → test: apps/api/internal/handler/status_public_test.go "TestSummarizeDays_CountsSSLAndDomainMonitorsOnEveryDay"
 - After a check, the monitor's next check is due the next UTC day at the time of day it was
   created, whether the check passed, failed after its recheck, or ran late after a deploy.
+  → test: apps/api/internal/worker/expiry_history_test.go "TestExpiryDailyCheck_AnchoredToCreationTimeOfDay"
