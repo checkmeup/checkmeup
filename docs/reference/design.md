@@ -115,8 +115,8 @@ separate CTA-only text tokens needed, since heading/body just use the normal
 - **Check strips** (`CheckStrip.vue`): a row of ticks, oldest on the left — soft green
   (`--tick-up`) for a passing check or hour, `--status-down` for a failure, `--tick-empty`
   for none. Monitor tables show the last 48 hours from `GET /api/v1/monitors/check-history`;
-  monitor pages show their recent checks. An SSL or domain monitor's hours take its day's
-  status (PRD expiry-history), amber (`warn`) when expiring soon.
+  monitor pages show their recent checks. An SSL or domain monitor's hours take the worst
+  status it had in each (PRD expiry-history), amber (`warn`) when expiring soon.
 - **Headings** are Geist 600 with tight negative tracking (about −0.035em on page titles,
   −0.02em on section titles); statuses are a colored dot plus a label (`StatusLabel.vue`).
 - **Content pages** (About, Blog, Changelog, blog posts, Terms, Privacy, Refund) share the

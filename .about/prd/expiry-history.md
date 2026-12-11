@@ -22,8 +22,8 @@ color it has now.
 
 - Each SSL and domain monitor's status is kept for each UTC day, for the last 90 days, and so is
   each day it was paused.
-- A status page's 90-day bar, the page's summary strip and the dashboard's 48-hour strip color each
-  day of these monitors from that day's status.
+- A status page's 90-day bar and the page's summary strip color each day of these monitors from
+  that day's status, and the dashboard's 48-hour strip each hour from that hour's.
 - On a status page, a day whose certificate or domain was only expiring soon is green, as today's
   status is (PRD status-pages).
 - The daily check runs once each UTC day at the time of day the monitor was created, instead of
@@ -33,7 +33,6 @@ color it has now.
 ## Non-goals
 
 - Filling in the days before this ships: there is nothing to fill them from.
-- Hour-level history: a day has one status, and the dashboard colors each hour of a day with it.
 - Counting these monitors in the summary strip's uptime percentage: they color its days only.
 - A history view or export on the monitor's own page.
 
@@ -46,12 +45,17 @@ color it has now.
 ## Acceptance criteria
 
 - A day on which a check confirmed the certificate or domain as expired or failing is red on the
-  status page's bar, the summary strip and the dashboard strip, even if a later check that day
-  passed; the days before and after it keep their own colors.
+  status page's bar and the summary strip, even if a later check that day passed, and so are the
+  hours it lasted on the dashboard strip; the days and hours before and after keep their own
+  colors.
   → test: apps/api/internal/handler/expiry_history_test.go "TestExpiryDayStatuses/a failure only colors the day it happened"
   → test: apps/api/internal/handler/status_public_test.go "TestCheckMonitorBarColorsIncidentDays/ssl: each day takes the status it had that day"
   → test: apps/api/internal/handler/status_public_test.go "TestSummarizeDays_CountsSSLAndDomainMonitorsOnEveryDay"
-  → test: apps/api/internal/handler/check_history_test.go "TestExpiryTicks/a failure colors its whole day, and the day before keeps its own"
+  → test: apps/api/internal/handler/check_history_test.go "TestExpiryTicks/a failure colors the hour it happened in, and the hours before keep their own"
+- Each hour of the dashboard strip takes the worst status the monitor had in that hour, so a
+  status that changed during a day, as new expiry thresholds can change it, colors only the hours
+  from the change on.
+  → test: apps/api/internal/handler/check_history_test.go "TestExpiryTicks/a change colors the hours from its own on, not its whole day"
 - A day whose checks all found it valid is green; one whose worst check found it expiring soon is
   green on the status page and summary strip and amber on the dashboard strip.
   → test: apps/api/internal/handler/status_public_test.go "TestCheckMonitorBarColorsIncidentDays/domain: each day takes the status it had that day"
@@ -70,7 +74,7 @@ color it has now.
 - A day on which the monitor was paused from start to end has no data; a day paused for part of it
   takes the status of its checks, or of the last check before it when it had none.
   → test: apps/api/internal/handler/expiry_history_test.go "TestExpiryDayStatuses/a day paused from start to end has no data; one paused for part of it keeps its status"
-  → test: apps/api/internal/handler/check_history_test.go "TestExpiryTicks/paused since yesterday: the day it was paused keeps its status"
+  → test: apps/api/internal/handler/check_history_test.go "TestExpiryTicks/paused since yesterday: the hour it was paused keeps its status"
 - A day before the monitor was created has no data, on the bar and the dashboard strip alike; a
   monitor created before this ships has no data for the days before it, rather than days filled
   in from today's status.

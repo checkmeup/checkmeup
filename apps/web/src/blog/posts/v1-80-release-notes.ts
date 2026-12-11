@@ -19,7 +19,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "The amber bar had a deeper cause. SSL and domain monitors kept only their current status, so every past day of their bar was painted with today's: a certificate that broke this morning showed 90 red days, and one fixed this morning hid that it was ever broken. They now keep every change of status, and each day takes the worst status it had. A certificate that fails one day and is fixed the next shows one red day among green ones, on the status page, on its summary strip and on the dashboard.",
+    text: "The amber bar had a deeper cause. SSL and domain monitors kept only their current status, so every past day of their bar was painted with today's: a certificate that broke this morning showed 90 red days, and one fixed this morning hid that it was ever broken. They now keep every change of status, and each day takes the worst status it had. A certificate that fails one day and is fixed the next shows one red day among green ones on the status page and its summary strip, and red hours on the dashboard only for as long as it failed.",
   },
   {
     type: 'p',

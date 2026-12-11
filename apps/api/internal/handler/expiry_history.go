@@ -29,23 +29,29 @@ var expiryStatusRank = map[string]int{
 }
 
 // expiryDayStatuses gives, for each of the `days` UTC days that end with
-// now's, the worst status the monitor had that day: the one holding at its
-// start, carried from the last change before it, and any it changed to
-// during it. "" when it had none but paused or waiting, or when nothing had
-// been recorded yet. changes must be oldest first.
+// now's, the worst status the monitor had that day (expiryStatuses).
 func expiryDayStatuses(now time.Time, days int, changes []statusChange) []string {
-	out := make([]string, days)
 	today := now.UTC().Truncate(24 * time.Hour)
+	return expiryStatuses(today.AddDate(0, 0, 1-days), 24*time.Hour, days, changes)
+}
+
+// expiryStatuses gives, for each of n periods of length step from start, the
+// worst status the monitor had in it: the one holding at its start, carried
+// from the last change before it, and any it changed to during it. "" when
+// it had none but paused or waiting, or when nothing had been recorded yet.
+// changes must be oldest first.
+func expiryStatuses(start time.Time, step time.Duration, n int, changes []statusChange) []string {
+	out := make([]string, n)
 	holding, next := "", 0
 	for i := range out {
-		start := today.AddDate(0, 0, i-days+1)
-		end := start.AddDate(0, 0, 1)
-		for next < len(changes) && changes[next].at.Before(start) {
+		from := start.Add(time.Duration(i) * step)
+		to := from.Add(step)
+		for next < len(changes) && changes[next].at.Before(from) {
 			holding = changes[next].status
 			next++
 		}
 		worst := holding
-		for next < len(changes) && changes[next].at.Before(end) {
+		for next < len(changes) && changes[next].at.Before(to) {
 			holding = changes[next].status
 			if expiryStatusRank[holding] > expiryStatusRank[worst] {
 				worst = holding

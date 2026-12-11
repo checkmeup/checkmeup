@@ -96,10 +96,12 @@ func TestExpiryTicks(t *testing.T) {
 		{"created an hour ago: the hours before have no data", now.Add(-time.Hour), []statusChange{{now.Add(-time.Hour), "up"}}, "--uu"},
 		{"expiring soon is warn", long, []statusChange{{long, "expiring_soon"}}, "wwww"},
 		{"expired is down", long, []statusChange{{long, "expired"}}, "dddd"},
-		{"a failure colors its whole day, and the day before keeps its own", long,
-			[]statusChange{{long, "up"}, {now.Add(-20 * time.Minute), "error"}}, "uudd"},
-		{"paused since yesterday: the day it was paused keeps its status", long,
-			[]statusChange{{long, "up"}, {now.Add(-3 * time.Hour), "paused"}}, "uu--"},
+		{"a failure colors the hour it happened in, and the hours before keep their own", long,
+			[]statusChange{{long, "up"}, {now.Add(-20 * time.Minute), "error"}}, "uuud"},
+		{"a change colors the hours from its own on, not its whole day", long,
+			[]statusChange{{long, "expiring_soon"}, {now.Add(-70 * time.Minute), "up"}}, "wwwu"},
+		{"paused since yesterday: the hour it was paused keeps its status", long,
+			[]statusChange{{long, "up"}, {now.Add(-3 * time.Hour), "paused"}}, "u---"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

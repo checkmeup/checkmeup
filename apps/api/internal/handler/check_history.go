@@ -24,8 +24,8 @@ type checkHistoryMonitor struct {
 	// "up" when every check that hour passed, "down" when any failed, null
 	// when no check ran. A cron monitor is "up" every hour from its first
 	// ping on that no incident was open (ListCronPingHistory). SSL and domain
-	// monitors are checked once a day: every hour since they were created
-	// takes the status their day had, "warn" when expiring soon (expiryTicks).
+	// monitors: every hour since they were created takes the worst status they
+	// had in it, "warn" when expiring soon (expiryTicks).
 	Ticks []*string `json:"ticks"`
 }
 
@@ -124,7 +124,7 @@ func (h *MonitorHandler) ListCheckHistory(w http.ResponseWriter, r *http.Request
 // expiryHistory gives the org's SSL and domain monitors their strips from
 // their status changes (PRD expiry-history).
 func (h *MonitorHandler) expiryHistory(ctx context.Context, orgID uuid.UUID, now time.Time, hours int) ([]checkHistoryMonitor, error) {
-	since := now.UTC().Truncate(time.Hour).Add(-time.Duration(hours-1) * time.Hour).Truncate(24 * time.Hour)
+	since := now.UTC().Truncate(time.Hour).Add(-time.Duration(hours-1) * time.Hour)
 	var out []checkHistoryMonitor
 	add := func(monitorType string, created map[uuid.UUID]time.Time, ids []uuid.UUID) error {
 		changes, err := loadStatusChanges(ctx, h.queries, monitorType, ids, since)
@@ -167,22 +167,19 @@ func (h *MonitorHandler) expiryHistory(ctx context.Context, orgID uuid.UUID, now
 }
 
 // expiryTicks colors each hour since an SSL or domain monitor was created by
-// the status its UTC day had (expiryDayStatuses): it is checked once a day,
-// so a day has one status. nil, no strip, when no hour has one.
+// the worst status it had in that hour (expiryStatuses), as the other
+// monitors' ticks show that hour's checks. nil, no strip, when no hour has
+// one.
 func expiryTicks(now time.Time, hours int, created time.Time, changes []statusChange) []*string {
-	current := now.UTC().Truncate(time.Hour)
-	start := current.Add(-time.Duration(hours-1) * time.Hour)
-	firstDay := start.Truncate(24 * time.Hour)
-	days := expiryDayStatuses(now, int(current.Truncate(24*time.Hour).Sub(firstDay)/(24*time.Hour))+1, changes)
+	start := now.UTC().Truncate(time.Hour).Add(-time.Duration(hours-1) * time.Hour)
 	createdHour := created.UTC().Truncate(time.Hour)
 	ticks := make([]*string, hours)
 	colored := false
-	for i := range ticks {
-		hour := start.Add(time.Duration(i) * time.Hour)
-		if hour.Before(createdHour) {
+	for i, status := range expiryStatuses(start, time.Hour, hours, changes) {
+		if start.Add(time.Duration(i) * time.Hour).Before(createdHour) {
 			continue
 		}
-		switch days[int(hour.Truncate(24*time.Hour).Sub(firstDay)/(24*time.Hour))] {
+		switch status {
 		case "up":
 			ticks[i] = &tickUp
 		case "expiring_soon":
