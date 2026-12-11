@@ -17,7 +17,7 @@ export const content: ContentBlock[] = [
     type: 'ul',
     items: [
       "An uptime check on the main site, ideally with a keyword from the page, so a blank page or a hosting provider's error page that returns 200 still counts as down.",
-      'The SSL certificate, with warnings at 30, 14 and 7 days. Auto-renewal fails quietly more often than it should.',
+      'The SSL certificate, with three warnings before it expires, 14, 7 and 3 days ahead by default. Auto-renewal fails quietly more often than it should.',
       'The domain registration. A lapsed domain takes the site, the email and sometimes the name itself with it, and the renewal emails usually go to someone who left.',
       "Every scheduled job you set up for them: backups, imports, sitemap builds. A cron monitor expects a ping each run and alerts when one doesn't arrive, which catches the job that stopped running weeks ago and never errored.",
       'The MX record, if you manage their DNS. Mail rerouted by a bad change is invisible to every website check.',

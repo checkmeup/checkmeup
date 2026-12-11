@@ -88,7 +88,7 @@ useHead({
           </h2>
           <p>
             A Checkmeup domain monitor runs this lookup daily and alerts you by email, Telegram,
-            Slack or webhook 30, 14 and 7 days before expiry. The free plan includes 10
+            Slack or webhook 30, 14 and 7 days before expiry, or at the days you pick. The free plan includes 10
             monitors. Check the certificate too with the
             <RouterLink to="/tools/ssl-checker" class="text-[var(--accent)] hover:underline"
               >SSL certificate checker</RouterLink

@@ -87,7 +87,7 @@ export const monitorTypes = [
     watches: 'The certificate on port 443',
     often: 'daily',
     oftenNote: null,
-    alerts: 'It expires in 30, 14 or 7 days, or is already invalid',
+    alerts: 'It expires in 14, 7 or 3 days (or the days you pick), or is already invalid',
   },
   {
     id: 'domain',
@@ -95,7 +95,7 @@ export const monitorTypes = [
     watches: "The domain's registration",
     often: 'daily',
     oftenNote: null,
-    alerts: 'It expires in 30, 14 or 7 days, or already has',
+    alerts: 'It expires in 30, 14 or 7 days (or the days you pick), or already has',
   },
   {
     id: 'port',

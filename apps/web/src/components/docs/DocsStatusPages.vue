@@ -15,6 +15,13 @@
       of provisioning DNS for every account.
     </p>
     <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+      Each monitor on the page has a 90-day bar, one segment per day, red for a day it was down.
+      SSL and domain monitors are checked once a day, and each day of their bar shows the status
+      the certificate or domain had that day, so one that failed yesterday and was fixed shows
+      one red day. A certificate or domain that is only expiring soon still works, so visitors
+      see it as valid, with its days left; the warning is yours, in the app and in your alerts.
+    </p>
+    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
       Every status page also has embeddable <strong class="text-[var(--text-strong)]"
         >status badges</strong
       > — an overall-status SVG for the page, plus one per monitor on it. Copy the Markdown or

@@ -59,12 +59,12 @@ export const monitorPages: MonitorPage[] = [
     path: '/ssl-monitoring',
     seoTitle: 'SSL Certificate Expiry Monitoring — Checkmeup',
     description:
-      'Get alerted 30, 14 and 7 days before an SSL certificate expires, and at once when one is invalid. Checked daily. Free for 10 monitors.',
+      'Get alerted 14, 7 and 3 days before an SSL certificate expires, or at the days you pick, and at once when one is invalid. Checked daily. Free for 10 monitors.',
     title: 'SSL certificate monitoring',
     lead: 'Renew every certificate before visitors see a browser warning. Checkmeup reads the certificate once a day and warns you three times before it expires.',
     how: [
       "Enter a hostname, or paste a URL and Checkmeup keeps the hostname. Once a day it connects on port 443 over TLS, the way a browser does, and records the certificate's issuer, expiry date and days left.",
-      "You get one alert as the certificate crosses 30, 14 and 7 days left, never two for the same threshold, and an alert at once when it has expired or doesn't validate.",
+      "You get one alert as the certificate crosses each of three thresholds, never two for the same one: 14, 7 and 3 days left by default, late enough that a certificate renewing itself about 30 days ahead sends nothing, or 30, 14 and 7, or 7, 3 and 1. An alert goes out at once when it has expired or doesn't validate.",
     ],
     limits:
       "The check verifies the certificate the way most clients do, from one place. It doesn't test every client's trust store, and a host that serves different certificates by region may show you only one of them.",
@@ -81,12 +81,12 @@ export const monitorPages: MonitorPage[] = [
     path: '/domain-expiry-monitoring',
     seoTitle: 'Domain Expiry Monitoring — Checkmeup',
     description:
-      'Get alerted 30, 14 and 7 days before a domain registration expires. Daily RDAP and WHOIS lookups, including .io and .co. Free for 10 monitors.',
+      'Get alerted 30, 14 and 7 days before a domain registration expires, or at the days you pick. Daily RDAP and WHOIS lookups, including .io and .co. Free for 10 monitors.',
     title: 'Domain expiry monitoring',
     lead: 'A lapsed domain takes the site, its email and everything else on it down with it. Checkmeup reads the registration once a day and warns you before it lapses.',
     how: [
       'Once a day Checkmeup looks the domain up through RDAP, or over WHOIS for registries without RDAP that publish an expiry date there: .il, .io, .co, .me, .us, .it, .ru, .jp, .cn and .se. It records the registrar, the expiry date and the days left.',
-      'You get one alert as the registration crosses 30, 14 and 7 days left, and one at once when it has expired. A failed lookup is shown as an error, never as expired.',
+      'You get one alert as the registration crosses each of three thresholds, 30, 14 and 7 days left by default, or 14, 7 and 3, or 7, 3 and 1, and one at once when it has expired. A failed lookup is shown as an error, never as expired.',
     ],
     limits:
       "Some registries publish no expiry date at all (.de, .eu, .at) or answer WHOIS only for listed clients (.ch, .li, .es), so those domains can't be monitored; the form says so instead of accepting a monitor that could never work.",

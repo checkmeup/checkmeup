@@ -9,7 +9,8 @@
       (your site disappears entirely, and the domain can get squatted before you notice). Give us an
       apex domain, same format as an SSL monitor's hostname, and we check its registration once a
       day and alert you at 30, 14, and 7 days before it expires, plus immediately if it's already
-      expired.
+      expired. The monitor's <strong class="text-[var(--text-strong)]">Expiry warnings</strong>
+      setting can move those to 14, 7 and 3 days, or 7, 3 and 1.
     </p>
     <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
       The dashboard shows the current registrar and exact expiry date for every monitored domain.

@@ -33,7 +33,7 @@ useSeo({
           placeholder="example.com"
           detail-key="issuer"
           detail-label="Issuer"
-          monitor-cta="Get an alert 30, 14 and 7 days before this certificate expires."
+          monitor-cta="Get an alert 14, 7 and 3 days before this certificate expires."
         />
       </div>
 
@@ -67,7 +67,8 @@ useSeo({
           </h2>
           <p>
             A Checkmeup SSL monitor runs this check daily and alerts you by email, Telegram, Slack or
-            webhook 30, 14 and 7 days before expiry. The free plan includes 10 monitors. Need
+            webhook 14, 7 and 3 days before expiry, or at the days you pick. The free plan includes
+            10 monitors. Need
             the domain itself too? Try the
             <RouterLink to="/tools/domain-expiry-checker" class="text-[var(--accent)] hover:underline"
               >domain expiry checker</RouterLink
