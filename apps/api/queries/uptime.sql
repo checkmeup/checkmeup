@@ -59,6 +59,10 @@ WHERE next_check_at <= NOW() AND status != 'paused'
   );
 
 -- name: RecordUptimeCheckUp :one
+-- The next check is due one interval after this one was due, not after it
+-- finished: the tick's wait and the check's own time added up to 30 seconds
+-- to every interval. One that ran more than an interval late, after the worker
+-- was down, is due an interval from now instead, not at once.
 -- Marks the monitor up and resolves its open incidents in one statement, so
 -- neither happens without the other (PRD alert-delivery): up with an open
 -- incident would never resolve it. Returns when the earliest resolved one
@@ -69,7 +73,8 @@ WITH up AS (
     SET status = 'up',
         consecutive_failures = 0,
         last_checked_at = NOW(),
-        next_check_at = NOW() + (interval_mins * INTERVAL '1 minute'),
+        next_check_at = CASE WHEN next_check_at + interval_mins * INTERVAL '1 minute' > NOW()
+                         THEN next_check_at ELSE NOW() END + interval_mins * INTERVAL '1 minute',
         updated_at = NOW()
     WHERE uptime_monitors.id = $1 AND uptime_monitors.status <> 'paused'
     RETURNING uptime_monitors.id
@@ -84,7 +89,8 @@ SELECT (SELECT MIN(started_at) FROM resolved)::timestamptz AS incident_started_a
 UPDATE uptime_monitors
 SET consecutive_failures = consecutive_failures + 1,
     last_checked_at = NOW(),
-    next_check_at = NOW() + (interval_mins * INTERVAL '1 minute'),
+    next_check_at = CASE WHEN next_check_at + interval_mins * INTERVAL '1 minute' > NOW()
+                         THEN next_check_at ELSE NOW() END + interval_mins * INTERVAL '1 minute',
     updated_at = NOW()
 WHERE id = $1 AND status <> 'paused'
 RETURNING *;

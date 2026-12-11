@@ -562,7 +562,8 @@ const recordPortCheckFailure = `-- name: RecordPortCheckFailure :one
 UPDATE port_monitors
 SET consecutive_failures = consecutive_failures + 1,
     last_checked_at = NOW(),
-    next_check_at = NOW() + (interval_mins * INTERVAL '1 minute'),
+    next_check_at = CASE WHEN next_check_at + interval_mins * INTERVAL '1 minute' > NOW()
+                         THEN next_check_at ELSE NOW() END + interval_mins * INTERVAL '1 minute',
     updated_at = NOW()
 WHERE id = $1 AND status <> 'paused'
 RETURNING id, org_id, name, host, port, expected_state, interval_mins, status, alerts_enabled, max_alerts_per_incident, alert_after_n_failures, consecutive_failures, last_checked_at, next_check_at, created_at, updated_at, project_id
@@ -599,7 +600,8 @@ WITH up AS (
     SET status = 'up',
         consecutive_failures = 0,
         last_checked_at = NOW(),
-        next_check_at = NOW() + (interval_mins * INTERVAL '1 minute'),
+        next_check_at = CASE WHEN next_check_at + interval_mins * INTERVAL '1 minute' > NOW()
+                         THEN next_check_at ELSE NOW() END + interval_mins * INTERVAL '1 minute',
         updated_at = NOW()
     WHERE port_monitors.id = $1 AND port_monitors.status <> 'paused'
     RETURNING port_monitors.id
@@ -611,6 +613,7 @@ WITH up AS (
 SELECT (SELECT MIN(started_at) FROM resolved)::timestamptz AS incident_started_at
 `
 
+// next_check_at: see RecordUptimeCheckUp.
 // Marks the monitor up and resolves its open incidents in one statement, so
 // neither happens without the other (PRD alert-delivery): up with an open
 // incident would never resolve it. Returns when the earliest resolved one

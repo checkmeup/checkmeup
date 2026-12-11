@@ -58,3 +58,8 @@ An outage is reported within two check intervals, and a single transient error d
   → test: apps/api/internal/handler/uptime_monitors_test.go "TestDeleteUptimeMonitor/cross-tenant delete is a no-op, owner delete succeeds and cascades"
 - Another org's monitor can't be read or changed.
   → test: apps/api/internal/handler/uptime_monitors_test.go "TestGetUptimeMonitor/cross-tenant monitor is not found (tenant isolation)"
+- A monitor is checked every interval: its next check is due one interval after the last one was
+  due, however long that one waited for the tick or took to run; one that ran more than an
+  interval late, after the worker was down, is due one interval after it ran.
+  → test: apps/api/internal/worker/check_schedule_test.go "TestCheckDueOneIntervalAfterItWasDue/uptime_monitors/up"
+  → test: apps/api/internal/worker/check_schedule_test.go "TestCheckDueOneIntervalAfterItWasDue/uptime_monitors/failure"

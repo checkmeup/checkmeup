@@ -613,7 +613,8 @@ const recordUptimeCheckFailure = `-- name: RecordUptimeCheckFailure :one
 UPDATE uptime_monitors
 SET consecutive_failures = consecutive_failures + 1,
     last_checked_at = NOW(),
-    next_check_at = NOW() + (interval_mins * INTERVAL '1 minute'),
+    next_check_at = CASE WHEN next_check_at + interval_mins * INTERVAL '1 minute' > NOW()
+                         THEN next_check_at ELSE NOW() END + interval_mins * INTERVAL '1 minute',
     updated_at = NOW()
 WHERE id = $1 AND status <> 'paused'
 RETURNING id, org_id, name, url, interval_mins, status, alerts_enabled, max_alerts_per_incident, consecutive_failures, last_checked_at, next_check_at, created_at, updated_at, keyword, keyword_mode, keyword_case_sensitive, json_assertions, max_response_time_ms, alert_after_n_failures, http_method, accepted_status_codes, project_id
@@ -655,7 +656,8 @@ WITH up AS (
     SET status = 'up',
         consecutive_failures = 0,
         last_checked_at = NOW(),
-        next_check_at = NOW() + (interval_mins * INTERVAL '1 minute'),
+        next_check_at = CASE WHEN next_check_at + interval_mins * INTERVAL '1 minute' > NOW()
+                         THEN next_check_at ELSE NOW() END + interval_mins * INTERVAL '1 minute',
         updated_at = NOW()
     WHERE uptime_monitors.id = $1 AND uptime_monitors.status <> 'paused'
     RETURNING uptime_monitors.id
@@ -667,6 +669,10 @@ WITH up AS (
 SELECT (SELECT MIN(started_at) FROM resolved)::timestamptz AS incident_started_at
 `
 
+// The next check is due one interval after this one was due, not after it
+// finished: the tick's wait and the check's own time added up to 30 seconds
+// to every interval. One that ran more than an interval late, after the worker
+// was down, is due an interval from now instead, not at once.
 // Marks the monitor up and resolves its open incidents in one statement, so
 // neither happens without the other (PRD alert-delivery): up with an open
 // incident would never resolve it. Returns when the earliest resolved one

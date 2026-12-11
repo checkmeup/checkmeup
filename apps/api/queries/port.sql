@@ -53,6 +53,7 @@ WHERE next_check_at <= NOW() AND status != 'paused'
   );
 
 -- name: RecordPortCheckUp :one
+-- next_check_at: see RecordUptimeCheckUp.
 -- Marks the monitor up and resolves its open incidents in one statement, so
 -- neither happens without the other (PRD alert-delivery): up with an open
 -- incident would never resolve it. Returns when the earliest resolved one
@@ -63,7 +64,8 @@ WITH up AS (
     SET status = 'up',
         consecutive_failures = 0,
         last_checked_at = NOW(),
-        next_check_at = NOW() + (interval_mins * INTERVAL '1 minute'),
+        next_check_at = CASE WHEN next_check_at + interval_mins * INTERVAL '1 minute' > NOW()
+                         THEN next_check_at ELSE NOW() END + interval_mins * INTERVAL '1 minute',
         updated_at = NOW()
     WHERE port_monitors.id = $1 AND port_monitors.status <> 'paused'
     RETURNING port_monitors.id
@@ -78,7 +80,8 @@ SELECT (SELECT MIN(started_at) FROM resolved)::timestamptz AS incident_started_a
 UPDATE port_monitors
 SET consecutive_failures = consecutive_failures + 1,
     last_checked_at = NOW(),
-    next_check_at = NOW() + (interval_mins * INTERVAL '1 minute'),
+    next_check_at = CASE WHEN next_check_at + interval_mins * INTERVAL '1 minute' > NOW()
+                         THEN next_check_at ELSE NOW() END + interval_mins * INTERVAL '1 minute',
     updated_at = NOW()
 WHERE id = $1 AND status <> 'paused'
 RETURNING *;

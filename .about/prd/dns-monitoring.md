@@ -57,3 +57,8 @@ A changed or unresolvable record is reported within one check interval, saying w
   → test: apps/api/internal/handler/dns_monitors_test.go "TestPauseResumeDNSMonitor/pause then resume round-trips status"
   → test: apps/api/internal/handler/dns_monitors_test.go "TestDeleteDNSMonitor/cross-tenant delete is a no-op, owner delete succeeds and cascades"
 - The detail page has a change log of when the value changed, from what to what.
+- A monitor is checked every interval: its next check is due one interval after the last one was
+  due, however long that one waited for the tick or took to run; one that ran more than an
+  interval late, after the worker was down, is due one interval after it ran.
+  → test: apps/api/internal/worker/check_schedule_test.go "TestCheckDueOneIntervalAfterItWasDue/dns_monitors/up"
+  → test: apps/api/internal/worker/check_schedule_test.go "TestCheckDueOneIntervalAfterItWasDue/dns_monitors/failure"

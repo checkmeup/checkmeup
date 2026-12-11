@@ -52,3 +52,8 @@ A service that stops accepting connections, or a port that unexpectedly opens, i
 - Deleting removes the monitor and its history; another org's monitor can't be read.
   → test: apps/api/internal/handler/port_monitors_test.go "TestDeletePortMonitor/cross-tenant delete is a no-op, owner delete succeeds and cascades"
   → test: apps/api/internal/handler/port_monitors_test.go "TestGetPortMonitor/cross-tenant monitor is not found (tenant isolation)"
+- A monitor is checked every interval: its next check is due one interval after the last one was
+  due, however long that one waited for the tick or took to run; one that ran more than an
+  interval late, after the worker was down, is due one interval after it ran.
+  → test: apps/api/internal/worker/check_schedule_test.go "TestCheckDueOneIntervalAfterItWasDue/port_monitors/up"
+  → test: apps/api/internal/worker/check_schedule_test.go "TestCheckDueOneIntervalAfterItWasDue/port_monitors/failure"

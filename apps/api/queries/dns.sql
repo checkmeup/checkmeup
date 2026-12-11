@@ -58,6 +58,7 @@ WHERE next_check_at <= NOW() AND status != 'paused'
   );
 
 -- name: RecordDNSCheckUp :one
+-- next_check_at: see RecordUptimeCheckUp.
 -- expected_value/baseline_captured only change the first time (COALESCE is
 -- a no-op once expected_value is already set) — this is where a baseline
 -- monitor's first successful lookup gets pinned as its comparison value.
@@ -71,7 +72,8 @@ WITH up AS (
     SET status = 'up',
         consecutive_failures = 0,
         last_checked_at = NOW(),
-        next_check_at = NOW() + (interval_mins * INTERVAL '1 minute'),
+        next_check_at = CASE WHEN next_check_at + interval_mins * INTERVAL '1 minute' > NOW()
+                         THEN next_check_at ELSE NOW() END + interval_mins * INTERVAL '1 minute',
         last_resolved_value = $2,
         expected_value = COALESCE(expected_value, $2),
         baseline_captured = (expected_value IS NULL),
@@ -89,7 +91,8 @@ SELECT (SELECT MIN(started_at) FROM resolved)::timestamptz AS incident_started_a
 UPDATE dns_monitors
 SET consecutive_failures = consecutive_failures + 1,
     last_checked_at = NOW(),
-    next_check_at = NOW() + (interval_mins * INTERVAL '1 minute'),
+    next_check_at = CASE WHEN next_check_at + interval_mins * INTERVAL '1 minute' > NOW()
+                         THEN next_check_at ELSE NOW() END + interval_mins * INTERVAL '1 minute',
     last_resolved_value = $2,
     updated_at = NOW()
 WHERE id = $1 AND status <> 'paused'
