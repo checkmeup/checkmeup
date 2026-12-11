@@ -1,0 +1,68 @@
+# Daily history for SSL and domain monitors
+
+## Problem
+
+An SSL or domain monitor keeps only its current status, so a status page paints all 90 days of its
+bar, and the dashboard all 48 hours of its strip, with today's status: a certificate that broke
+this morning shows 90 red days to a client, and one fixed this morning hides that it was broken.
+The page's summary strip works around it by ignoring these monitors on every day but today.
+
+## Users
+
+Visitors of a status page, who read its bar as what happened on each day, and the monitor's owner,
+who reads the dashboard strip the same way.
+
+## Success signal
+
+A certificate that fails one day and is fixed the next shows one red day among green ones on the
+status page, the dashboard and the summary strip, where today it shows the whole bar in whatever
+color it has now.
+
+## Scope
+
+- Each SSL and domain monitor's status is kept for each UTC day, for the last 90 days, and so is
+  each day it was paused.
+- A status page's 90-day bar, the page's summary strip and the dashboard's 48-hour strip color each
+  day of these monitors from that day's status.
+- On a status page, a day whose certificate or domain was only expiring soon is green, as today's
+  status is (PRD status-pages).
+- The daily check runs once each UTC day at the time of day the monitor was created, instead of
+  24 hours after the previous check finished, which drifts later each day and now and then skips
+  a day.
+
+## Non-goals
+
+- Filling in the days before this ships: there is nothing to fill them from.
+- Hour-level history: a day has one status, and the dashboard colors each hour of a day with it.
+- Counting these monitors in the summary strip's uptime percentage: they color its days only.
+- A history view or export on the monitor's own page.
+
+## Anti-goals
+
+- A monitor that worked through the 90 days shows gaps or gray days for days it was checked.
+- One failing day turns more than that day red, on the bar, the summary strip or the dashboard
+  strip.
+
+## Acceptance criteria
+
+- A day on which a check confirmed the certificate or domain as expired or failing is red on the
+  status page's bar, the summary strip and the dashboard strip, even if a later check that day
+  passed; the days before and after it keep their own colors.
+- A day whose checks all found it valid is green; one whose worst check found it expiring soon is
+  green on the status page and summary strip and amber on the dashboard strip.
+- A failed check that the recheck about 30 seconds later cleared leaves its day as if it hadn't
+  happened, as it opens no alert (ADR alerting).
+- A day with no check of its own, such as one the worker was down for or the monitor was under
+  maintenance, takes the status of the last check before it, as far back as the kept 90 days go.
+  The monitor's current status counts as its last check, so today is colored before today's check
+  runs.
+- A day on which the monitor was paused from start to end has no data; a day paused for part of it
+  takes the status of its checks, or of the last check before it when it had none.
+- A day before the monitor was created has no data, on the bar and the dashboard strip alike; a
+  monitor created before this ships has no data for the days before it, rather than days filled
+  in from today's status.
+- A day that is 91 or more days old is no longer kept.
+- The summary strip counts these monitors on every day, as the status page's bar shows them, not
+  only today (ADR status-pages).
+- After a check, the monitor's next check is due the next UTC day at the time of day it was
+  created, whether the check passed, failed after its recheck, or ran late after a deploy.
