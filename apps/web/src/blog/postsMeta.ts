@@ -27,6 +27,16 @@ export const postsMeta: BlogPostMetaEntry[] = [
       'A scheduled GitHub Actions workflow can stop without ever failing: disabled after 60 days, delayed, or never queued. How to notice when it does.',
   },
   {
+    file: 'v1-80-release-notes',
+    slug: 'v1-80-release-notes',
+    kind: 'release',
+    title: 'v1.80: Honest SSL Bars, Expiry Warnings You Pick',
+    date: 'December 11, 2026',
+    readTime: '5 min read',
+    excerpt:
+      'A status page no longer calls a certificate that is only expiring soon an outage, and each day of an SSL or domain bar shows the status it really had. Expiry warnings now come at days each monitor picks, checks run on their interval instead of 30 seconds late, and only one server checks monitors while a deploy swaps them.',
+  },
+  {
     file: 'v1-61-to-v1-72-ssl-error-alerts',
     slug: 'v1-61-to-v1-72-ssl-error-alerts',
     kind: 'release',
