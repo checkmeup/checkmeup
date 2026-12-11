@@ -43,12 +43,6 @@ Search now brings people to the free tools: Search Console's last 28 days have 2
 
 PR 288 took the alert limit and alert filter out of the SSL and domain forms, and expiry warnings no longer heed them; only error alerts still read `max_alerts_per_incident` and `alert_after_n_failures`, and the API still accepts both. Next release, once no SSL or domain monitor in production has a value other than the defaults (3 and 0; none had on 2026-12-11), drop them from those monitors: the request and response fields, the queries' use of them, then the columns in a later migration (ADR infrastructure: the code stops reading them a release before the migration drops them). Error alerts then keep their fixed behavior: after a failed recheck, once a day, at most three. Settled when the columns are gone.
 
-## A shutdown test can hang until the package times out
-
-2026-12-12 · Go test run for PR 264
-
-`TestRun_FinishesARequestInFlightBeforeReturning` (`apps/api/internal/server/server_test.go`) picks a free port, closes it, then starts the server on it. If something takes the port in between, `Run` fails to listen and the test waits on `<-started` forever: the `internal/server` package hit the 10-minute timeout once, then passed on a rerun. Settled when the test fails fast instead, e.g. by selecting on `runErr` beside `started` or by handing `Run` the listener it picked.
-
 ## Give an org a paid plan for free
 
 2026-12-12 · question in a Claude session · kept 2026-12-12

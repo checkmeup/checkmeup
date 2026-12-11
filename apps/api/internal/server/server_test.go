@@ -973,10 +973,9 @@ func TestRoutes_BadgesAreRateLimitedPerIP(t *testing.T) {
 func TestRun_FinishesARequestInFlightBeforeReturning(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		t.Fatalf("pick a free port: %v", err)
+		t.Fatalf("listen: %v", err)
 	}
-	port := fmt.Sprint(ln.Addr().(*net.TCPAddr).Port)
-	_ = ln.Close()
+	url := "http://" + ln.Addr().String() + "/slow"
 
 	started := make(chan struct{})
 	router := chi.NewRouter()
@@ -985,11 +984,11 @@ func TestRun_FinishesARequestInFlightBeforeReturning(t *testing.T) {
 		time.Sleep(300 * time.Millisecond)
 		_, _ = w.Write([]byte("done"))
 	})
-	s := &Server{cfg: &config.Config{Port: port}, logger: slog.New(slog.NewTextHandler(io.Discard, nil)), router: router}
+	s := &Server{cfg: &config.Config{}, logger: slog.New(slog.NewTextHandler(io.Discard, nil)), router: router}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	runErr := make(chan error, 1)
-	go func() { runErr <- s.Run(ctx) }()
+	go func() { runErr <- s.serve(ctx, ln) }()
 
 	type result struct {
 		body string
@@ -997,14 +996,7 @@ func TestRun_FinishesARequestInFlightBeforeReturning(t *testing.T) {
 	}
 	got := make(chan result, 1)
 	go func() {
-		var resp *http.Response
-		var err error
-		for i := 0; i < 50; i++ { // the listener may not be up yet
-			if resp, err = http.Get("http://127.0.0.1:" + port + "/slow"); err == nil {
-				break
-			}
-			time.Sleep(20 * time.Millisecond)
-		}
+		resp, err := http.Get(url)
 		if err != nil {
 			got <- result{err: err}
 			return
@@ -1014,7 +1006,12 @@ func TestRun_FinishesARequestInFlightBeforeReturning(t *testing.T) {
 		got <- result{body: string(body), err: err}
 	}()
 
-	<-started
+	select {
+	case <-started:
+	case r := <-got:
+		cancel()
+		t.Fatalf("request ended before reaching the handler: body=%q err=%v", r.body, r.err)
+	}
 	cancel()
 	if err := <-runErr; err != nil {
 		t.Fatalf("want Run to return nil after shutting down, got %v", err)

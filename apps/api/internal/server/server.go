@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -391,9 +392,17 @@ const shutdownTimeout = 10 * time.Second
 func (s *Server) Run(ctx context.Context) error {
 	addr := fmt.Sprintf(":%s", s.cfg.Port)
 	s.logger.Info("server starting", "addr", addr, "env", s.cfg.Env)
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return fmt.Errorf("listen on %s: %w", addr, err)
+	}
+	return s.serve(ctx, ln)
+}
 
+// serve is Run on a listener already open, so a test can hand it one it holds
+// instead of a port it closed and hopes is still free.
+func (s *Server) serve(ctx context.Context, ln net.Listener) error {
 	srv := &http.Server{
-		Addr:         addr,
 		Handler:      s.router,
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 30 * time.Second,
@@ -401,7 +410,7 @@ func (s *Server) Run(ctx context.Context) error {
 	}
 
 	served := make(chan error, 1)
-	go func() { served <- srv.ListenAndServe() }()
+	go func() { served <- srv.Serve(ln) }()
 	select {
 	case err := <-served:
 		return err
