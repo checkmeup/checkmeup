@@ -234,4 +234,25 @@ describe('DomainMonitorEditView', () => {
       params: { id: 'd1' },
     })
   })
+
+  it('shows only the alert settings that apply to a daily expiry check', async () => {
+    detailData.value = { ...monitor, maxAlertsPerIncident: 5, alertAfterNFailures: 2 }
+    updateDomainMock.mockResolvedValueOnce(undefined)
+    const wrapper = mount(DomainMonitorEditView, {
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+
+    expect(wrapper.find('#alerts').exists()).toBe(true)
+    expect(wrapper.find('#expiryThresholds').exists()).toBe(true)
+    expect(wrapper.find('#alertLimit').exists()).toBe(false)
+    expect(wrapper.find('#alertFilter').exists()).toBe(false)
+
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+    // The values the monitor has are kept: only its error alerts use them.
+    expect(updateDomainMock.mock.calls[0][1]).toMatchObject({
+      maxAlertsPerIncident: 5,
+      alertAfterNFailures: 2,
+    })
+  })
 })

@@ -31,9 +31,8 @@
     </ol>
     <p class="text-sm leading-relaxed mt-4 text-[var(--text-dim)]">
       Each outage sends one down alert and, once it's over, one recovery alert. SSL and domain
-      monitors, which warn at several thresholds, stop after 3 alerts per incident by default;
-      the limit is configurable per monitor. The recovery alert always sends, regardless of the
-      cap.
+      monitors send one warning at each of their three expiry thresholds; a check that keeps
+      failing repeats its alert once a day, at most three times. The recovery alert always sends.
     </p>
   </section>
 </template>

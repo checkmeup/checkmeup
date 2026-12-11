@@ -173,7 +173,10 @@ func buildSSLCheckResult(m db.SslMonitor, expiresAt time.Time, issuer string, da
 
 	r.consecutiveFailures = failures + 1
 
-	if sslShouldAlert(m, r.consecutiveFailures, r.alertCount) {
+	// A warning is a scheduled reminder, at most one per threshold, so the
+	// alert limit and filter, meant for repeated errors, don't hold it back:
+	// a limit of 1 or 2 dropped the most urgent ones (PRD expiry-thresholds).
+	if m.AlertsEnabled {
 		r.alert = sslThresholdAlert(m, daysLeft, expiresAt, &r.alerted30d, &r.alerted14d, &r.alerted7d)
 		if r.alert != nil {
 			r.alertCount++

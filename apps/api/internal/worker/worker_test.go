@@ -2476,6 +2476,19 @@ func TestBuildSSLCheckResult(t *testing.T) {
 		}
 	})
 
+	t.Run("PRD expiry-thresholds: a warning goes out past the alert limit and the alert filter", func(t *testing.T) {
+		m := baseMonitor
+		m.ExpiryThresholds = []int32{14, 7, 3}
+		m.Status = db.SslMonitorStatusExpiringSoon
+		m.Alerted30d = true // the 14-day warning went out
+		m.MaxAlertsPerIncident, m.AlertCount = 1, 1
+		m.AlertAfterNFailures = 3
+		r := buildSSLCheckResult(m, time.Now().Add(7*24*time.Hour), "Let's Encrypt", 7, nil)
+		if r.alert == nil || !r.alerted14d {
+			t.Fatal("want the 7-day warning past a limit of 1 and a filter of 3")
+		}
+	})
+
 	t.Run("a check error waits for alert_after_n_failures and respects muting", func(t *testing.T) {
 		m := baseMonitor
 		m.AlertAfterNFailures = 1
@@ -2574,31 +2587,6 @@ func TestBuildSSLCheckResult(t *testing.T) {
 
 		if r.alert != nil {
 			t.Fatal("want no alert when alerts are disabled")
-		}
-	})
-
-	t.Run("the per-incident alert cap suppresses further alerts", func(t *testing.T) {
-		m := baseMonitor
-		m.MaxAlertsPerIncident = 1
-		m.AlertCount = 1 // already at the cap
-		expiresAt := time.Now().Add(5 * 24 * time.Hour)
-
-		r := buildSSLCheckResult(m, expiresAt, "Let's Encrypt", 5, nil)
-
-		if r.alert != nil {
-			t.Fatal("want no alert once the per-incident cap is reached")
-		}
-	})
-
-	t.Run("alert_after_n_failures suppresses the alert until the threshold is met", func(t *testing.T) {
-		m := baseMonitor
-		m.AlertAfterNFailures = 2
-		expiresAt := time.Now().Add(5 * 24 * time.Hour)
-
-		r := buildSSLCheckResult(m, expiresAt, "Let's Encrypt", 5, nil)
-
-		if r.alert != nil {
-			t.Fatal("want no alert before consecutive failures exceed alert_after_n_failures")
 		}
 	})
 }
@@ -3032,6 +3020,30 @@ func TestCheckDomainMonitors(t *testing.T) {
 		}
 		if status != "up" || alerted30d {
 			t.Fatalf("want up with no warning, got %q, first warned %v", status, alerted30d)
+		}
+	})
+	t.Run("PRD expiry-thresholds: a warning goes out past the alert limit and the alert filter", func(t *testing.T) {
+		expiresAt := time.Now().Add(10 * 24 * time.Hour).UTC().Truncate(time.Second)
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = fmt.Fprintf(w, `{"events": [{"eventAction": "expiration", "eventDate": %q}]}`, expiresAt.Format(time.RFC3339))
+		}))
+		defer srv.Close()
+		n := Notifiers{Queries: queries, Telegram: tg, Mailer: mailer, Webhook: wh, RDAP: rdap.NewClientWithHTTPClient(srv.Client(), srv.URL+"/domain/"), Logger: logger}
+
+		org := testOrg(t, queries, pool)
+		mon := testDomainMonitor(t, queries, org.ID, "example.com")
+		mustExecWorker(t, pool, `UPDATE domain_monitors SET status = 'expiring_soon', alerted_30d = true,
+			max_alerts_per_incident = 1, alert_count = 1, alert_after_n_failures = 3 WHERE id = $1`, mon.ID)
+
+		checkDomainMonitors(context.Background(), n)
+		WaitForAlerts()
+
+		var alerted14d bool
+		if err := pool.QueryRow(context.Background(), "SELECT alerted_14d FROM domain_monitors WHERE id = $1", mon.ID).Scan(&alerted14d); err != nil {
+			t.Fatalf("query monitor: %v", err)
+		}
+		if !alerted14d {
+			t.Fatal("want the 14-day warning past a limit of 1 and a filter of 3")
 		}
 	})
 	t.Run("expiring sends its alert after all three warnings, past the cap, and only once", func(t *testing.T) {

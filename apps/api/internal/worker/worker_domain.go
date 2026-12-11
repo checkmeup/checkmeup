@@ -207,11 +207,12 @@ func (r *domainCheckResult) sendExpired(m db.DomainMonitor, expiresAt time.Time)
 	r.alerted30d, r.alerted14d, r.alerted7d, r.alertedExpired = true, true, true, true
 }
 
-// warn sends the warning for a newly crossed threshold (crossedExpiryThreshold), within
-// the cap and once past alert_after_n_failures.
+// warn sends the warning for a newly crossed threshold (crossedExpiryThreshold).
+// A warning is a scheduled reminder, at most one per threshold, so the alert
+// limit and filter, meant for repeated errors, don't hold it back: a limit of
+// 1 or 2 dropped the most urgent ones (PRD expiry-thresholds).
 func (r *domainCheckResult) warn(m db.DomainMonitor, daysLeft int, expiresAt time.Time) {
-	withinLimit := m.MaxAlertsPerIncident == 0 || m.AlertCount < m.MaxAlertsPerIncident
-	if !m.AlertsEnabled || !withinLimit || r.consecutiveFailures <= m.AlertAfterNFailures {
+	if !m.AlertsEnabled {
 		return
 	}
 	r.alert = domainThresholdAlert(m, daysLeft, expiresAt, &r.alerted30d, &r.alerted14d, &r.alerted7d)

@@ -19,6 +19,8 @@ const id = route.params.id as string
 const name = ref('')
 const domain = ref('') // read-only; passed through on save
 const alertsEnabled = ref(true)
+// Not shown: only error alerts use them, and expiry warnings go out whatever
+// they are (PRD expiry-thresholds). Passed through so a save keeps them.
 const alertAfterNFailures = ref(0)
 const maxAlertsPerIncident = ref(3)
 const expiryThresholds = ref([...DEFAULT_DOMAIN_EXPIRY_THRESHOLDS])
@@ -27,22 +29,6 @@ const projectId = ref<string | null>(null)
 const submitting = ref(false)
 const error = ref('')
 const limitReached = ref(false)
-
-const alertLimitOptions = [
-  { label: '1 time', value: 1 },
-  { label: '2 times', value: 2 },
-  { label: '3 times (default)', value: 3 },
-  { label: '5 times', value: 5 },
-  { label: '10 times', value: 10 },
-]
-
-const alertFilterOptions = [
-  { label: 'Alert immediately (default)', value: 0 },
-  { label: 'Skip first 1 failure', value: 1 },
-  { label: 'Skip first 2 failures', value: 2 },
-  { label: 'Skip first 3 failures', value: 3 },
-  { label: 'Skip first 5 failures', value: 5 },
-]
 
 const { data: monitor, isPending: loading, error: loadError } = useDomainMonitor(id)
 watch(
@@ -132,38 +118,6 @@ async function submit() {
       v-model="expiryThresholds"
       :default-thresholds="DEFAULT_DOMAIN_EXPIRY_THRESHOLDS"
     />
-
-    <div>
-      <Label for="alertLimit">Alert limit per expiry cycle</Label>
-      <select
-        id="alertLimit"
-        v-model="maxAlertsPerIncident"
-        class="mt-1 w-full h-10 rounded-lg border pl-3 text-sm"
-      >
-        <option v-for="opt in alertLimitOptions" :key="opt.value" :value="opt.value">
-          {{ opt.label }}
-        </option>
-      </select>
-      <p class="text-xs mt-1 text-[var(--text-muted)]">
-        Stop alerting after this many notifications. Resets on renewal.
-      </p>
-    </div>
-
-    <div>
-      <Label for="alertFilter">Alert filter</Label>
-      <select
-        id="alertFilter"
-        v-model="alertAfterNFailures"
-        class="mt-1 w-full h-10 rounded-lg border pl-3 text-sm"
-      >
-        <option v-for="opt in alertFilterOptions" :key="opt.value" :value="opt.value">
-          {{ opt.label }}
-        </option>
-      </select>
-      <p class="text-xs mt-1 text-[var(--text-muted)]">
-        Suppress alerts until N consecutive check cycles detect the issue. Resets on renewal.
-      </p>
-    </div>
 
     <ProjectField v-model="projectId" />
 

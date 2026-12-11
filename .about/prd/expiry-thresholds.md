@@ -25,12 +25,12 @@ renewal failed is still warned about in time to fix it.
 - A monitor is "expiring soon" once its first threshold's days or fewer are left, as at 30 today.
 - New SSL monitors default to 14, 7 and 3 days; new domain monitors to 30, 14 and 7. Monitors
   created before this ships keep 30, 14 and 7.
+- Warnings go out whatever the alert limit and alert filter, which leave the SSL and domain forms.
 
 ## Non-goals
 
 - Thresholds of the user's own: a preset is added when one is asked for.
-- More or fewer than three warnings: the alert limit per expiry cycle, 3 by default, is sized for
-  three.
+- More or fewer than three warnings.
 - Thresholds set from the certificate's own lifetime.
 - Changing thresholds through the public API, which is read-only (PRD public-api).
 
@@ -52,10 +52,19 @@ renewal failed is still warned about in time to fix it.
   and not for 30 days the next day.
   → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/first checked at 10 days with 30, 14 and 7: warns for 14 and counts 30 as warned"
   → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/the day after: no stale 30-day warning"
-- The expired alert, the alert filter and the alert limit per expiry cycle work as they do today,
-  whatever the thresholds.
+- Each warning goes out once its threshold is crossed, whatever the monitor's alert limit and
+  alert filter: they are scheduled reminders, at most three a cycle, and a limit of 1 or 2 used to
+  drop the most urgent of them. The expired alert works as it does today.
+  → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/PRD expiry-thresholds: a warning goes out past the alert limit and the alert filter"
+  → test: apps/api/internal/worker/worker_test.go "TestCheckDomainMonitors/PRD expiry-thresholds: a warning goes out past the alert limit and the alert filter"
   → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/expired: warns for the last threshold"
   → test: apps/api/internal/worker/worker_test.go "TestCheckDomainMonitors/expiring sends its alert after all three warnings, past the cap, and only once"
+- The SSL and domain monitor forms show two alert settings, Send alerts and Expiry warnings; the
+  alert limit and alert filter are gone from them. A monitor keeps the values it has, which only
+  its error alerts use: they go out once the recheck fails too, again at each daily check, at most
+  three times by default.
+  → test: apps/web/src/views/SSLMonitorEditView.test.ts "shows only the alert settings that apply to a daily expiry check"
+  → test: apps/web/src/views/DomainMonitorEditView.test.ts "shows only the alert settings that apply to a daily expiry check"
   → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/a check error waits for alert_after_n_failures and respects muting"
 - A monitor shows "expiring soon" in the app once its first threshold's days or fewer are left,
   and up while more are left; the detail page and the dashboard's upcoming expirations color the
