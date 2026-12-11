@@ -1,6 +1,6 @@
 # Hosting, deploys and versioning
 
-Date: 2026-11-23
+Date: 2026-12-11
 
 Production is one Hetzner CX23 VPS. Kamal 2 deploys the single Docker image (frontend and backend built together) with zero-downtime swaps; kamal-proxy terminates TLS with Let's Encrypt. Its own HTTPS redirect is off (`ssl_redirect: false`): it keeps the host, so `http://www.` took two hops to the canonical URL, and Kamal can't set kamal-proxy's canonical host yet (basecamp/kamal#1941). The app sends plain HTTP and `www.` to `https://checkmeup.net` in one 301 instead, reading the scheme from the `X-Forwarded-Proto` kamal-proxy sets itself; ACME challenges are still answered by kamal-proxy. PostgreSQL runs as a Kamal accessory container on the same host; the app reaches it as `checkmeup-db` on the `kamal` Docker network. Images go to `ghcr.io/checkmeup/checkmeup`.
 
@@ -9,6 +9,8 @@ Merging to `main` deploys: after CI passes on `main`, `.github/workflows/release
 kamal-proxy sends traffic to a new container only once `GET /up` answers 200, so `/up` is a real route on the same handler as `/api/v1/health`, database ping included: a deploy waits for a working app, not just for static files. The same check fails once the worker has finished no tick for 2 minutes (PRD alert-delivery), which an external uptime service watching `/api/v1/health` reports to the operator; a process counts as fresh for its first 2 minutes, so this never holds up a deploy. Until 2026-10-14 `/up` had no route and passed only because the SPA fallback answered every path with 200. Once unknown paths got a 404 (ADR seo), deploys failed that check until `/up` got its route. Any path the server has to answer outside the web app's routes needs a route of its own.
 
 The API process stops on SIGTERM, which is how Kamal stops the old container: it stops accepting connections and waits up to 10 seconds for requests in flight, then up to 15 seconds for the worker's tick and the alerts still being sent, inside the 30 seconds Kamal allows before SIGKILL. Until 2026-11-05 the process had no SIGTERM handler, so Go's runtime exited at once, cutting off requests, checks and alerts in flight.
+
+A new container applies the pending migrations at start, while the old one still serves requests and its worker may still tick, and `kamal rollback` brings back an older image without undoing them. So a migration only adds: a column or table the old code doesn't know is harmless to it, while one it reads that is dropped or renamed breaks it. Removing or renaming one takes two releases, the first to stop using it, the next to drop it.
 
 No CDN or WAF sits in front of kamal-proxy for now. With a handful of visitors a day there is nothing yet worth the cost of one: a proxy in front would have to be trusted for real client IPs, or every per-IP rate limit (ADR limits) collapses into one bucket.
 
