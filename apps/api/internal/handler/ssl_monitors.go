@@ -16,38 +16,34 @@ import (
 // ─── response types ──────────────────────────────────────────────────────────
 
 type sslMonitorResponse struct {
-	ID                   string   `json:"id"`
-	Name                 string   `json:"name"`
-	Hostname             string   `json:"hostname"`
-	Status               string   `json:"status"`
-	AlertsEnabled        bool     `json:"alertsEnabled"`
-	AlertAfterNFailures  int32    `json:"alertAfterNFailures"`
-	MaxAlertsPerIncident int32    `json:"maxAlertsPerIncident"`
-	ExpiryThresholds     []int32  `json:"expiryThresholds"`
-	ExpiresAt            *string  `json:"expiresAt"`
-	Issuer               *string  `json:"issuer"`
-	ErrorMsg             *string  `json:"errorMsg"`
-	DaysUntilExpiry      *int     `json:"daysUntilExpiry"`
-	LastCheckedAt        *string  `json:"lastCheckedAt"`
-	CreatedAt            string   `json:"createdAt"`
-	ProjectID            *string  `json:"projectId"`
-	ChannelIDs           []string `json:"channelIds,omitempty"`
+	ID               string   `json:"id"`
+	Name             string   `json:"name"`
+	Hostname         string   `json:"hostname"`
+	Status           string   `json:"status"`
+	AlertsEnabled    bool     `json:"alertsEnabled"`
+	ExpiryThresholds []int32  `json:"expiryThresholds"`
+	ExpiresAt        *string  `json:"expiresAt"`
+	Issuer           *string  `json:"issuer"`
+	ErrorMsg         *string  `json:"errorMsg"`
+	DaysUntilExpiry  *int     `json:"daysUntilExpiry"`
+	LastCheckedAt    *string  `json:"lastCheckedAt"`
+	CreatedAt        string   `json:"createdAt"`
+	ProjectID        *string  `json:"projectId"`
+	ChannelIDs       []string `json:"channelIds,omitempty"`
 }
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
 func sslMonitorToResponse(m db.SslMonitor) sslMonitorResponse {
 	r := sslMonitorResponse{
-		ID:                   m.ID.String(),
-		Name:                 m.Name,
-		Hostname:             m.Hostname,
-		Status:               string(m.Status),
-		AlertsEnabled:        m.AlertsEnabled,
-		AlertAfterNFailures:  m.AlertAfterNFailures,
-		MaxAlertsPerIncident: m.MaxAlertsPerIncident,
-		ExpiryThresholds:     m.ExpiryThresholds,
-		CreatedAt:            m.CreatedAt.Time.UTC().Format("2006-01-02T15:04:05Z"),
-		ProjectID:            projectIDString(m.ProjectID),
+		ID:               m.ID.String(),
+		Name:             m.Name,
+		Hostname:         m.Hostname,
+		Status:           string(m.Status),
+		AlertsEnabled:    m.AlertsEnabled,
+		ExpiryThresholds: m.ExpiryThresholds,
+		CreatedAt:        m.CreatedAt.Time.UTC().Format("2006-01-02T15:04:05Z"),
+		ProjectID:        projectIDString(m.ProjectID),
 	}
 	if m.ExpiresAt.Valid {
 		t := m.ExpiresAt.Time.UTC().Format("2006-01-02T15:04:05Z")
@@ -198,13 +194,11 @@ func (h *MonitorHandler) GetSSLMonitor(w http.ResponseWriter, r *http.Request) {
 }
 
 type updateSSLMonitorRequest struct {
-	Name                 string            `json:"name"`
-	Hostname             string            `json:"hostname"`
-	AlertsEnabled        bool              `json:"alertsEnabled"`
-	AlertAfterNFailures  int32             `json:"alertAfterNFailures"`
-	MaxAlertsPerIncident int32             `json:"maxAlertsPerIncident"`
-	ChannelIDs           []string          `json:"channelIds"`
-	ProjectID            optionalProjectID `json:"projectId,omitzero"`
+	Name          string            `json:"name"`
+	Hostname      string            `json:"hostname"`
+	AlertsEnabled bool              `json:"alertsEnabled"`
+	ChannelIDs    []string          `json:"channelIds"`
+	ProjectID     optionalProjectID `json:"projectId,omitzero"`
 	// Left out: unchanged.
 	ExpiryThresholds []int32 `json:"expiryThresholds"`
 }
@@ -242,15 +236,13 @@ func (h *MonitorHandler) UpdateSSLMonitor(w http.ResponseWriter, r *http.Request
 		return
 	}
 	monitor, err := h.queries.UpdateSSLMonitor(r.Context(), db.UpdateSSLMonitorParams{
-		SetProject:           req.ProjectID.Set,
-		ProjectID:            projectID,
-		ID:                   monitorID,
-		OrgID:                orgID,
-		Name:                 req.Name,
-		Hostname:             hostname,
-		AlertsEnabled:        req.AlertsEnabled,
-		AlertAfterNFailures:  req.AlertAfterNFailures,
-		MaxAlertsPerIncident: req.MaxAlertsPerIncident,
+		SetProject:    req.ProjectID.Set,
+		ProjectID:     projectID,
+		ID:            monitorID,
+		OrgID:         orgID,
+		Name:          req.Name,
+		Hostname:      hostname,
+		AlertsEnabled: req.AlertsEnabled,
 	})
 	if respondProjectRefused(w, err) {
 		return

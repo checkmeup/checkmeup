@@ -557,23 +557,21 @@ func (q *Queries) SetSSLExpiryThresholds(ctx context.Context, arg SetSSLExpiryTh
 
 const updateSSLMonitor = `-- name: UpdateSSLMonitor :one
 UPDATE ssl_monitors
-SET name = $3, hostname = $4, alerts_enabled = $5, alert_after_n_failures = $6, max_alerts_per_incident = $7,
-    project_id = CASE WHEN $8::bool THEN $9::uuid ELSE project_id END,
+SET name = $3, hostname = $4, alerts_enabled = $5,
+    project_id = CASE WHEN $6::bool THEN $7::uuid ELSE project_id END,
     updated_at = NOW()
 WHERE id = $1 AND org_id = $2
 RETURNING id, org_id, name, hostname, status, alerts_enabled, expires_at, issuer, error_msg, alerted_30d, alerted_14d, alerted_7d, last_checked_at, next_check_at, created_at, updated_at, alert_after_n_failures, consecutive_failures, max_alerts_per_incident, alert_count, project_id, recheck_pending, alert_attempts, alert, alert_attempted_at, expiry_thresholds
 `
 
 type UpdateSSLMonitorParams struct {
-	ID                   uuid.UUID   `json:"id"`
-	OrgID                uuid.UUID   `json:"org_id"`
-	Name                 string      `json:"name"`
-	Hostname             string      `json:"hostname"`
-	AlertsEnabled        bool        `json:"alerts_enabled"`
-	AlertAfterNFailures  int32       `json:"alert_after_n_failures"`
-	MaxAlertsPerIncident int32       `json:"max_alerts_per_incident"`
-	SetProject           bool        `json:"set_project"`
-	ProjectID            pgtype.UUID `json:"project_id"`
+	ID            uuid.UUID   `json:"id"`
+	OrgID         uuid.UUID   `json:"org_id"`
+	Name          string      `json:"name"`
+	Hostname      string      `json:"hostname"`
+	AlertsEnabled bool        `json:"alerts_enabled"`
+	SetProject    bool        `json:"set_project"`
+	ProjectID     pgtype.UUID `json:"project_id"`
 }
 
 func (q *Queries) UpdateSSLMonitor(ctx context.Context, arg UpdateSSLMonitorParams) (SslMonitor, error) {
@@ -583,8 +581,6 @@ func (q *Queries) UpdateSSLMonitor(ctx context.Context, arg UpdateSSLMonitorPara
 		arg.Name,
 		arg.Hostname,
 		arg.AlertsEnabled,
-		arg.AlertAfterNFailures,
-		arg.MaxAlertsPerIncident,
 		arg.SetProject,
 		arg.ProjectID,
 	)

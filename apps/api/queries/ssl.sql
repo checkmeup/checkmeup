@@ -11,7 +11,7 @@ SELECT * FROM ssl_monitors WHERE org_id = $1 ORDER BY created_at DESC;
 
 -- name: UpdateSSLMonitor :one
 UPDATE ssl_monitors
-SET name = $3, hostname = $4, alerts_enabled = $5, alert_after_n_failures = $6, max_alerts_per_incident = $7,
+SET name = $3, hostname = $4, alerts_enabled = $5,
     project_id = CASE WHEN sqlc.arg('set_project')::bool THEN sqlc.narg('project_id')::uuid ELSE project_id END,
     updated_at = NOW()
 WHERE id = $1 AND org_id = $2

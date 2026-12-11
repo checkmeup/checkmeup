@@ -60,12 +60,12 @@ renewal failed is still warned about in time to fix it.
   → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/expired: warns for the last threshold"
   → test: apps/api/internal/worker/worker_test.go "TestCheckDomainMonitors/expiring sends its alert after all three warnings, past the cap, and only once"
 - The SSL and domain monitor forms show two alert settings, Send alerts and Expiry warnings; the
-  alert limit and alert filter are gone from them. A monitor keeps the values it has, which only
-  its error alerts use: they go out once the recheck fails too, again at each daily check, at most
-  three times by default.
+  alert limit and alert filter are gone from them, and from the API. An SSL monitor's error alerts
+  go out once the recheck fails too, again at each daily check, at most three times an incident,
+  whatever values the monitor had.
   → test: apps/web/src/views/SSLMonitorEditView.test.ts "shows only the alert settings that apply to a daily expiry check"
   → test: apps/web/src/views/DomainMonitorEditView.test.ts "shows only the alert settings that apply to a daily expiry check"
-  → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/a check error waits for alert_after_n_failures and respects muting"
+  → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/a check error alerts at each daily check up to three times, whatever the monitor's old alert filter and limit, and respects muting"
 - A monitor shows "expiring soon" in the app once its first threshold's days or fewer are left,
   and up while more are left; the detail page and the dashboard's upcoming expirations color the
   days left by that status, not by a fixed 30. The free SSL and domain checkers keep 30.

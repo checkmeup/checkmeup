@@ -30,7 +30,7 @@ func TestExpiryThresholds(t *testing.T) {
 	}
 	for _, k := range kinds {
 		body := func(thresholds []int32) map[string]any {
-			b := map[string]any{"name": "Watched", "alertsEnabled": true, "maxAlertsPerIncident": 3}
+			b := map[string]any{"name": "Watched", "alertsEnabled": true}
 			if k.kind == "ssl" {
 				b["hostname"] = k.target
 			} else {

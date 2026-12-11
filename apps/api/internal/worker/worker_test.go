@@ -2489,15 +2489,28 @@ func TestBuildSSLCheckResult(t *testing.T) {
 		}
 	})
 
-	t.Run("a check error waits for alert_after_n_failures and respects muting", func(t *testing.T) {
+	t.Run("a check error alerts at each daily check up to three times, whatever the monitor's old alert filter and limit, and respects muting", func(t *testing.T) {
+		checkErr := fmt.Errorf("dial tcp: connection refused")
 		m := baseMonitor
 		m.AlertAfterNFailures = 1
-		if r := buildSSLCheckResult(m, time.Time{}, "", 0, fmt.Errorf("dial tcp: connection refused")); r.alert != nil {
-			t.Fatal("want no alert on the first failed day with alert_after_n_failures 1")
+		if r := buildSSLCheckResult(m, time.Time{}, "", 0, checkErr); r.alert == nil {
+			t.Fatal("want an alert on the first failed day despite an alert filter of 1")
+		}
+		m = baseMonitor
+		m.Status = db.SslMonitorStatusError
+		m.MaxAlertsPerIncident = 1
+		m.ConsecutiveFailures, m.AlertCount = 1, 1
+		if r := buildSSLCheckResult(m, time.Time{}, "", 0, checkErr); r.alert == nil {
+			t.Fatal("want a second alert despite an alert limit of 1")
+		}
+		m.MaxAlertsPerIncident = 0 // used to mean no limit
+		m.ConsecutiveFailures, m.AlertCount = 3, 3
+		if r := buildSSLCheckResult(m, time.Time{}, "", 0, checkErr); r.alert != nil {
+			t.Fatal("want no fourth alert in one incident")
 		}
 		m = baseMonitor
 		m.AlertsEnabled = false
-		if r := buildSSLCheckResult(m, time.Time{}, "", 0, fmt.Errorf("dial tcp: connection refused")); r.alert != nil {
+		if r := buildSSLCheckResult(m, time.Time{}, "", 0, checkErr); r.alert != nil {
 			t.Fatal("want no alert when alerts are disabled")
 		}
 	})

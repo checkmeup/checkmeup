@@ -137,7 +137,7 @@ func buildSSLCheckResult(m db.SslMonitor, expiresAt time.Time, issuer string, da
 		if m.Status != db.SslMonitorStatusError {
 			r.consecutiveFailures, r.alertCount = 1, 0
 		}
-		if sslShouldAlert(m, r.consecutiveFailures, r.alertCount) {
+		if sslShouldAlert(m, r.alertCount) {
 			a := buildSSLErrorAlert(m, checkErr.Error())
 			r.alert = &a
 			r.alertCount++
@@ -185,11 +185,16 @@ func buildSSLCheckResult(m db.SslMonitor, expiresAt time.Time, issuer string, da
 	return r
 }
 
-// sslShouldAlert applies the monitor's alert switch, alert_after_n_failures
-// and per-incident cap to a check that would alert.
-func sslShouldAlert(m db.SslMonitor, consecutiveFailures, alertCount int32) bool {
-	withinLimit := m.MaxAlertsPerIncident == 0 || alertCount < m.MaxAlertsPerIncident
-	return m.AlertsEnabled && withinLimit && consecutiveFailures > m.AlertAfterNFailures
+// sslErrorAlertCap is how many error alerts one SSL incident sends, one a
+// daily check. It is fixed: the monitor's own alert_after_n_failures and
+// max_alerts_per_incident columns are no longer read (ADR alerting) and go in
+// a later migration.
+const sslErrorAlertCap = 3
+
+// sslShouldAlert applies the monitor's alert switch and the fixed
+// per-incident cap to a check error, which has already failed its recheck.
+func sslShouldAlert(m db.SslMonitor, alertCount int32) bool {
+	return m.AlertsEnabled && alertCount < sslErrorAlertCap
 }
 
 func buildSSLErrorAlert(m db.SslMonitor, failureReason string) AlertMessage {

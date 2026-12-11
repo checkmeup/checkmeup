@@ -19,10 +19,6 @@ const id = route.params.id as string
 const name = ref('')
 const hostname = ref('') // read-only; passed through on save
 const alertsEnabled = ref(true)
-// Not shown: only error alerts use them, and expiry warnings go out whatever
-// they are (PRD expiry-thresholds). Passed through so a save keeps them.
-const alertAfterNFailures = ref(0)
-const maxAlertsPerIncident = ref(3)
 const expiryThresholds = ref([...DEFAULT_SSL_EXPIRY_THRESHOLDS])
 const channelIds = ref<string[]>([])
 const projectId = ref<string | null>(null)
@@ -38,8 +34,6 @@ watch(
     name.value = m.name
     hostname.value = m.hostname
     alertsEnabled.value = m.alertsEnabled
-    alertAfterNFailures.value = m.alertAfterNFailures
-    maxAlertsPerIncident.value = m.maxAlertsPerIncident
     expiryThresholds.value = m.expiryThresholds
     channelIds.value = m.channelIds ?? []
     projectId.value = m.projectId ?? null
@@ -64,8 +58,6 @@ async function submit() {
       name: name.value.trim(),
       hostname: hostname.value,
       alertsEnabled: alertsEnabled.value,
-      alertAfterNFailures: alertAfterNFailures.value,
-      maxAlertsPerIncident: maxAlertsPerIncident.value,
       expiryThresholds: expiryThresholds.value,
       channelIds: channelIds.value,
       projectId: projectId.value,

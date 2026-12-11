@@ -17,38 +17,34 @@ import (
 // ─── response types ──────────────────────────────────────────────────────────
 
 type domainMonitorResponse struct {
-	ID                   string   `json:"id"`
-	Name                 string   `json:"name"`
-	Domain               string   `json:"domain"`
-	Status               string   `json:"status"`
-	AlertsEnabled        bool     `json:"alertsEnabled"`
-	AlertAfterNFailures  int32    `json:"alertAfterNFailures"`
-	MaxAlertsPerIncident int32    `json:"maxAlertsPerIncident"`
-	ExpiryThresholds     []int32  `json:"expiryThresholds"`
-	ExpiresAt            *string  `json:"expiresAt"`
-	Registrar            *string  `json:"registrar"`
-	ErrorMsg             *string  `json:"errorMsg"`
-	DaysUntilExpiry      *int     `json:"daysUntilExpiry"`
-	LastCheckedAt        *string  `json:"lastCheckedAt"`
-	CreatedAt            string   `json:"createdAt"`
-	ProjectID            *string  `json:"projectId"`
-	ChannelIDs           []string `json:"channelIds,omitempty"`
+	ID               string   `json:"id"`
+	Name             string   `json:"name"`
+	Domain           string   `json:"domain"`
+	Status           string   `json:"status"`
+	AlertsEnabled    bool     `json:"alertsEnabled"`
+	ExpiryThresholds []int32  `json:"expiryThresholds"`
+	ExpiresAt        *string  `json:"expiresAt"`
+	Registrar        *string  `json:"registrar"`
+	ErrorMsg         *string  `json:"errorMsg"`
+	DaysUntilExpiry  *int     `json:"daysUntilExpiry"`
+	LastCheckedAt    *string  `json:"lastCheckedAt"`
+	CreatedAt        string   `json:"createdAt"`
+	ProjectID        *string  `json:"projectId"`
+	ChannelIDs       []string `json:"channelIds,omitempty"`
 }
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
 func domainMonitorToResponse(m db.DomainMonitor) domainMonitorResponse {
 	r := domainMonitorResponse{
-		ID:                   m.ID.String(),
-		Name:                 m.Name,
-		Domain:               m.Domain,
-		Status:               string(m.Status),
-		AlertsEnabled:        m.AlertsEnabled,
-		AlertAfterNFailures:  m.AlertAfterNFailures,
-		MaxAlertsPerIncident: m.MaxAlertsPerIncident,
-		ExpiryThresholds:     m.ExpiryThresholds,
-		CreatedAt:            m.CreatedAt.Time.UTC().Format("2006-01-02T15:04:05Z"),
-		ProjectID:            projectIDString(m.ProjectID),
+		ID:               m.ID.String(),
+		Name:             m.Name,
+		Domain:           m.Domain,
+		Status:           string(m.Status),
+		AlertsEnabled:    m.AlertsEnabled,
+		ExpiryThresholds: m.ExpiryThresholds,
+		CreatedAt:        m.CreatedAt.Time.UTC().Format("2006-01-02T15:04:05Z"),
+		ProjectID:        projectIDString(m.ProjectID),
 	}
 	if m.ExpiresAt.Valid {
 		t := m.ExpiresAt.Time.UTC().Format("2006-01-02T15:04:05Z")
@@ -200,13 +196,11 @@ func (h *MonitorHandler) GetDomainMonitor(w http.ResponseWriter, r *http.Request
 }
 
 type updateDomainMonitorRequest struct {
-	Name                 string            `json:"name"`
-	Domain               string            `json:"domain"`
-	AlertsEnabled        bool              `json:"alertsEnabled"`
-	AlertAfterNFailures  int32             `json:"alertAfterNFailures"`
-	MaxAlertsPerIncident int32             `json:"maxAlertsPerIncident"`
-	ChannelIDs           []string          `json:"channelIds"`
-	ProjectID            optionalProjectID `json:"projectId,omitzero"`
+	Name          string            `json:"name"`
+	Domain        string            `json:"domain"`
+	AlertsEnabled bool              `json:"alertsEnabled"`
+	ChannelIDs    []string          `json:"channelIds"`
+	ProjectID     optionalProjectID `json:"projectId,omitzero"`
 	// Left out: unchanged.
 	ExpiryThresholds []int32 `json:"expiryThresholds"`
 }
@@ -244,15 +238,13 @@ func (h *MonitorHandler) UpdateDomainMonitor(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	monitor, err := h.queries.UpdateDomainMonitor(r.Context(), db.UpdateDomainMonitorParams{
-		SetProject:           req.ProjectID.Set,
-		ProjectID:            projectID,
-		ID:                   monitorID,
-		OrgID:                orgID,
-		Name:                 req.Name,
-		Domain:               domain,
-		AlertsEnabled:        req.AlertsEnabled,
-		AlertAfterNFailures:  req.AlertAfterNFailures,
-		MaxAlertsPerIncident: req.MaxAlertsPerIncident,
+		SetProject:    req.ProjectID.Set,
+		ProjectID:     projectID,
+		ID:            monitorID,
+		OrgID:         orgID,
+		Name:          req.Name,
+		Domain:        domain,
+		AlertsEnabled: req.AlertsEnabled,
 	})
 	if respondProjectRefused(w, err) {
 		return

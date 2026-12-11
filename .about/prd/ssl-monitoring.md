@@ -39,9 +39,9 @@ Every certificate is renewed before it expires, with three warnings in hand, at 
 - Crossing one of the monitor's thresholds sends one alert for it, never twice for the same one (PRD expiry-thresholds).
   → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/at the first threshold: warns once for it"
   → test: apps/api/internal/worker/worker_test.go "TestCrossedExpiryThreshold/every threshold already warned: none"
-- An expired or invalid certificate, or a host not answering on port 443, alerts once the recheck fails too, again at each daily check up to the per-incident cap, and a recovery follows when the check works again (ADR alerting). The handshake rejects an expired certificate, so it alerts as an error.
+- An expired or invalid certificate, or a host not answering on port 443, alerts once the recheck fails too, again at each daily check up to three times an incident, and a recovery follows when the check works again (ADR alerting). The handshake rejects an expired certificate, so it alerts as an error.
   → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/an error after an expiring certificate starts a new incident and alerts"
-  → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/a check error waits for alert_after_n_failures and respects muting"
+  → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/a check error alerts at each daily check up to three times, whatever the monitor's old alert filter and limit, and respects muting"
   → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/a check error sets status error and increments consecutive failures"
   → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/a working check after an alerted error sends a recovery and resets the incident"
   → test: apps/api/internal/worker/worker_test.go "TestBuildSSLCheckResult/a working check after an error nobody was alerted about sends no recovery"

@@ -172,8 +172,6 @@ export interface SSLMonitor {
   hostname: string
   status: 'waiting' | 'up' | 'expiring_soon' | 'expired' | 'error' | 'paused'
   alertsEnabled: boolean
-  alertAfterNFailures: number
-  maxAlertsPerIncident: number
   // Days before expiry it warns at, highest first (PRD expiry-thresholds).
   expiryThresholds: number[]
   expiresAt: string | null
@@ -200,8 +198,6 @@ export interface UpdateSSLMonitorInput {
   name: string
   hostname: string // passed through but not shown in UI (domain changes require delete + recreate)
   alertsEnabled: boolean
-  alertAfterNFailures: number
-  maxAlertsPerIncident: number
   // Left out: unchanged.
   expiryThresholds?: number[]
   channelIds: string[]
@@ -215,8 +211,6 @@ export interface DomainMonitor {
   domain: string
   status: 'waiting' | 'up' | 'expiring_soon' | 'expired' | 'error' | 'paused'
   alertsEnabled: boolean
-  alertAfterNFailures: number
-  maxAlertsPerIncident: number
   // Days before expiry it warns at, highest first (PRD expiry-thresholds).
   expiryThresholds: number[]
   expiresAt: string | null
@@ -243,8 +237,6 @@ export interface UpdateDomainMonitorInput {
   name: string
   domain: string // passed through but not shown in UI (domain changes require delete + recreate)
   alertsEnabled: boolean
-  alertAfterNFailures: number
-  maxAlertsPerIncident: number
   // Left out: unchanged.
   expiryThresholds?: number[]
   channelIds: string[]
