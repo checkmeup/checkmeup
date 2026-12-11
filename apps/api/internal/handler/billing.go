@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -451,38 +450,7 @@ func (h *BillingHandler) Webhook(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if !h.isOrgsSubscription(w, r, orgID, payload.Data.ID) {
-		return
-	}
 	h.applyPaddlePlanUpdate(w, r, orgID, pc, &payload)
-}
-
-// isOrgsSubscription reports whether a webhook's subscription is the one the
-// org is on, or the org is on none yet (its first checkout, or a plan set by
-// hand). An event for any other subscription — a stray second one, or an old
-// one already replaced — is acknowledged and ignored: applying it would move
-// the org to that subscription's plan, or drop it to Hobby when it cancels.
-// ok is false if it already wrote the response.
-func (h *BillingHandler) isOrgsSubscription(w http.ResponseWriter, r *http.Request, orgID uuid.UUID, subscriptionID string) bool {
-	org, err := h.queries.GetOrgByID(r.Context(), orgID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		// A deleted org: acknowledge, or Paddle retries for days.
-		slog.WarnContext(r.Context(), "ignored paddle webhook for an org that doesn't exist", "org_id", orgID)
-		w.WriteHeader(http.StatusOK)
-		return false
-	}
-	if err != nil {
-		slog.ErrorContext(r.Context(), "failed to load org for paddle webhook", "org_id", orgID, "error", err)
-		w.WriteHeader(http.StatusInternalServerError)
-		return false
-	}
-	current := org.PaddleSubscriptionID.String
-	if current != "" && current != subscriptionID {
-		slog.WarnContext(r.Context(), "ignored paddle webhook for a subscription other than the org's", "org_id", orgID, "subscription_id", subscriptionID, "org_subscription_id", current)
-		w.WriteHeader(http.StatusOK)
-		return false
-	}
-	return true
 }
 
 // authenticatePaddleWebhook reads the request body and verifies it's a
@@ -565,6 +533,7 @@ func (h *BillingHandler) applyPaddlePlanUpdate(w http.ResponseWriter, r *http.Re
 		SubscriptionStatus:   status,
 		PlanRenewsAt:         renewsAt,
 		EventOccurredAt:      pgtype.Timestamptz{Time: payload.OccurredAt, Valid: true},
+		EventSubscriptionID:  payload.Data.ID,
 	})
 	if err != nil {
 		slog.ErrorContext(r.Context(), "failed to update org plan from paddle webhook", "org_id", orgID, "error", err)
@@ -572,7 +541,9 @@ func (h *BillingHandler) applyPaddlePlanUpdate(w http.ResponseWriter, r *http.Re
 		return
 	}
 	if updated == 0 {
-		slog.WarnContext(r.Context(), "ignored paddle webhook older than the last one applied", "org_id", orgID, "subscription_id", payload.Data.ID, "occurred_at", payload.OccurredAt)
+		// Acknowledged, or Paddle retries it for days: the event is older than
+		// the last one applied, about another subscription, or for a deleted org.
+		slog.WarnContext(r.Context(), "ignored paddle webhook: older than the last one applied, for another subscription, or for no org", "org_id", orgID, "subscription_id", payload.Data.ID, "occurred_at", payload.OccurredAt)
 		w.WriteHeader(http.StatusOK)
 		return
 	}

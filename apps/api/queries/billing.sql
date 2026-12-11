@@ -115,10 +115,17 @@ SET
     paddle_subscription_id  = $5,
     subscription_status     = $6,
     plan_renews_at      = $7,
-    paddle_event_occurred_at = sqlc.narg('event_occurred_at'),
+    paddle_event_occurred_at = COALESCE(sqlc.narg('event_occurred_at'), paddle_event_occurred_at),
     updated_at          = NOW()
--- A webhook that occurred before the last one applied changes nothing: Paddle
--- retries and may deliver out of order (PRD billing). Equal is let through, so
--- a redelivery of the same event applies the same values again.
+-- A webhook (event_occurred_at set) changes nothing when it occurred before the
+-- last one applied, since Paddle retries and may deliver out of order, or when
+-- it is about a subscription other than the org's own, a stray or replaced one
+-- (PRD billing). Both are checked here, in the UPDATE, so two webhooks at once
+-- can't both pass. Equal times are let through, so a redelivery applies the
+-- same values again. A call without event_occurred_at, which isn't a webhook,
+-- sets the plan as given.
 WHERE id = $1
-    AND (paddle_event_occurred_at IS NULL OR paddle_event_occurred_at <= sqlc.narg('event_occurred_at'));
+    AND (sqlc.narg('event_occurred_at')::timestamptz IS NULL OR (
+        (paddle_event_occurred_at IS NULL OR paddle_event_occurred_at <= sqlc.narg('event_occurred_at'))
+        AND (paddle_subscription_id IS NULL OR paddle_subscription_id = sqlc.arg('event_subscription_id')::text)
+    ));

@@ -970,6 +970,21 @@ func TestRoutes_BadgesAreRateLimitedPerIP(t *testing.T) {
 	})
 }
 
+func TestRun_ReturnsAnErrorWhenThePortIsTaken(t *testing.T) {
+	ln, err := net.Listen("tcp", ":0")
+	if err != nil {
+		t.Fatalf("listen: %v", err)
+	}
+	defer func() { _ = ln.Close() }()
+	port := fmt.Sprint(ln.Addr().(*net.TCPAddr).Port)
+	s := &Server{cfg: &config.Config{Port: port}, logger: slog.New(slog.NewTextHandler(io.Discard, nil)), router: chi.NewRouter()}
+
+	err = s.Run(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "listen on :"+port) {
+		t.Fatalf("want an error naming the address it couldn't listen on, got %v", err)
+	}
+}
+
 func TestRun_FinishesARequestInFlightBeforeReturning(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

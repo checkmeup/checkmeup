@@ -465,6 +465,14 @@ func TestWebhook(t *testing.T) {
 		}
 	})
 
+	t.Run("an event for an org that doesn't exist is acknowledged", func(t *testing.T) {
+		_, billH, _ := testBillingHandler(t)
+		w := doWebhook(t, billH, webhookEvent("subscription.updated", uuid.NewString(), "active", testSoloPriceID, "ctm_4242", "sub_abc", nil, nil))
+		if w.Code != http.StatusOK {
+			t.Fatalf("want 200 so Paddle stops retrying, got %d: %s", w.Code, w.Body.String())
+		}
+	})
+
 	t.Run("an event with no occurred_at returns 400", func(t *testing.T) {
 		authH, billH, pool := testBillingHandler(t)
 		u := signUpTestUser(t, authH, pool)

@@ -160,8 +160,6 @@ const updateSSLInput = {
   name: 'Primary cert',
   hostname: 'checkmeup.net',
   alertsEnabled: true,
-  alertAfterNFailures: 1,
-  maxAlertsPerIncident: 3,
   channelIds: ['ch1'],
 }
 
@@ -250,8 +248,6 @@ const updateDomainInput = {
   name: 'Primary domain',
   domain: 'checkmeup.net',
   alertsEnabled: true,
-  alertAfterNFailures: 1,
-  maxAlertsPerIncident: 3,
   channelIds: ['ch1'],
 }
 

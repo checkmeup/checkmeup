@@ -195,10 +195,10 @@ func domainDaysLeft(expiresAt, at time.Time) int {
 	return int(expiresAt.Sub(at).Hours() / 24)
 }
 
-// sendExpired sends the expired alert past the cap and alert_after_n_failures
-// (PRD domain-expiry-monitoring: "at once when expired"): the three warnings
-// fill the default cap of 3. alerted_expired marks it sent, since the 7-day
-// warning shares alerted7d and a lookup error leaves the status Error.
+// sendExpired sends the expired alert at once (PRD domain-expiry-monitoring:
+// "at once when expired"), after the three warnings and whatever the alert
+// count. alerted_expired marks it sent, since the 7-day warning shares
+// alerted7d and a lookup error leaves the status Error.
 func (r *domainCheckResult) sendExpired(m db.DomainMonitor, expiresAt time.Time) {
 	subject, telegramMsg, emailHTML := domainExpiredMessages(m, expiresAt.Format("2006-01-02"))
 	a := domainAlert(m, subject, telegramMsg, emailHTML)
