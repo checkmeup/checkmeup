@@ -42,3 +42,15 @@ Search now brings people to the free tools: Search Console's last 28 days have 2
 2026-12-11 · PR 288 (PRD expiry-thresholds)
 
 PR 288 took the alert limit and alert filter out of the SSL and domain forms, and expiry warnings no longer heed them; only error alerts still read `max_alerts_per_incident` and `alert_after_n_failures`, and the API still accepts both. Next release, once no SSL or domain monitor in production has a value other than the defaults (3 and 0; none had on 2026-12-11), drop them from those monitors: the request and response fields, the queries' use of them, then the columns in a later migration (ADR infrastructure: the code stops reading them a release before the migration drops them). Error alerts then keep their fixed behavior: after a failed recheck, once a day, at most three. Settled when the columns are gone.
+
+## Paddle webhooks don't check the subscription they're about
+
+2026-12-12 · PR 264 (PRD billing)
+
+A `subscription.*` webhook moves the org named in its `custom_data.org_id` to the event's plan and stores the event's subscription ID, whatever subscription the org already has (`decodeWebhookTarget` and `applyPaddlePlanUpdate` in `apps/api/internal/handler/billing.go`). So a second subscription on the org, an old or a stray one, renews or cancels and flips the org's plan: the way an org upgraded by a second checkout fell back to Solo. PR 264 stops new second subscriptions. Settled when a webhook for a subscription other than the org's own is ignored, or a decision says why it's applied, with a test either way.
+
+## A shutdown test can hang until the package times out
+
+2026-12-12 · Go test run for PR 264
+
+`TestRun_FinishesARequestInFlightBeforeReturning` (`apps/api/internal/server/server_test.go`) picks a free port, closes it, then starts the server on it. If something takes the port in between, `Run` fails to listen and the test waits on `<-started` forever: the `internal/server` package hit the 10-minute timeout once, then passed on a rerun. Settled when the test fails fast instead, e.g. by selecting on `runErr` beside `started` or by handing `Run` the listener it picked.
