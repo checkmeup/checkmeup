@@ -37,6 +37,16 @@ export const postsMeta: BlogPostMetaEntry[] = [
       'A status page no longer calls a certificate that is only expiring soon an outage, and each day of an SSL or domain bar shows the status it really had. Expiry warnings now come at days each monitor picks, checks run on their interval instead of 30 seconds late, and only one server checks monitors while a deploy swaps them.',
   },
   {
+    file: 'v1-73-to-v1-79-alerts-that-arrive',
+    slug: 'v1-73-to-v1-79-alerts-that-arrive',
+    kind: 'release',
+    title: 'v1.73–v1.79: Alerts That Arrive, a Guided Start',
+    date: 'December 8, 2026',
+    readTime: '6 min read',
+    excerpt:
+      "A down alert that didn't go out is sent again every 5 minutes while the monitor is still down, and every path found where a monitor could fail in silence is closed, from a registry outage hiding a domain's expiry to a crash in one check stopping all of them. New accounts get a guided start, and status pages stop showing outages that never happened.",
+  },
+  {
     file: 'v1-61-to-v1-72-ssl-error-alerts',
     slug: 'v1-61-to-v1-72-ssl-error-alerts',
     kind: 'release',
