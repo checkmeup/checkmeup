@@ -103,3 +103,5 @@ Every org with a monitor: the alerts are theirs. The operator, for the worker's 
   → test: apps/api/internal/handler/ping_test.go "TestReceivePing/a ping that can't read its monitor answers 200, not 404"
 - A run of a paused cron monitor that passes its maximum duration sends no stuck-run alert while the monitor is paused; once it is resumed, a run still open alerts then.
   → test: apps/api/internal/worker/worker_test.go "TestCheckStuckCronRuns/a paused monitor's stuck run alerts only once the monitor is resumed"
+- While a deploy runs the new process beside the old one, only one of them checks monitors and sends alerts; the new one takes over once the old one stops (ADR workers).
+  → test: apps/api/internal/worker/tick_lock_test.go "TestTickLock_OneWorkerAtATime"

@@ -86,7 +86,7 @@ func main() {
 	defer stop()
 	workerDone := make(chan struct{})
 	go func() {
-		worker.Run(ctx, worker.Notifiers{Queries: db.New(pool), Telegram: tg, Mailer: mailer, Webhook: wh, Slack: sl, SMS: sm, RDAP: rd, WHOIS: wi, Logger: logger, AppURL: cfg.AppURL})
+		worker.Run(ctx, worker.Notifiers{Queries: db.New(pool), DB: pool, Telegram: tg, Mailer: mailer, Webhook: wh, Slack: sl, SMS: sm, RDAP: rd, WHOIS: wi, Logger: logger, AppURL: cfg.AppURL})
 		close(workerDone)
 	}()
 

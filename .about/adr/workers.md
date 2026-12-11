@@ -1,6 +1,6 @@
 # How monitors are checked: the worker, check mechanics, maintenance and cron runs
 
-Date: 2026-11-25
+Date: 2026-12-11
 
 The worker runs inside the API process with no Redis, job queue or external broker: one shared 30-second tick queries each monitor type for what is due and fans the checks out over a bounded semaphore of goroutines per type (`checkConcurrency = 50`). Under load this delays checks rather than piling up goroutines, and all state stays in PostgreSQL.
 
@@ -24,5 +24,5 @@ A cron job may send `GET /ping/{token}/start` before it runs, as well as the com
 
 ## Consequences
 
-- The API process is stateful: running more than one instance needs coordination (advisory locks or a queue) so checks don't run twice.
+- Only one process's worker ticks: each tick first takes a session-level Postgres advisory lock (`tickLock`), held on a connection of its own until the process stops. A deploy runs the new container beside the old one until the old one stops, and until 2026-12-11 both workers ticked then, so a check could run, and alert, twice. The new worker waits, finishing no tick, so its health check fails if the old one outlives `stallAfter`. More API instances could run behind it, but their workers would only wait.
 - A maintenance window that starts mid-incident freezes the incident until the window ends; a cron monitor still overdue at that moment can go down again on the next tick.

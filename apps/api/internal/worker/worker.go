@@ -18,6 +18,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/checkmeup/checkmeup/internal/billing"
 	"github.com/checkmeup/checkmeup/internal/db"
@@ -47,6 +48,10 @@ type Notifiers struct {
 	RDAP     *rdap.Client
 	WHOIS    *whois.Client
 	Logger   *slog.Logger
+
+	// DB holds the tick lock (tickLock), so only one process's worker ticks
+	// at a time. nil in tests that run the worker alone.
+	DB *pgxpool.Pool
 
 	// HTTPClient and TCPDialer back the uptime and port checks respectively.
 	// A monitor's Host/URL is user-supplied, so leaving these nil (the
@@ -90,12 +95,15 @@ func Stalled() bool { return time.Since(time.Unix(0, lastTickDone.Load())) > sta
 
 // Run starts the background worker loops. Returns when ctx is cancelled,
 // after the tick in progress, if any, has finished.
-//   - Every 30 s: missed-ping detection + uptime HTTP checks
+//   - Every 30 s, while this process holds the tick lock: missed-ping detection + uptime HTTP checks
 //   - Every 30 s: the onboarding reminder for users 2 days in with no monitor
 //   - At start, then every 24 h: ping/check/incident retention cleanup (ADR limits)
 func Run(ctx context.Context, n Notifiers) {
 	ticker := time.NewTicker(30 * time.Second)
 	defer ticker.Stop()
+	lock := &tickLock{pool: n.DB, key: workerLockKey}
+	defer lock.release()
+	waiting := false
 	var pruning sync.WaitGroup
 	pruning.Go(func() { pruneDaily(ctx, n.Queries, n.Logger) })
 	defer pruning.Wait()
@@ -106,6 +114,17 @@ func Run(ctx context.Context, n Notifiers) {
 			n.Logger.Info("worker stopped")
 			return
 		case <-ticker.C:
+			// The old container's worker still ticks until a deploy stops it.
+			// Waiting finishes no tick, so this process's health check fails
+			// if that takes longer than stallAfter.
+			if !lock.held(ctx) {
+				if !waiting {
+					n.Logger.Info("worker: another process's worker is ticking, waiting for it to stop")
+				}
+				waiting = true
+				continue
+			}
+			waiting = false
 			// A tick still running when ctx is cancelled finishes with a
 			// context that isn't, so a shutdown doesn't cut its checks off
 			// halfway; Run returns once it's done.
