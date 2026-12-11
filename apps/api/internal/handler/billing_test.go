@@ -430,6 +430,40 @@ func TestWebhook(t *testing.T) {
 			t.Fatal("want hide_branding cleared after downgrading to Hobby (ADR status-pages)")
 		}
 	})
+
+	for _, tc := range []struct{ eventType, status string }{
+		{"subscription.updated", "active"},
+		{"subscription.canceled", "canceled"},
+	} {
+		t.Run(tc.eventType+" for a subscription other than the org's own is ignored", func(t *testing.T) {
+			authH, billH, pool := testBillingHandler(t)
+			u := signUpTestUser(t, authH, pool)
+			orgID := uuid.MustParse(u.resp.OrgID)
+
+			nextBilledAt := time.Now().Add(30 * 24 * time.Hour).UTC().Format(time.RFC3339)
+			upW := doWebhook(t, billH, webhookEvent("subscription.created", u.resp.OrgID, "active", testSoloPriceID, "ctm_4242", "sub_own", &nextBilledAt, nil))
+			if upW.Code != http.StatusOK {
+				t.Fatalf("setup: want 200, got %d: %s", upW.Code, upW.Body.String())
+			}
+
+			periodEndsAt := time.Now().Add(5 * 24 * time.Hour).UTC().Format(time.RFC3339)
+			w := doWebhook(t, billH, webhookEvent(tc.eventType, u.resp.OrgID, tc.status, testSoloPriceID, "ctm_4242", "sub_stray", nil, &periodEndsAt))
+			if w.Code != http.StatusOK {
+				t.Fatalf("want 200, got %d: %s", w.Code, w.Body.String())
+			}
+
+			info, err := billH.queries.GetOrgBillingInfo(context.Background(), orgID)
+			if err != nil {
+				t.Fatalf("lookup billing info: %v", err)
+			}
+			if info.Plan != db.PlanSolo || info.SubscriptionStatus != "active" {
+				t.Fatalf("want plan solo and status active unchanged, got %s / %q", info.Plan, info.SubscriptionStatus)
+			}
+			if !info.PaddleSubscriptionID.Valid || info.PaddleSubscriptionID.String != "sub_own" {
+				t.Fatalf("want paddle_subscription_id still sub_own, got %+v", info.PaddleSubscriptionID)
+			}
+		})
+	}
 }
 
 type billingInfoResponse struct {
