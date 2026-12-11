@@ -275,8 +275,8 @@ func TestStatusPublicServeHTTP(t *testing.T) {
 		if !strings.Contains(body, "Down") {
 			t.Fatal("want uptime's Down label")
 		}
-		if !strings.Contains(body, "Expiring soon") {
-			t.Fatal("want ssl's and domain's Expiring soon label")
+		if strings.Contains(body, "Expiring soon") {
+			t.Fatal("an expiring certificate or domain is still valid: want no Expiring soon label")
 		}
 		if !strings.Contains(body, "Major outage") {
 			t.Fatal("want overall status Major outage (a red row is present)")
@@ -286,6 +286,33 @@ func TestStatusPublicServeHTTP(t *testing.T) {
 		}
 		if !strings.Contains(body, "Domain expires "+domainExpiresAt.Format("2006-01-02")) {
 			t.Fatal("want the domain expiry date rendered")
+		}
+	})
+
+	t.Run("a certificate expiring soon reads as valid and leaves the page operational", func(t *testing.T) {
+		u := signUpTestUser(t, authH, pool)
+		sslMon := createSSLMonitor(t, monitorH, u.access, "Cert")
+		mustExec(t, pool, "UPDATE ssl_monitors SET status = 'expiring_soon', expires_at = $2 WHERE id = $1", sslMon.ID, time.Now().Add(29*24*time.Hour))
+
+		slug := uniqueSlug(t)
+		createW := doAuthed(t, http.MethodPost, statusH.CreateStatusPage, u.access, createStatusPageRequest{Slug: slug, Title: "Cert Co"})
+		page := decodeBody[statusPageResponse](t, createW)
+		setW := doStatusPageRequest(t, http.MethodPut, statusH.SetStatusPageMonitors, u.access, page.ID, setMonitorsRequest{
+			Monitors: []setMonitorItem{{MonitorType: "ssl", MonitorID: sslMon.ID, DisplayName: "Certificate", DisplayOrder: 0}},
+		})
+		if setW.Code != http.StatusOK {
+			t.Fatalf("setup: want 200, got %d: %s", setW.Code, setW.Body.String())
+		}
+
+		body := doPublicStatusPage(publicH, slug).Body.String()
+		if !strings.Contains(body, "All systems operational") {
+			t.Fatal("want the overall status All systems operational")
+		}
+		if !strings.Contains(body, "Valid") || strings.Contains(body, "Expiring soon") {
+			t.Fatal("want the certificate's Valid label, not Expiring soon")
+		}
+		if !strings.Contains(body, "(29 days)") && !strings.Contains(body, "(28 days)") {
+			t.Fatal("want the days left shown beside the label")
 		}
 	})
 
@@ -479,6 +506,27 @@ func TestMonitorStatusDisplay(t *testing.T) {
 			label, color := monitorStatusDisplay(tc.status)
 			if label != tc.wantLabel || color != tc.wantColor {
 				t.Fatalf("monitorStatusDisplay(%q) = (%q, %q), want (%q, %q)", tc.status, label, color, tc.wantLabel, tc.wantColor)
+			}
+		})
+	}
+}
+
+func TestExpiryStatusDisplay(t *testing.T) {
+	cases := []struct {
+		status    string
+		wantLabel string
+		wantColor string
+	}{
+		{"up", "Valid", statusColorGreen},
+		{"expiring_soon", "Valid", statusColorGreen},
+		{"expired", "Expired", statusColorRed},
+		{"error", "Error", statusColorRed},
+	}
+	for _, tc := range cases {
+		t.Run(tc.status, func(t *testing.T) {
+			label, color := expiryStatusDisplay(tc.status)
+			if label != tc.wantLabel || color != tc.wantColor {
+				t.Fatalf("expiryStatusDisplay(%q) = (%q, %q), want (%q, %q)", tc.status, label, color, tc.wantLabel, tc.wantColor)
 			}
 		})
 	}
@@ -689,8 +737,8 @@ func TestStatusPublicServeMonitorBadge(t *testing.T) {
 			t.Fatalf("want 200, got %d", w.Code)
 		}
 		body := w.Body.String()
-		if !strings.Contains(body, "degraded") {
-			t.Fatalf("want badge text 'degraded' for an expiring-soon cert, got %s", body)
+		if !strings.Contains(body, "operational") {
+			t.Fatalf("want badge text 'operational' for an expiring-soon cert, which is still valid, got %s", body)
 		}
 		if !strings.Contains(body, "Certificate") {
 			t.Fatalf("want the monitor's display name as the badge label, got %s", body)
@@ -1015,9 +1063,15 @@ func TestSolidColorBar(t *testing.T) {
 		}
 	})
 	t.Run("one created before the 90 days is its status throughout", func(t *testing.T) {
+		bar := solidColorBar("expired", time.Now().AddDate(-1, 0, 0))
+		if bar[0].Color != statusColorRed || bar[89].Color != statusColorRed {
+			t.Fatalf("first, last = %q, %q, want red", bar[0].Color, bar[89].Color)
+		}
+	})
+	t.Run("expiring soon is still valid: green", func(t *testing.T) {
 		bar := solidColorBar("expiring_soon", time.Now().AddDate(-1, 0, 0))
-		if bar[0].Color != statusColorAmber || bar[89].Color != statusColorAmber {
-			t.Fatalf("first, last = %q, %q, want amber", bar[0].Color, bar[89].Color)
+		if bar[89].Color != statusColorGreen {
+			t.Fatalf("today = %q, want green", bar[89].Color)
 		}
 	})
 }

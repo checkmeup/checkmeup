@@ -112,12 +112,14 @@ func incidentStatusLabel(s db.IncidentStatus) string {
 	}
 }
 
+// expiryStatusDisplay shows "expiring_soon" as valid: the certificate or
+// registration still works, and the usual renewal (certbot's, say) happens
+// inside the 30-day window, so to a visitor it is no outage. The owner still
+// sees the warning in the app and gets its alerts.
 func expiryStatusDisplay(s string) (label, color string) {
 	switch s {
-	case "up":
+	case "up", "expiring_soon":
 		return "Valid", statusColorGreen
-	case "expiring_soon":
-		return "Expiring soon", statusColorAmber
 	case "expired":
 		return "Expired", statusColorRed
 	case "error":
@@ -135,8 +137,6 @@ func expiryStatusDisplay(s string) (label, color string) {
 func solidColorBar(status string, created time.Time) []publicBar {
 	color := statusColorGreen
 	switch status {
-	case "expiring_soon":
-		color = statusColorAmber
 	case "expired", "error":
 		color = statusColorRed
 	case "waiting", "paused":

@@ -48,6 +48,9 @@ A user publishes a page with their monitors in a few minutes and can send client
   → test: apps/api/internal/handler/status_public_test.go "TestBarWithStats"
 - An SSL or domain monitor, which keeps no check history, colors its bar by its current status from the day it was created; the days before have no data.
   → test: apps/api/internal/handler/status_public_test.go "TestSolidColorBar"
+- A certificate or domain expiring soon still works, so the page shows it as valid and green, with its days left, and it doesn't change the overall banner or badges; the owner still sees the warning in the app and gets its alerts.
+  → test: apps/api/internal/handler/status_public_test.go "TestStatusPublicServeHTTP/a certificate expiring soon reads as valid and leaves the page operational"
+  → test: apps/api/internal/handler/status_public_test.go "TestExpiryStatusDisplay"
 - A monitor with no result yet, such as a cron monitor that has never had a ping, reads "No data yet".
   → test: apps/api/internal/handler/status_public_test.go "TestMonitorStatusDisplay/waiting"
 - A monitor under an active maintenance window shows "Under maintenance" instead of its real status.
