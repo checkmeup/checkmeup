@@ -20,9 +20,9 @@ mise run migrate-create <snake_case_description>
 Creates `apps/api/migrations/NNN_<name>.sql` with `+goose Up`/`+goose
 Down` stubs, numbered sequentially after the highest existing migration.
 
-**2. Write the SQL.** Drop or rename only what the release before this one no longer uses: the
-old container keeps running on the new schema during a deploy and after `kamal rollback`, so a
-removal takes at least two releases, the first to stop using it (ADR infrastructure). Both directions required — `Down` must cleanly
+**2. Write the SQL.** Keep the release before this one working on the new schema, as ADR
+infrastructure lists: the old container runs on it during a deploy and after `kamal rollback`, so
+a drop or rename takes at least two releases. Both directions required — `Down` must cleanly
 reverse `Up` (see `apps/api/migrations/030_sms_credit_quotas.sql` for a
 minimal example: two `ALTER TABLE ADD COLUMN`s up, matching `DROP
 COLUMN`s down, in reverse order). If the migration encodes a decision

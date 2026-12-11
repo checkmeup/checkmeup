@@ -10,7 +10,12 @@ kamal-proxy sends traffic to a new container only once `GET /up` answers 200, so
 
 The API process stops on SIGTERM, which is how Kamal stops the old container: it stops accepting connections and waits up to 10 seconds for requests in flight, then up to 15 seconds for the worker's tick and the alerts still being sent, inside the 30 seconds Kamal allows before SIGKILL. Until 2026-11-05 the process had no SIGTERM handler, so Go's runtime exited at once, cutting off requests, checks and alerts in flight.
 
-A new container applies the pending migrations at start, while the old one still serves requests and its worker may still tick, and `kamal rollback` brings back an older image without undoing them. So a migration never drops or renames what the release before it still uses: a column or table the old code doesn't know is harmless to it, while one it reads that is gone breaks it. Removing one takes at least two releases, the first to stop using it, a later one to drop it; renaming is adding the new one, moving to it, then dropping the old.
+A new container applies the pending migrations at start, while the old one still serves requests and its worker may still tick, and `kamal rollback` brings back the previous image without undoing them. So every migration keeps the release before it working on the new schema:
+
+- It drops or renames nothing that release uses. Removing takes at least two releases, the first to stop using it, a later one to drop it; renaming is adding the new name, moving to it, then dropping the old. Once dropped, rolling back past the release that stopped using it breaks.
+- A new column the old code doesn't write is nullable or has a default, and a new constraint holds for everything the old code writes.
+- An existing column keeps its type and meaning, or the old code still reads the new one right: migration 048 kept `alerted_30d`'s name for "the first threshold warned", which is what it meant to every monitor then.
+- It holds no long lock on a table the old code uses: an index on a large table is built `CONCURRENTLY`, in a migration marked `-- +goose NO TRANSACTION`.
 
 No CDN or WAF sits in front of kamal-proxy for now. With a handful of visitors a day there is nothing yet worth the cost of one: a proxy in front would have to be trusted for real client IPs, or every per-IP rate limit (ADR limits) collapses into one bucket.
 
