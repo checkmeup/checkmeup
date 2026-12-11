@@ -22,5 +22,5 @@ The alert email sent to every user in the org when a monitor has no enabled chan
 _In code_: `dispatchFallbackEmail`
 
 **Expiry warning**:
-The reminder an SSL or domain monitor sends once, per expiry cycle, at each of its three thresholds in days before expiry (a preset: 30, 14 and 7; 14, 7 and 3; or 7, 3 and 1). A scheduled reminder, not an alert on a failure: the alert limit and alert filter don't apply to it, and the monitor reads as expiring soon from the first threshold. Not the alert that a certificate or domain has expired.
+The reminder an SSL or domain monitor sends once, per expiry cycle, at each of its three thresholds in days before expiry (a preset: 30, 14 and 7; 14, 7 and 3; or 7, 3 and 1). A scheduled reminder, not an alert on a failure: no alert cap holds it back, and the monitor reads as expiring soon from the first threshold. Not the alert that a certificate or domain has expired.
 _In code_: `expiry_thresholds`; `alerted_30d`, `alerted_14d` and `alerted_7d` mark the first, second and third threshold warned, whatever its days
