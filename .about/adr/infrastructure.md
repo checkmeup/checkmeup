@@ -1,6 +1,6 @@
 # Hosting, deploys and versioning
 
-Date: 2026-12-11
+Date: 2026-12-12
 
 Production is one Hetzner CX23 VPS. Kamal 2 deploys the single Docker image (frontend and backend built together) with zero-downtime swaps; kamal-proxy terminates TLS with Let's Encrypt. Its own HTTPS redirect is off (`ssl_redirect: false`): it keeps the host, so `http://www.` took two hops to the canonical URL, and Kamal can't set kamal-proxy's canonical host yet (basecamp/kamal#1941). The app sends plain HTTP and `www.` to `https://checkmeup.net` in one 301 instead, reading the scheme from the `X-Forwarded-Proto` kamal-proxy sets itself; ACME challenges are still answered by kamal-proxy. PostgreSQL runs as a Kamal accessory container on the same host; the app reaches it as `checkmeup-db` on the `kamal` Docker network. Images go to `ghcr.io/checkmeup/checkmeup`.
 
@@ -24,7 +24,9 @@ No CDN or WAF sits in front of kamal-proxy for now. With a handful of visitors a
 - Managed platforms (ECS/Fargate, Cloud Run, Fly.io, Render): $20–50+ a month against about €6, for redundancy the product doesn't need yet.
 - Traefik as the proxy: Kamal 2 ships kamal-proxy.
 - A CDN/WAF such as Cloudflare in front of the VPS: not needed at today's traffic; see Consequences for when to revisit.
+- Cloudflare's proxy to cache the prerendered public pages and for its request stats (2026-12-12): the records for `checkmeup.net` stay "DNS only". The proxy covers the whole host, not chosen paths, so besides the per-IP rate limits it would make `mise run traffic` count Cloudflare's edge servers instead of visitors, put Let's Encrypt renewal by kamal-proxy behind Cloudflare's TLS, risk bot protection blocking the `curl` pings of cron monitors into false alerts, and take the site down with Cloudflare's own outages. The gain is small: the pages are already static and fast, Cloudflare doesn't cache HTML without a Cache Rule and a purge on each deploy, and it serves no cached page while the server is down.
 - Deploying by hand with `kamal deploy` (until 2026-07-18): replaced by deploying from CI on every merge.
+- The landing pages as a site of their own, apart from the app (2026-12-12): prerendering (PRD prerendering) already gives search engines real pages, which is what a split usually buys. It would cost two deploys and versions, the app on a subdomain with the `access_token` cookie across hosts (ADR auth) and redirects for indexed URLs, traffic and SEO scripts rewritten for two hosts, and shared tokens, components and checkers. Revisit when someone other than a developer runs the landing through a CMS.
 
 ## Consequences
 
