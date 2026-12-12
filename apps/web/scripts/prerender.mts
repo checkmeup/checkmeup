@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { createApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createPinia } from 'pinia'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { createHead, transformHtmlTemplate } from '@unhead/vue/server'
 import { Window } from 'happy-dom'
@@ -114,6 +115,9 @@ async function renderRoute(path: string): Promise<string> {
   // never fires — there's no backend running during this build step.
   const app = createApp(App)
   app.use(createPinia())
+  // Pages read queries (the landing hero's platform totals); on the server
+  // vue-query fetches nothing, so they render their empty state.
+  app.use(VueQueryPlugin, { queryClient: new QueryClient() })
 
   const router = createRouter({ history: createMemoryHistory(), routes })
   app.use(router)

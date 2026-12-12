@@ -1,5 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import {
+  TooltipContent,
+  TooltipPortal,
+  TooltipProvider,
+  TooltipRoot,
+  TooltipTrigger,
+} from 'radix-vue'
 
 interface Check {
   ok: boolean | null
@@ -46,13 +53,37 @@ function hiddenWhenNarrow(i: number) {
     class="flex"
     :class="size === 'lg' ? 'h-11 gap-[3px]' : 'h-[18px] gap-0.5'"
   >
-    <span
-      v-for="(c, i) in checks"
-      :key="i"
-      :title="c.label"
-      class="min-w-px flex-1 rounded-[2px]"
-      :class="{ 'max-sm:hidden': hiddenWhenNarrow(i) }"
-      :style="{ backgroundColor: color(c) }"
-    ></span>
+    <!-- Inside the root, which keeps the attributes a parent passes. No
+         delay: moving along the strip reads day after day, as a native title
+         tooltip couldn't. -->
+    <TooltipProvider :delay-duration="0" :skip-delay-duration="0">
+      <template v-for="(c, i) in checks" :key="i">
+        <TooltipRoot v-if="c.label">
+          <TooltipTrigger as-child>
+            <span
+              :aria-label="c.label"
+              class="min-w-px flex-1 rounded-[2px]"
+              :class="{ 'max-sm:hidden': hiddenWhenNarrow(i) }"
+              :style="{ backgroundColor: color(c) }"
+            ></span>
+          </TooltipTrigger>
+          <TooltipPortal>
+            <TooltipContent
+              side="top"
+              :side-offset="6"
+              class="z-50 rounded-md bg-[var(--text-strong)] px-2 py-1 font-mono text-xs whitespace-nowrap text-[var(--bg)] shadow-[var(--shadow-card)]"
+            >
+              {{ c.label }}
+            </TooltipContent>
+          </TooltipPortal>
+        </TooltipRoot>
+        <span
+          v-else
+          class="min-w-px flex-1 rounded-[2px]"
+          :class="{ 'max-sm:hidden': hiddenWhenNarrow(i) }"
+          :style="{ backgroundColor: color(c) }"
+        ></span>
+      </template>
+    </TooltipProvider>
   </div>
 </template>

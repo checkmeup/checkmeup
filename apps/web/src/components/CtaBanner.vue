@@ -2,17 +2,21 @@
 import { RouterLink } from 'vue-router'
 
 // The closing call to action on marketing pages: a big left-aligned headline
-// beside the sign-up button, between hairlines.
+// beside the sign-up button, between hairlines. `framed` is for a page whose
+// sections already sit in a centred column (HomeView's 1140px frame): it
+// keeps that column's inset instead of centring a 1200px one of its own.
 defineProps<{
   title: string
   subtitle: string
+  framed?: boolean
 }>()
 </script>
 
 <template>
   <section class="border-t border-[var(--border)]">
     <div
-      class="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-8 px-4 py-20 sm:px-6"
+      class="flex flex-wrap items-end justify-between gap-8 py-20"
+      :class="framed ? 'px-5 sm:px-10' : 'mx-auto max-w-[1200px] px-4 sm:px-6'"
     >
       <div class="flex flex-col gap-3">
         <h2

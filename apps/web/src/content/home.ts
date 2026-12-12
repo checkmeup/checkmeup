@@ -146,6 +146,24 @@ export const sampleWebhook = {
   },
 }
 
+// The same miss as Slack and email carry it: slack.DownMessage in
+// apps/api/internal/slack and buildAlert's email in apps/api/internal/worker
+// — keep them in sync.
+export const sampleSlack = {
+  header: '🔴 nightly-backup is down',
+  fields: [
+    { label: 'Monitor', value: 'nightly-backup' },
+    { label: 'Type', value: 'cron' },
+    { label: 'Reason', value: sampleWebhook.body.reason },
+  ],
+}
+
+export const sampleEmail = {
+  subject: 'DOWN: nightly-backup missed its ping',
+  headline: '🔴 nightly-backup missed its ping',
+  details: ['Schedule: 0 3 * * *', 'Expected at: 03:05:00 UTC', 'Missed by: 18s'],
+}
+
 // The production status page of checkmeup.net itself; the landing hero shows
 // its live 90-day strip.
 export const ownStatusSlug = 'checkmeup-net'

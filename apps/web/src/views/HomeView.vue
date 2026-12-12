@@ -3,19 +3,15 @@ import { computed, ref } from 'vue'
 import { useHead } from '@unhead/vue'
 import LandingLayout from '@/layouts/LandingLayout.vue'
 import CtaBanner from '@/components/CtaBanner.vue'
-import PlanTable from '@/components/PlanTable.vue'
+import PlanSlider from '@/components/PlanSlider.vue'
 import HeroSection from '@/components/HeroSection.vue'
 import CheckStrip from '@/components/CheckStrip.vue'
+import MonitorBento from '@/components/MonitorBento.vue'
+import AlertTabs from '@/components/AlertTabs.vue'
 import { useSeo } from '@/composables/useSeo'
-import {
-  statusRows,
-  plans,
-  everyPlan,
-  monitorTypes,
-  ownStatusSlug,
-  sampleTelegram,
-  sampleWebhook,
-} from '@/content/home'
+import { checksLine } from '@/lib/platformStats'
+import { usePlatformStats } from '@/composables/usePlatformStats'
+import { statusRows, plans, everyPlan, ownStatusSlug } from '@/content/home'
 
 // The live badge of checkmeup.net's own status page, and the snippet that
 // embeds it, in whichever format the visitor picks.
@@ -38,6 +34,12 @@ function copyBadgeSnippet() {
     copied.value = false
   }, 1500)
 }
+
+// The founder card's counter of the checks Checkmeup ran, once they load and
+// only when there are enough to show (lib/platformStats.ts). The hero reads
+// the same query, so the page asks once.
+const { data: platformStats } = usePlatformStats()
+const checks = computed(() => (platformStats.value ? checksLine(platformStats.value) : null))
 
 // A 40-tick strip for the status page mockup: as many failed ticks as the
 // row's uptime percentage leaves, spread through the run.
@@ -97,75 +99,27 @@ useHead({
 
 <template>
   <LandingLayout>
-    <HeroSection />
+    <!-- The architectural frame (Design System v4): every section inside one
+         1140px column with vertical guide rails, divided by hairlines. -->
+    <div class="mx-auto max-w-[1140px] border-[var(--border)] min-[1180px]:border-x">
+      <HeroSection />
 
-    <!-- Monitor types: a spec sheet, one row per type. Below md each row
-         stacks into a card that keeps every column, labelled. -->
-    <section class="border-t border-[var(--border)]">
-      <div class="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-24">
+      <!-- Monitor types: a card each, with a miniature of what it shows. -->
+      <section class="border-t border-[var(--border)] px-5 py-16 sm:px-10 sm:py-20">
         <div class="mb-10 max-w-[640px]">
           <h2
-            class="mb-3 text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] sm:text-[38px]"
+            class="mb-3 text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
           >
             Six monitor types, one dashboard.
           </h2>
-          <p class="text-base text-[var(--text-dim)]">
+          <p class="text-base leading-[1.6] text-[var(--text)]">
             What each one watches, how often it looks, and when it wakes you up.
           </p>
         </div>
 
-        <div class="rounded-[14px] border border-[var(--border)] md:overflow-x-auto">
-          <table class="w-full border-collapse text-left text-sm max-md:block md:min-w-[760px]">
-            <thead class="max-md:hidden">
-              <tr class="bg-[var(--surface-subtle)] text-[13px] text-[var(--text-dim)]">
-                <th scope="col" class="px-5 py-3 font-medium">Monitor</th>
-                <th scope="col" class="px-5 py-3 font-medium">Watches</th>
-                <th scope="col" class="px-5 py-3 font-medium">How often</th>
-                <th scope="col" class="px-5 py-3 font-medium">Alerts you when</th>
-              </tr>
-            </thead>
-            <tbody class="max-md:block">
-              <tr
-                v-for="m in monitorTypes"
-                :id="m.id"
-                :key="m.id"
-                class="scroll-mt-24 border-[var(--border)] align-top max-md:flex max-md:flex-col max-md:gap-3 max-md:px-5 max-md:py-5 max-md:[&:not(:first-child)]:border-t md:border-t"
-              >
-                <th
-                  scope="row"
-                  class="font-semibold text-[var(--text-strong)] max-md:block md:px-5 md:py-4"
-                >
-                  {{ m.name }}
-                </th>
-                <td
-                  data-label="Watches"
-                  class="text-[var(--text-dim)] max-md:block md:px-5 md:py-4 max-md:before:mb-0.5 max-md:before:block max-md:before:text-xs max-md:before:text-[var(--text-muted)] max-md:before:content-[attr(data-label)]"
-                >
-                  {{ m.watches }}
-                </td>
-                <td
-                  data-label="How often"
-                  class="max-md:block md:px-5 md:py-4 md:whitespace-nowrap max-md:before:mb-0.5 max-md:before:block max-md:before:text-xs max-md:before:text-[var(--text-muted)] max-md:before:content-[attr(data-label)]"
-                >
-                  <span class="font-mono text-[13px] text-[var(--text)]">{{ m.often }}</span>
-                  <span
-                    v-if="m.oftenNote"
-                    class="text-xs text-[var(--text-muted)] max-md:ml-2 md:block"
-                    >{{ m.oftenNote }}</span
-                  >
-                </td>
-                <td
-                  data-label="Alerts you when"
-                  class="text-[var(--text-dim)] max-md:block md:px-5 md:py-4 max-md:before:mb-0.5 max-md:before:block max-md:before:text-xs max-md:before:text-[var(--text-muted)] max-md:before:content-[attr(data-label)]"
-                >
-                  {{ m.alerts }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <MonitorBento />
 
-        <p class="mt-5 text-[15px] text-[var(--text-dim)]">
+        <p class="mt-6 text-[15px] text-[var(--text)]">
           Check one now, free and without signing up:
           <RouterLink to="/tools/ssl-checker" class="text-[var(--accent)] hover:underline"
             >SSL certificate checker</RouterLink
@@ -178,111 +132,61 @@ useHead({
             >DNS lookup</RouterLink
           >.
         </p>
+      </section>
 
-        <!-- What a missed ping actually sends: the real message and payload,
-             not a description of them. -->
-        <div class="mt-14 flex flex-col gap-5">
-          <div class="flex max-w-[640px] flex-col gap-2">
-            <h3 class="text-xl font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
-              What the 03:00 backup's alert looks like.
-            </h3>
-            <p class="text-[15px] text-[var(--text-dim)]">
-              The same miss, as it reaches Telegram and a webhook. Email, Slack and SMS carry the
-              same facts; SMS is on paid plans.
-              <RouterLink to="/docs" class="text-[var(--accent)] hover:underline"
-                >How each channel works →</RouterLink
-              >
-            </p>
-          </div>
-          <div class="grid min-w-0 items-start gap-4 lg:grid-cols-[1fr_1.4fr]">
-            <!-- Telegram: drawn as the message itself, like the hero's alert. -->
-            <figure class="flex min-w-0 flex-col gap-2">
-              <figcaption class="font-mono text-xs text-[var(--text-muted)]">Telegram</figcaption>
-              <div
-                class="flex items-start gap-3.5 rounded-[14px] border border-[var(--border-strong)] bg-[var(--bg)] px-5 py-[18px] shadow-[0_18px_40px_rgb(0_0_0/7%)]"
-              >
-                <img src="/favicon.svg" alt="" class="h-9 w-9 flex-shrink-0" />
-                <div class="flex min-w-0 flex-1 flex-col gap-2">
-                  <div class="flex justify-between gap-3 text-[13px] text-[var(--text-muted)]">
-                    <span class="font-semibold text-[var(--text-strong)]">Checkmeup</span>
-                    <span class="font-mono">{{ sampleTelegram.time }}</span>
-                  </div>
-                  <div class="flex items-center gap-2 text-[15px] text-[var(--text-strong)]">
-                    <span class="h-2 w-2 flex-shrink-0 rounded-full bg-[var(--status-down)]"></span>
-                    <span
-                      ><strong class="font-semibold">{{ sampleTelegram.name }}</strong>
-                      {{ sampleTelegram.headline }}</span
-                    >
-                  </div>
-                  <dl class="flex flex-col gap-1 text-sm">
-                    <div v-for="d in sampleTelegram.details" :key="d.label" class="flex gap-1.5">
-                      <dt class="text-[var(--text-dim)]">{{ d.label }}:</dt>
-                      <dd
-                        :class="
-                          d.code
-                            ? 'rounded bg-[var(--surface-raised)] px-1.5 font-mono text-[13px] text-[var(--text-strong)]'
-                            : 'text-[var(--text)]'
-                        "
-                      >
-                        {{ d.value }}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-              </div>
-            </figure>
-            <!-- Webhook: the request as sent, lightly highlighted. -->
-            <figure class="flex min-w-0 flex-col gap-2">
-              <figcaption class="font-mono text-xs text-[var(--text-muted)]">
-                Webhook · signed with HMAC-SHA256 of the body
-              </figcaption>
-              <pre
-                class="rounded-[14px] border border-[var(--border-strong)] bg-[var(--surface-raised)] px-5 py-4 font-mono text-[12.5px] leading-[1.7] whitespace-pre-wrap text-[var(--text-strong)] [overflow-wrap:anywhere]"
-              ><span class="font-semibold">{{ sampleWebhook.requestLine }}</span>
-<template v-for="h in sampleWebhook.headers" :key="h.name"><span class="text-[var(--text-dim)]">{{ h.name }}:</span> {{ h.value }}
-</template>
-{<template v-for="([key, value], i) in Object.entries(sampleWebhook.body)" :key="key">
-  <span class="text-[var(--accent)]">"{{ key }}"</span>: "{{ value }}"{{ i < Object.keys(sampleWebhook.body).length - 1 ? ',' : '' }}</template>
-}</pre>
-            </figure>
-          </div>
+      <!-- What a missed ping actually sends: the real message and payload,
+           not a description of them, a tab per channel. -->
+      <section
+        class="grid gap-8 border-t border-[var(--border)] px-5 py-16 sm:px-10 sm:py-20 lg:grid-cols-[1fr_1.5fr] lg:gap-12"
+      >
+        <div class="flex max-w-[440px] flex-col gap-3">
+          <h2
+            class="text-[length:clamp(1.5rem,2.4vw,1.875rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
+          >
+            What the 03:00 backup's alert looks like.
+          </h2>
+          <p class="text-[15px] leading-[1.6] text-[var(--text)]">
+            The same miss, as it reaches each channel.
+            <RouterLink to="/docs" class="text-[var(--accent)] hover:underline"
+              >How each channel works →</RouterLink
+            >
+          </p>
         </div>
-      </div>
-    </section>
+        <AlertTabs />
+      </section>
 
-    <!-- Status pages highlight -->
-    <section class="border-t border-[var(--border)]">
-      <div
-        class="mx-auto grid max-w-[1200px] items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-16"
+      <!-- Status pages highlight -->
+      <section
+        class="grid items-center gap-12 border-t border-[var(--border)] px-5 py-16 sm:px-10 sm:py-20 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
       >
         <div class="flex min-w-0 flex-col gap-5">
-          <p class="text-[13px] font-semibold text-[var(--accent)]">Status pages</p>
+          <p class="font-mono text-xs text-[var(--accent)]">Status pages</p>
           <h2
-            class="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] sm:text-[38px]"
+            class="text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
           >
             Give your clients a page they can bookmark.
           </h2>
-          <p class="text-[17px] leading-relaxed text-[var(--text-dim)]">
+          <p class="text-[1.0625rem] leading-[1.6] text-[var(--text)]">
             Create a branded status page for every client site. They see uptime, incidents, and
             maintenance windows — you stay in control, and it looks like your work.
           </p>
           <RouterLink
             to="/sign-up"
-            class="self-start rounded-[10px] bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+            class="self-start rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--on-accent)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             Create a status page →
           </RouterLink>
 
           <!-- The live badge of checkmeup.net's own page, and its embed snippet. -->
           <div class="mt-2 flex min-w-0 flex-col gap-3 border-t border-[var(--border)] pt-5">
-            <p class="text-sm text-[var(--text-dim)]">
+            <p class="text-sm text-[var(--text)]">
               Every page has a live badge for a README or a client's footer. This one is ours:
             </p>
             <a :href="statusUrl" class="self-start">
               <img :src="badgeUrl" alt="checkmeup.net status" />
             </a>
             <div
-              class="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[var(--border)]"
+              class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]"
             >
               <div
                 class="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-1.5"
@@ -295,8 +199,8 @@ useHead({
                     class="rounded-md px-2.5 py-1 font-mono text-xs transition-colors hover:cursor-pointer"
                     :class="
                       badgeFormat === f
-                        ? 'bg-[var(--bg)] text-[var(--text-strong)]'
-                        : 'text-[var(--text-dim)] hover:text-[var(--text)]'
+                        ? 'bg-[var(--surface)] text-[var(--text-strong)] shadow-[var(--shadow-card)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                     "
                     :aria-pressed="badgeFormat === f"
                     @click="badgeFormat = f"
@@ -306,7 +210,8 @@ useHead({
                 </div>
                 <button
                   type="button"
-                  class="rounded-md px-2.5 py-1 text-xs font-semibold text-[var(--accent)] transition-colors hover:cursor-pointer hover:bg-[var(--surface-raised)]"
+                  aria-label="Copy the badge snippet"
+                  class="rounded-md px-2.5 py-1 text-xs font-semibold text-[var(--accent)] transition-colors hover:cursor-pointer hover:bg-[var(--surface)]"
                   @click="copyBadgeSnippet"
                 >
                   {{ copied ? 'Copied!' : 'Copy' }}
@@ -323,10 +228,10 @@ useHead({
         <!-- Status page mockup: mirrors the real public page's layout, with
              the kind of client brand and monitors a freelancer would show. -->
         <div
-          class="flex flex-col gap-6 rounded-[18px] border border-[var(--border)] bg-[var(--bg)] p-6 shadow-[0_24px_60px_rgb(0_0_0/8%)] sm:p-8"
+          class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card-hover)] sm:p-8"
         >
           <span class="text-[17px] font-semibold tracking-[-0.03em] text-[var(--text-strong)]"
-            >Acme Shop <span class="font-normal text-[var(--text-dim)]">status</span></span
+            >Acme Shop <span class="font-normal text-[var(--text-muted)]">status</span></span
           >
           <div class="flex items-center gap-3">
             <span
@@ -346,7 +251,7 @@ useHead({
                 <span class="font-mono text-sm font-medium text-[var(--text-strong)]">{{
                   row.name
                 }}</span>
-                <span class="inline-flex items-center gap-2 text-[13px] text-[var(--text-dim)]">
+                <span class="inline-flex items-center gap-2 text-[13px] text-[var(--text)]">
                   <span class="h-2 w-2 rounded-full bg-[var(--status-up)]"></span>
                   Operational
                 </span>
@@ -355,21 +260,19 @@ useHead({
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Pricing: one table of what differs between plans; what doesn't is
-         one line under it. -->
-    <section class="border-t border-[var(--border)]">
-      <div class="mx-auto max-w-[1200px] px-4 py-20 sm:px-6">
-        <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <!-- Pricing: one table of what differs between plans; what doesn't is
+           one line under it. The slider tints the plan that fits. -->
+      <section class="border-t border-[var(--border)] px-5 py-16 sm:px-10 sm:py-20">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div class="flex max-w-[640px] flex-col gap-3">
             <h2
-              class="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] sm:text-[38px]"
+              class="text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
             >
               Pay for monitors, not seats.
             </h2>
-            <p class="text-[17px] text-[var(--text-dim)]">
+            <p class="text-[1.0625rem] leading-[1.6] text-[var(--text)]">
               Hobby is free for 10 monitors, no card. Paid plans check every minute and add status
               pages, channels and SMS.
             </p>
@@ -382,62 +285,72 @@ useHead({
           </RouterLink>
         </div>
 
-        <PlanTable />
+        <PlanSlider />
         <p class="mt-4 text-[13px] text-[var(--text-muted)]">{{ everyPlan }}</p>
-      </div>
-    </section>
+      </section>
 
-    <!-- Who runs it: a monitoring tool asks for trust, and a named person
-         with a track record earns more of it than another feature list. -->
-    <section class="border-t border-[var(--border)]">
-      <div
-        class="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-16 sm:flex-row sm:items-start sm:gap-10 sm:px-6 sm:py-20"
-      >
-        <img
-          src="/img/andrew.jpg"
-          alt="Andrew Molyuk"
-          width="112"
-          height="112"
-          loading="lazy"
-          class="h-24 w-24 flex-shrink-0 rounded-full border border-[var(--border)] object-cover sm:h-28 sm:w-28"
-        />
-        <div class="flex max-w-[680px] flex-col gap-4">
-          <h2
-            class="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] sm:text-[38px]"
-          >
-            Run by an engineer who has kept systems up since 1991.
-          </h2>
-          <p class="text-[17px] leading-relaxed text-[var(--text-dim)]">
-            I'm Andrew Molyuk. I spent eight years as CTO of Vidcrunch, where our systems handled
-            about 23 billion events a day. Checkmeup is the small, boring tool I wanted for my own
-            cron jobs and sites: one Go service, PostgreSQL and one server, with every check it runs
-            counted on this page.
-          </p>
-          <p class="text-[17px] leading-relaxed text-[var(--text-dim)]">
-            The code is public on GitHub and licensed for self-hosting, with every architecture
-            decision written down next to it. If Checkmeup ever shuts down, you get 90 days' notice
-            and can keep your monitors running on your own server. If something breaks, you'll hear
-            it from me.
-          </p>
-          <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-            <RouterLink to="/about" class="text-[var(--accent)] hover:underline"
-              >More about me →</RouterLink
+      <!-- Who runs it: a monitoring tool asks for trust, and a named person
+           with a track record earns more of it than another feature list.
+           An editorial card, its counter the checks the service ran. -->
+      <section class="border-t border-[var(--border)] px-5 py-16 sm:px-10 sm:py-20">
+        <article
+          class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-start sm:gap-10 sm:p-10"
+        >
+          <img
+            src="/img/andrew.jpg"
+            alt="Andrew Molyuk"
+            width="80"
+            height="80"
+            loading="lazy"
+            class="h-20 w-20 flex-shrink-0 rounded-xl border border-[var(--border)] object-cover"
+          />
+          <div class="flex max-w-[680px] flex-col gap-4">
+            <h2
+              class="text-[length:clamp(1.5rem,2.6vw,2rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
             >
-            <a
-              href="https://github.com/checkmeup/checkmeup"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-[var(--accent)] hover:underline"
-              >Source on GitHub →</a
+              Run by an engineer who has kept systems up since 1991.
+            </h2>
+            <p class="text-[1.0625rem] leading-[1.6] text-[var(--text)]">
+              I'm Andrew Molyuk. I spent eight years as CTO of Vidcrunch, where our systems
+              handled about 23 billion events a day. Checkmeup is the small, boring tool I wanted
+              for my own cron jobs and sites: one Go service, PostgreSQL and one server, with every
+              check it runs counted on this page.
+            </p>
+            <p class="text-[1.0625rem] leading-[1.6] text-[var(--text)]">
+              The code is public on GitHub and licensed for self-hosting, with every architecture
+              decision written down next to it. If Checkmeup ever shuts down, you get 90 days'
+              notice and can keep your monitors running on your own server. If something breaks,
+              you'll hear it from me.
+            </p>
+            <div
+              class="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[var(--border)] pt-4 text-sm font-semibold"
             >
+              <span
+                v-if="checks"
+                data-testid="founder-checks"
+                class="rounded-md bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-[13px] font-normal text-[var(--text-strong)] tabular-nums"
+                >{{ checks }}</span
+              >
+              <RouterLink to="/about" class="text-[var(--accent)] hover:underline"
+                >More about me →</RouterLink
+              >
+              <a
+                href="https://github.com/checkmeup/checkmeup"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--accent)] hover:underline"
+                >Source on GitHub →</a
+              >
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </article>
+      </section>
 
-    <CtaBanner
-      title="Find out whether tonight's backup ran."
-      subtitle="Free for 10 monitors, no credit card. Paste the curl line and you're done."
-    />
+      <CtaBanner
+        framed
+        title="Find out whether tonight's backup ran."
+        subtitle="Free for 10 monitors, no credit card. Paste the curl line and you're done."
+      />
+    </div>
   </LandingLayout>
 </template>

@@ -5,7 +5,13 @@ import { plans, planRows } from '@/content/home'
 
 // The plan comparison: one column per plan, one row per thing that differs,
 // with a sign-up button under each plan. The landing page and the monitor
-// type pages show the same table.
+// type pages show the same table. `fits` names the plan to tint instead of
+// the plans' own highlight: the one that fits the landing page's slider.
+const props = defineProps<{ fits?: string }>()
+
+function tinted(plan: { name: string; highlight: boolean }) {
+  return props.fits === undefined ? plan.highlight : plan.name === props.fits
+}
 </script>
 
 <template>
@@ -22,15 +28,19 @@ import { plans, planRows } from '@/content/home'
       </colgroup>
       <thead>
         <tr class="align-bottom">
-          <th scope="col" class="px-2 py-4 max-sm:hidden sm:px-5">
+          <!-- On phones the label cells stay, empty and zero-wide, rather than
+               display:none: a table with a cell removed fills its columns from
+               the left, which put Hobby into the zero-wide label column. -->
+          <th scope="col" class="py-4 sm:px-5">
             <span class="sr-only">Plan</span>
           </th>
           <th
             v-for="plan in plans"
             :key="plan.name"
             scope="col"
-            class="px-2 py-4 font-normal sm:px-5"
-            :class="plan.highlight ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--bg))]' : ''"
+            class="px-2 py-4 font-normal transition-colors sm:px-5"
+            :class="tinted(plan) ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--bg))]' : ''"
+            :data-fits="fits !== undefined && plan.name === fits ? '' : undefined"
           >
             <span class="block text-xs font-semibold text-[var(--text-strong)] sm:text-sm">{{
               plan.name
@@ -59,19 +69,14 @@ import { plans, planRows } from '@/content/home'
             </td>
           </tr>
           <tr class="sm:border-t sm:border-[var(--border)]">
-            <th
-              scope="row"
-              class="px-2 py-3 font-normal text-[var(--text-dim)] max-sm:hidden sm:px-5"
-            >
-              {{ row.label }}
+            <th scope="row" class="py-3 font-normal text-[var(--text-dim)] sm:px-5">
+              <span class="max-sm:sr-only">{{ row.label }}</span>
             </th>
             <td
               v-for="(value, i) in row.values"
               :key="i"
-              class="px-2 py-3 font-mono text-[var(--text-strong)] sm:px-5"
-              :class="
-                plans[i].highlight ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--bg))]' : ''
-              "
+              class="px-2 py-3 font-mono text-[var(--text-strong)] transition-colors sm:px-5"
+              :class="tinted(plans[i]) ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--bg))]' : ''"
             >
               <IncludedIcon v-if="value === '✓'" class="align-middle" />
               <template v-else>{{ value }}</template>
@@ -83,14 +88,14 @@ import { plans, planRows } from '@/content/home'
           <td
             v-for="plan in plans"
             :key="plan.name"
-            class="px-5 py-4"
-            :class="plan.highlight ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--bg))]' : ''"
+            class="px-5 py-4 transition-colors"
+            :class="tinted(plan) ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--bg))]' : ''"
           >
             <RouterLink
               to="/sign-up"
               class="block rounded-[10px] px-3 py-2 text-center text-sm font-semibold whitespace-nowrap transition-colors"
               :class="
-                plan.highlight
+                tinted(plan)
                   ? 'bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)]'
                   : 'border border-[var(--border-strong)] text-[var(--text-strong)] hover:bg-[var(--surface-raised)]'
               "

@@ -1,12 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import HeroSection from './HeroSection.vue'
 import type { StatusSummary } from '@/lib/statusSummary'
 
 const RouterLinkStub = { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' }
 
 function mountHero() {
-  return mount(HeroSection, { global: { stubs: { RouterLink: RouterLinkStub } } })
+  return mount(HeroSection, {
+    global: {
+      stubs: { RouterLink: RouterLinkStub },
+      plugins: [
+        [
+          VueQueryPlugin,
+          { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) },
+        ],
+      ],
+    },
+  })
 }
 
 const summary: StatusSummary = {
@@ -29,14 +40,17 @@ afterEach(() => {
 
 describe('HeroSection status strip', () => {
   it('shows a skeleton, not the example, while the live status loads', () => {
-    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    )
     const wrapper = mountHero()
 
     expect(wrapper.text()).toContain('checkmeup.net')
     expect(wrapper.text()).toContain('Loading status')
     expect(wrapper.text()).not.toContain('nightly-backup · Cron')
     expect(wrapper.text()).not.toContain('Down')
-    const ticks = wrapper.findAll('[aria-hidden="true"] span')
+    const ticks = wrapper.findAll('[role="img"][aria-hidden="true"] span')
     expect(ticks).toHaveLength(90)
     expect(ticks.every((t) => t.attributes('style')?.includes('var(--tick-empty)'))).toBe(true)
   })

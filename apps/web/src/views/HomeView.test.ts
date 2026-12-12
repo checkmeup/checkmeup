@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import HomeView from './HomeView.vue'
 
 vi.mock('@/layouts/LandingLayout.vue', () => ({
@@ -17,6 +18,12 @@ function mountHome(options: { attachTo?: Element } = {}) {
     ...options,
     global: {
       stubs: { RouterLink: RouterLinkStub },
+      plugins: [
+        [
+          VueQueryPlugin,
+          { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) },
+        ],
+      ],
     },
   })
 }
@@ -56,15 +63,29 @@ describe('HomeView', () => {
     expect(docs!.props('to')).toBe('/docs')
   })
 
-  it('lists all six monitor types in the spec table', () => {
+  it('shows each of the six monitor types as a card with what it watches, how often, when it alerts, and a preview', () => {
     const wrapper = mountHome()
 
-    expect(wrapper.text()).toContain('Cron job monitoring')
-    expect(wrapper.text()).toContain('Uptime monitoring')
-    expect(wrapper.text()).toContain('SSL expiry monitoring')
-    expect(wrapper.text()).toContain('Domain expiry monitoring')
-    expect(wrapper.text()).toContain('Port (TCP) monitoring')
-    expect(wrapper.text()).toContain('DNS record monitoring')
+    const card = (id: string) => wrapper.find(`article#${id}`).text()
+    expect(card('cron')).toContain('Cron job monitoring')
+    expect(card('cron')).toContain('0 3 * * *')
+    expect(card('cron')).toContain('plus a grace period')
+    expect(card('uptime')).toContain('Uptime monitoring')
+    expect(card('uptime')).toContain('142ms')
+    expect(card('uptime')).toContain('200 OK')
+    expect(card('ssl')).toContain('SSL expiry monitoring')
+    expect(card('ssl')).toContain('14 days left')
+    expect(card('domain')).toContain('Domain expiry monitoring')
+    expect(card('domain')).toContain('Expires in 30d')
+    expect(card('port')).toContain('Port (TCP) monitoring')
+    expect(card('port')).toContain('tcp://db.internal:5432')
+    expect(card('port')).toContain('OPEN (4ms)')
+    expect(card('port')).toContain('A raw TCP connect to host:port')
+    expect(card('dns')).toContain('DNS record monitoring')
+    expect(card('dns')).toContain('203.0.113.10')
+    expect(card('dns')).toContain('198.51.100.7')
+    expect(card('dns')).toContain('The record changes or stops resolving')
+    expect(wrapper.find('table#monitor-types').exists()).toBe(false)
   })
 
   it('links the three free tools under the spec table', () => {
@@ -159,10 +180,15 @@ describe('HomeView', () => {
     expect(ctas[0].props('to')).toBe('/sign-up')
   })
 
-  it('shows the cron line and the alert it produces in the hero', () => {
+  it("shows the cron line once, in the hero's terminal, and the alert it produces once the run misses", async () => {
     const wrapper = mountHome()
 
+    expect(wrapper.text().split('curl -fsS checkmeup.net/ping/')).toHaveLength(2)
     const example = wrapper.find('[aria-label="Example: a cron job and its missed-ping alert"]')
+    await example
+      .findAll('button')
+      .find((b) => b.text().includes('Missed +18s'))!
+      .trigger('click')
     expect(example.text()).toContain('curl -fsS checkmeup.net/ping/')
     expect(example.text()).toContain('nightly-backup missed its ping')
     expect(example.text()).toContain('03:00 + 5 min grace, no ping')
@@ -177,7 +203,6 @@ describe('HomeView', () => {
     expect(ticks[89].attributes('style')).toContain('var(--status-down)')
     expect(ticks[88].attributes('style')).not.toContain('var(--status-down)')
     expect(wrapper.text()).toContain('Down')
-    expect(wrapper.text()).toContain('via Telegram')
   })
 
   it('renders the status page live mockup', () => {
@@ -208,7 +233,7 @@ describe('HomeView', () => {
     const wrapper = mountHome({ attachTo: document.body })
 
     for (const id of ['cron', 'uptime', 'ssl', 'domain', 'port', 'dns']) {
-      const row = wrapper.find(`tr#${id}`)
+      const row = wrapper.find(`article#${id}`)
       expect(row.exists()).toBe(true)
       const scrollIntoView = vi.fn()
       row.element.scrollIntoView = scrollIntoView
@@ -222,15 +247,35 @@ describe('HomeView', () => {
     wrapper.unmount()
   })
 
-  it('shows the real Telegram message and webhook payload of a missed ping', () => {
+  it('shows the same missed ping as Telegram, a signed webhook, Slack and email send it, a tab each', async () => {
     const wrapper = mountHome()
+    const panel = () => wrapper.find('[role="tabpanel"]:not([hidden])').text()
+    const openTab = (name: string) =>
+      wrapper
+        .findAll('[role="tab"]')
+        .find((t) => t.text() === name)!
+        .trigger('mousedown', { button: 0 })
 
-    const figures = wrapper.findAll('figure').map((f) => f.text())
-    const telegram = figures.find((t) => t.startsWith('Telegram'))!
-    expect(telegram).toContain('nightly-backup missed its ping')
-    expect(telegram).toContain('0 3 * * *')
+    expect(wrapper.findAll('[role="tab"]').map((t) => t.text())).toEqual([
+      'Telegram',
+      'Signed Webhook',
+      'Slack',
+      'Email',
+    ])
+    expect(wrapper.text()).toContain('The same miss, as it reaches each channel.')
+    expect(panel()).toContain('nightly-backup missed its ping')
+    expect(panel()).toContain('0 3 * * *')
 
-    const webhook = wrapper.find('pre').text()
+    await openTab('Slack')
+    expect(panel()).toContain('🔴 nightly-backup is down')
+    expect(panel()).toContain('missed its ping — expected at 03:05:00 UTC, missed by 18s')
+
+    await openTab('Email')
+    expect(panel()).toContain('DOWN: nightly-backup missed its ping')
+    expect(panel()).toContain('Expected at: 03:05:00 UTC')
+
+    await openTab('Signed Webhook')
+    const webhook = wrapper.find('[role="tabpanel"]:not([hidden]) pre').text()
     expect(webhook).toContain('POST /hooks/checkmeup HTTP/1.1')
     expect(webhook).toContain('X-Checkmeup-Signature: 7c1e9a…f03b')
     expect(webhook).toContain('"eventType": "down",')
@@ -242,7 +287,7 @@ describe('HomeView', () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
     const wrapper = mountHome()
 
-    const copy = wrapper.findAll('button').find((b) => b.text() === 'Copy')!
+    const copy = wrapper.find('button[aria-label="Copy the badge snippet"]')
     await copy.trigger('click')
     expect(writeText).toHaveBeenLastCalledWith(
       '[![status](https://checkmeup.net/status/checkmeup-net/badge.svg)](https://checkmeup.net/status/checkmeup-net)',
@@ -256,6 +301,88 @@ describe('HomeView', () => {
     await copy.trigger('click')
     expect(writeText).toHaveBeenLastCalledWith(
       '<a href="https://checkmeup.net/status/checkmeup-net"><img src="https://checkmeup.net/status/checkmeup-net/badge.svg" alt="status"></a>',
+    )
+  })
+
+  it('highlights the smallest plan that fits the monitors picked on the slider', async () => {
+    const wrapper = mountHome({ attachTo: document.body })
+    const fitting = () => wrapper.find('th[data-fits]').text()
+    const thumb = wrapper.find('[role="slider"]')
+
+    expect(thumb.attributes('aria-valuetext')).toBe('30 monitors')
+    expect(fitting()).toContain('Solo')
+
+    await thumb.trigger('keydown', { key: 'End' })
+    expect(thumb.attributes('aria-valuetext')).toBe('1000 monitors')
+    expect(fitting()).toContain('Enterprise')
+
+    await thumb.trigger('keydown', { key: 'Home' })
+    expect(thumb.attributes('aria-valuetext')).toBe('10 monitors')
+    expect(fitting()).toContain('Hobby')
+    wrapper.unmount()
+  })
+
+  it("counts on the founder's card the checks Checkmeup ran in the last 30 days, once there are enough", async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url === '/api/v1/stats'
+            ? {
+                ok: true,
+                json: async () => ({ monitors: 9, pings30d: 0, checks30d: 28396, incidents30d: 7 }),
+              }
+            : { ok: false },
+        ),
+      ),
+    )
+    const wrapper = mountHome()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="founder-checks"]').text()).toBe(
+      '28,396 checks in the last 30 days',
+    )
+  })
+
+  it("leaves the founder's counter out while the checks are too few to show", async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url === '/api/v1/stats'
+            ? {
+                ok: true,
+                json: async () => ({ monitors: 9, pings30d: 0, checks30d: 900, incidents30d: 0 }),
+              }
+            : { ok: false },
+        ),
+      ),
+    )
+    const wrapper = mountHome()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="founder-checks"]').exists()).toBe(false)
+  })
+
+  it('asks for the platform totals once, though the hero and the founder card both show them', async () => {
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve(
+        url === '/api/v1/stats'
+          ? {
+              ok: true,
+              json: async () => ({ monitors: 9, pings30d: 0, checks30d: 28396, incidents30d: 7 }),
+            }
+          : { ok: false },
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const wrapper = mountHome()
+    await flushPromises()
+
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/stats')).toHaveLength(1)
+    expect(wrapper.text()).toContain('28,396 checks across Checkmeup in the last 30 days')
+    expect(wrapper.find('[data-testid="founder-checks"]').text()).toBe(
+      '28,396 checks in the last 30 days',
     )
   })
 })

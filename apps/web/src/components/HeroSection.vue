@@ -2,10 +2,12 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import CheckStrip from '@/components/CheckStrip.vue'
+import PingSimulator from '@/components/PingSimulator.vue'
 import StatusLabel from '@/components/StatusLabel.vue'
 import { monitorTypes, ownStatusSlug, ownStatusTitle } from '@/content/home'
 import { liveStrip, stripTotals, type StatusSummary } from '@/lib/statusSummary'
-import { statsLine, type PlatformStats } from '@/lib/platformStats'
+import { statsLine } from '@/lib/platformStats'
+import { usePlatformStats } from '@/composables/usePlatformStats'
 
 // The strip shows checkmeup.net's own status page, live. While it loads
 // (and in the prerendered HTML, which has no backend) it's a skeleton of the
@@ -31,23 +33,14 @@ const totals = computed(() =>
 )
 
 // Under the strip: Checkmeup's platform totals, where they're big enough.
-const stats = ref<string | null>(null)
+const { data: platformStats } = usePlatformStats()
+const stats = computed(() => (platformStats.value ? statsLine(platformStats.value) : null))
 
 function scrollToRow(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }
 
-async function loadStats() {
-  try {
-    const res = await fetch('/api/v1/stats')
-    if (res.ok) stats.value = statsLine((await res.json()) as PlatformStats)
-  } catch {
-    // Network error: the line stays empty.
-  }
-}
-
 onMounted(async () => {
-  void loadStats()
   try {
     const res = await fetch(`/status/${ownStatusSlug}/summary.json`)
     if (res.ok) summary.value = (await res.json()) as StatusSummary
@@ -60,133 +53,63 @@ onMounted(async () => {
 
 <template>
   <!-- The hero shows the product's one moment of value: the line you add to a
-       cron job, and the alert you get when that job stops. -->
-  <section class="mx-auto max-w-[1200px] px-4 pt-16 pb-20 sm:px-6 md:pt-24">
-    <div class="grid items-center gap-14 lg:grid-cols-2">
+       cron job, and what happens when that job stops. The mesh is the one
+       atmosphere Design System v4 allows: a faint wash, top right. -->
+  <section class="bg-[image:var(--hero-mesh)] px-5 pt-14 pb-16 sm:px-10 md:pt-20">
+    <!-- Top-aligned, so the sandbox growing or not never moves the copy. -->
+    <div class="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
       <div class="flex min-w-0 flex-col gap-6">
-        <div class="flex flex-col gap-3">
-          <!-- Each monitor type links to its row in the spec table below. A
-               click scrolls there without putting the hash in the URL, so a
-               reload starts back at the top rather than at that row. -->
-          <p class="font-mono text-[13px] text-[var(--text-dim)]">
+        <div class="flex flex-col gap-4">
+          <!-- Each monitor type links to its card below. A click scrolls
+               there without putting the hash in the URL, so a reload starts
+               back at the top rather than at that card. -->
+          <p
+            class="self-start rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-xs text-[var(--text-muted)]"
+          >
             <template v-for="(m, i) in monitorTypes" :key="m.id"
               ><span v-if="i > 0" aria-hidden="true"> · </span
               ><a
                 :href="`#${m.id}`"
-                class="underline decoration-[var(--border-strong)] decoration-dotted underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+                class="transition-colors hover:text-[var(--accent)]"
                 @click.prevent="scrollToRow(m.id)"
                 >{{ m.id }}</a
               ></template
             >
           </p>
           <h1
-            class="text-[44px] leading-[1.0] font-semibold tracking-[-0.045em] text-[var(--text-strong)] sm:text-[64px]"
+            class="text-[length:clamp(2.5rem,4.5vw,3.75rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-[var(--text-strong)]"
           >
             Know before your client does.
           </h1>
         </div>
-        <p class="max-w-[480px] text-[17px] leading-relaxed text-[var(--text-dim)] sm:text-lg">
+        <p class="max-w-[480px] text-[1.0625rem] leading-[1.6] text-[var(--text)]">
           Add one line to the end of a cron job, or paste a URL. When something stops, you hear
           about it on Telegram, Slack or email — before the person who pays you does.
         </p>
         <div class="flex flex-col gap-3 sm:flex-row">
           <RouterLink
             to="/sign-up"
-            class="rounded-[10px] bg-[var(--accent)] px-6 py-3 text-center text-[15px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+            class="rounded-lg bg-[var(--accent)] px-5 py-2.5 text-center text-[15px] font-semibold text-[var(--on-accent)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             Start free — no credit card
           </RouterLink>
           <RouterLink
             to="/docs"
-            class="rounded-[10px] border border-[var(--border-strong)] px-6 py-3 text-center text-[15px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
+            class="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-center text-[15px] font-medium text-[var(--text-strong)] transition-colors hover:bg-[var(--surface-subtle)]"
           >
             Read the docs
           </RouterLink>
         </div>
       </div>
 
-      <div
-        aria-label="Example: a cron job and its missed-ping alert"
-        role="img"
-        class="flex min-w-0 flex-col gap-3.5"
-      >
-        <!-- From sm up the type scales with the card's own width (cqi), so the
-             64-character crontab line always fits on one line: Geist Mono is
-             0.6em a character, so 64 of them need 38.4em, and 2.5cqi keeps
-             that under the card's content width with room to spare. -->
-        <div
-          class="@container rounded-[14px] bg-[var(--terminal-bg)] px-5 py-5 font-mono text-[12.5px] leading-[1.75] text-[var(--terminal-text)] sm:text-[length:clamp(11px,2.5cqi,13.5px)]"
-        >
-          <div class="mb-2.5 flex justify-between text-xs text-[var(--terminal-dim)]">
-            <span>crontab -e</span>
-            <span>server-01</span>
-          </div>
-          <div class="text-[var(--terminal-dim)]"># nightly database backup</div>
-          <!-- One crontab line. Only on phones, where it can't fit, it
-               soft-wraps like a terminal would, with a hanging indent rather
-               than being cut off. A backslash would be wrong here — crontab
-               has no line continuation. -->
-          <div
-            class="max-sm:pl-[2ch] max-sm:-indent-[2ch] max-sm:[overflow-wrap:anywhere] sm:whitespace-nowrap"
-          >
-            0 3 * * * /opt/backup.sh
-            <span class="text-[var(--terminal-accent)]"
-              >&amp;&amp; curl -fsS checkmeup.net/ping/k7f2c9</span
-            >
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2.5 pl-5 font-mono text-xs text-[var(--text-muted)]">
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <line x1="12" y1="4" x2="12" y2="20" />
-            <polyline points="6 14 12 20 18 14" />
-          </svg>
-          03:00 + 5 min grace, no ping
-        </div>
-
-        <div
-          class="flex items-start gap-3.5 rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-5 py-[18px] shadow-[0_18px_40px_rgb(0_0_0/7%)]"
-        >
-          <img src="/favicon.svg" alt="" class="h-9 w-9 flex-shrink-0" />
-          <div class="flex min-w-0 flex-1 flex-col gap-1">
-            <div class="flex items-center justify-between gap-3 text-[13px] text-[var(--text-muted)]">
-              <span class="font-semibold text-[var(--text-strong)]">Checkmeup</span>
-              <span class="flex items-center gap-2">
-                <span
-                  class="rounded-full border border-[var(--border-strong)] px-2 py-px text-xs text-[var(--text-dim)]"
-                  >via Telegram</span
-                >
-                <span class="font-mono">03:05</span>
-              </span>
-            </div>
-            <div
-              class="flex items-center gap-2 text-[15px] font-semibold text-[var(--text-strong)]"
-            >
-              <span class="h-2 w-2 flex-shrink-0 rounded-full bg-[var(--status-down)]"></span>
-              nightly-backup missed its ping
-            </div>
-            <!-- The same facts as the real Telegram alert further down. -->
-            <div class="text-sm text-[var(--text-dim)]">
-              Expected at 03:05 UTC · missed by 18s
-            </div>
-          </div>
-        </div>
-      </div>
+      <PingSimulator />
     </div>
 
     <!-- checkmeup.net's own status: a skeleton while it loads, then live;
          the example job only if it can't load. Phones show the last 30
          days: 90 ticks in ~360px are hairlines. -->
     <div
-      class="mt-16 flex flex-col gap-3 border-t border-[var(--border)] pt-6"
+      class="mt-14 flex flex-col gap-3 border-t border-[var(--border)] pt-6"
       :aria-busy="!live && !failed"
     >
       <div class="flex flex-col gap-1">
@@ -256,7 +179,9 @@ onMounted(async () => {
            the totals wrap to their own line below. -->
       <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs text-[var(--text-muted)]">
         <span><span class="sm:hidden">30</span><span class="max-sm:hidden">90</span> days ago</span>
-        <span class="text-center max-sm:order-last max-sm:w-full max-sm:text-left">{{ stats }}</span>
+        <span class="text-center max-sm:order-last max-sm:w-full max-sm:text-left">{{
+          stats
+        }}</span>
         <span>Today</span>
       </div>
     </div>
