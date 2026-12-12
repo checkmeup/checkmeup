@@ -165,6 +165,24 @@ describe('prerender', () => {
     }
   })
 
+  it('lists every sitemap URL in llms.txt with its page title and description, and no release note', () => {
+    const sitemap = String(file('/public/sitemap.xml'))
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+    const llms = String(file('/dist/llms.txt'))
+    expect(llms.startsWith(`# Checkmeup\n\n> ${meta(page('/'), 'name="description"')}\n`)).toBe(
+      true,
+    )
+    const lines = llms.split('\n').filter((line) => line.startsWith('- ['))
+    expect(lines).toHaveLength(locs.length)
+    for (const loc of locs) {
+      const doc = page(loc.slice(SITE_URL.length) || '/')
+      expect(lines, loc).toContain(`- [${doc.title}](${loc}): ${meta(doc, 'name="description"')}`)
+    }
+    for (const release of releasesMeta) {
+      expect(llms).not.toContain(`/blog/${release.slug})`)
+    }
+  })
+
   it('gives every page but / its own 1200×630 social image under 300 KB, described by its <h1>', () => {
     const paths = pagePaths().filter((path) => path !== '/')
     expect(paths.length).toBeGreaterThan(LANDING_PATHS.length + postsMeta.length)

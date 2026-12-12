@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the live site against ADR seo: every sitemap URL, redirects, the 404 page, release notes'
-# noindex, the IndexNow key, and the free checkers' API. Prints one line per check and FAIL lines
+# noindex, the IndexNow key, llms.txt, and the free checkers' API. Prints one line per check and FAIL lines
 # for what broke; exits 1 if anything did. Usage: scripts/seo-check.sh [base URL]
 set -uo pipefail
 base="${1:-https://checkmeup.net}"
@@ -52,11 +52,12 @@ fi
 
 key=$(find "$(dirname "$0")/../apps/web/public" -maxdepth 1 -name '*.txt' ! -name robots.txt -exec basename {} \; | head -1)
 [ -n "$key" ] && [ "$(code "$base/$key")" = 200 ] || fail "IndexNow key file '$key' doesn't load"
+has "$(curl -s "$base/llms.txt")" "](${base}/pricing): " || fail "llms.txt doesn't list /pricing"
 
 [ "$(code "$base/api/v1/tools/domain?domain=example.com")" = 200 ] || fail "domain checker API"
 [ "$(code "$base/api/v1/tools/ssl?host=${host}")" = 200 ] || fail "SSL checker API"
 [ "$(code -X POST "$base/api/v1/hit")" = 204 ] || fail "/api/v1/hit doesn't answer 204"
-echo "404, release notes, IndexNow key, checker API: checked"
+echo "404, release notes, IndexNow key, llms.txt, checker API: checked"
 
 if [ "$fails" -gt 0 ]; then
   echo "$fails checks failed"

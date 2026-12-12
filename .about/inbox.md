@@ -48,3 +48,15 @@ Since 2026-12-12 the API and the worker no longer read or accept `alert_after_n_
 2026-12-12 · question in a Claude session · kept 2026-12-12
 
 The founder wants to give a paid plan away: as a gift, to friends, or to their own org. Nothing does it today: only a Paddle webhook sets `orgs.plan` (`UpdateOrgPlan` in `apps/api/internal/handler/billing.go`). Setting the plan with a hand-written `UPDATE orgs SET plan = …` in production works, since limits read only `orgs.plan` and an org with no Paddle subscription gets no webhook to reset it, but such an org can't drop to Hobby itself (`ChangePlan` answers `no_subscription`), lowering it by hand doesn't re-apply the limits (only the webhook path pauses monitors and disables channels over them), and nothing ends it. The other way is through Paddle: a 100% discount code on a normal checkout, so plan changes, cancellation and limits all keep working through webhooks. Settled by choosing one of them, a Paddle discount, a documented SQL runbook, or a command or admin endpoint with a PRD, or by deciding against it.
+
+## Idea: llms.txt and markdown versions of the public pages
+
+2026-12-12 · review of sistava.com
+
+Built on 2026-12-12 as `/llms.txt` alone, written by the prerender step from the sitemap's pages (ADR seo). Some sites serve their marketing content as plain Markdown for AI crawlers: an `/llms.txt` index, an `/llms-full.txt`, and a `.md` version of each page, betting that products get found through ChatGPT, Claude and Perplexity rather than Google. No AI search engine has said it reads `llms.txt`, and Checkmeup's public pages are already prerendered HTML (PRD prerendering), so the gain is unproven; but it is an evening's work, and one sign-up already came from ChatGPT (2026-12-04, landing on `/dns-monitoring?utm_source=chatgpt.com`). Settled around 2027-01-15, a month after it ships, by whether visitors referred by chatgpt.com, perplexity.ai or claude.ai grew in `mise run traffic`: if not, drop the file; if so, consider `.md` copies of the pages.
+
+## Idea: an MCP server over the public API
+
+2026-12-12 · review of sistava.com
+
+An MCP server wrapping the public API (PRD public-api, `X-API-Key`) would let a developer create monitors and read their status from Claude, Cursor and other MCP clients. It is also a distribution channel: MCP server directories and lists, like the awesome lists in "Launch and directory listings", are free mentions in front of developers, the product's audience. Built once, it works in every MCP client, with no lock-in to one vendor's plugin store. On 2026-12-12 the public API had 2 keys in 2 orgs, so few users would use the server itself; its worth is the listings. Settled by checking whether UptimeRobot, Better Stack, Cronitor and Healthchecks.io ship an MCP server and which directories list them: if competitors are there and listing is free, write a PRD for it; if none are, drop it until API use grows.

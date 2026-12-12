@@ -18,7 +18,7 @@ import { createHead, transformHtmlTemplate } from '@unhead/vue/server'
 import { Window } from 'happy-dom'
 import App from '../src/App.vue'
 import { routes } from '../src/router/routes'
-import { postsMeta } from '../src/blog/posts'
+import { articlesMeta, postsMeta } from '../src/blog/posts'
 import { DEFAULT_OG_IMAGE } from '../src/composables/useSeo'
 import {
   SOCIAL_IMAGE_HEIGHT,
@@ -138,13 +138,50 @@ const spaRoutePaths = routes
   .map((route) => route.path)
   .filter((path) => path !== '/:pathMatch(.*)*' && path !== '/blog/:slug')
 
+// The pages sitemap.xml lists (release notes are noindex and left out), so
+// llms.txt offers AI crawlers the same pages search engines get.
+const indexedPaths = new Set([...staticPaths, ...articlesMeta.map((meta) => `/blog/${meta.slug}`)])
+
+// llms.txt (llmstxt.org): the site's indexed pages as a Markdown list of links,
+// each with its page's own <title> and meta description, grouped by kind.
+function llmsTxt(pages: Map<string, { title: string; description: string }>): string {
+  const sections: [string, (path: string) => boolean][] = [
+    ['Free tools', (path) => path.startsWith('/tools/')],
+    ['Alternatives', (path) => path.startsWith('/alternatives/')],
+    ['Articles', (path) => path.startsWith('/blog/')],
+    ['Optional', (path) => ['/terms', '/privacy', '/refund'].includes(path)],
+  ]
+  const sectionOf = (path: string) => sections.find(([, has]) => has(path))?.[0] ?? 'Pages'
+  const link = (path: string) => {
+    const { title, description } = pages.get(path)!
+    return `- [${title}](https://checkmeup.net${path}): ${description}`
+  }
+  const body = ['Pages', ...sections.map(([name]) => name)].map((name) => {
+    const links = [...pages.keys()].filter((path) => sectionOf(path) === name).map(link)
+    return `## ${name}\n\n${links.join('\n')}\n`
+  })
+  return `# Checkmeup\n\n> ${pages.get('/')!.description}\n\n${body.join('\n')}`
+}
+
+// A rendered page's <title> and meta description, as its head carries them.
+function titleAndDescription(html: string) {
+  // This build's own server-rendered markup, parsed only to read its head.
+  // eslint-disable-next-line xss/no-mixed-html
+  const doc = new domWindow.DOMParser().parseFromString(html, 'text/html')
+  const description = doc.querySelector('meta[name="description"]')?.getAttribute('content') ?? ''
+  return { title: doc.title, description }
+}
+
 async function main() {
+  const indexedPages = new Map<string, { title: string; description: string }>()
   for (const path of targetPaths) {
     const html = await renderRoute(path)
     const outPath = outputPathFor(path)
     mkdirSync(dirname(outPath), { recursive: true })
     writeFileSync(outPath, html)
+    if (indexedPaths.has(path)) indexedPages.set(path, titleAndDescription(html))
   }
+  writeFileSync(join(distDir, 'llms.txt'), llmsTxt(indexedPages))
   // Any path no route matches renders the catch-all's NotFoundView.
   writeFileSync(join(distDir, '404.html'), await renderRoute(NOT_FOUND_PATH))
   writeFileSync(join(distDir, 'spa-routes.json'), JSON.stringify(spaRoutePaths))
