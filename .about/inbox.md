@@ -54,9 +54,3 @@ The founder wants to give a paid plan away: as a gift, to friends, or to their o
 2026-12-12 · review of sistava.com
 
 Built on 2026-12-12 as `/llms.txt` alone, written by the prerender step from the sitemap's pages (ADR seo). Some sites serve their marketing content as plain Markdown for AI crawlers: an `/llms.txt` index, an `/llms-full.txt`, and a `.md` version of each page, betting that products get found through ChatGPT, Claude and Perplexity rather than Google. No AI search engine has said it reads `llms.txt`, and Checkmeup's public pages are already prerendered HTML (PRD prerendering), so the gain is unproven; but it is an evening's work, and one sign-up already came from ChatGPT (2026-12-04, landing on `/dns-monitoring?utm_source=chatgpt.com`). Settled around 2027-01-15, a month after it ships, by whether visitors referred by chatgpt.com, perplexity.ai or claude.ai grew in `mise run traffic`: if not, drop the file; if so, consider `.md` copies of the pages.
-
-## Idea: an MCP server over the public API
-
-2026-12-12 · review of sistava.com
-
-An MCP server wrapping the public API (PRD public-api, `X-API-Key`) would let a developer create monitors and read their status from Claude, Cursor and other MCP clients. It is also a distribution channel: MCP server directories and lists, like the awesome lists in "Launch and directory listings", are free mentions in front of developers, the product's audience. Built once, it works in every MCP client, with no lock-in to one vendor's plugin store. On 2026-12-12 the public API had 2 keys in 2 orgs, so few users would use the server itself; its worth is the listings. Settled by checking whether UptimeRobot, Better Stack, Cronitor and Healthchecks.io ship an MCP server and which directories list them: if competitors are there and listing is free, write a PRD for it; if none are, drop it until API use grows.
