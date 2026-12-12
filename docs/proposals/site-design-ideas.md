@@ -27,16 +27,16 @@ UptimeRobot's site is the one to learn from: a dark, quiet layout, one accent co
 
 ## Navigation and footer
 
-9. **A Product menu in the header** with the six monitor types and status pages, plus a "Solutions" entry by audience (UptimeRobot has Agencies, Developers, DevOps). Today the monitor-type pages are linked only from the footer. A `/for/agencies` page would speak straight to the primary customer ([ADR product](../../.about/adr/product.md)).
-10. **The footer as an SEO hub.** UptimeRobot's footer has a Comparison column (8 competitors) and a Free tools column (10 tools: uptime and SLA calculators, "Is it down?", MX lookup…). Checkmeup has 3 comparisons and 4 tools. Cheapest next: an uptime/SLA calculator ("99.9% is 43 minutes a month") and "vs Better Stack", "vs Pingdom", "vs Uptime Kuma" pages (PRD marketing-pages).
+1. **A Product menu in the header** with the six monitor types and status pages, plus a "Solutions" entry by audience (UptimeRobot has Agencies, Developers, DevOps). Today the monitor-type pages are linked only from the footer. A `/for/agencies` page would speak straight to the primary customer ([ADR product](../../.about/adr/product.md)).
+2. **The footer as an SEO hub.** UptimeRobot's footer has a Comparison column (8 competitors) and a Free tools column (10 tools: uptime and SLA calculators, "Is it down?", MX lookup…). Checkmeup has 3 comparisons and 4 tools. Cheapest next: an uptime/SLA calculator ("99.9% is 43 minutes a month") and "vs Better Stack", "vs Pingdom", "vs Uptime Kuma" pages (PRD marketing-pages).
 
 ## Pricing page
 
-11. **A "Most popular" badge** with an accent border on one plan. Checkmeup highlights Startup's column but names nothing.
-12. **Free as a wide row below the paid plans**, not the first column, so the eye lands on the paid ones first.
-13. **A banner above the plans for what every plan gets** — UptimeRobot's false-alert line. Checkmeup's version: rechecks, all six monitor types, status pages.
-14. **The comparison table grouped by section** (Monitoring, Notifications, Status pages, Account), an ⓘ tooltip on each row, and the refund promise under it ("14-day money back").
-15. **A pricing FAQ** at the bottom: which plan to pick, what happens on cancel, payment methods, refunds.
+1. **A "Most popular" badge** with an accent border on one plan. Checkmeup highlights Startup's column but names nothing.
+2. **Free as a wide row below the paid plans**, not the first column, so the eye lands on the paid ones first.
+3. **A banner above the plans for what every plan gets** — UptimeRobot's false-alert line. Checkmeup's version: rechecks, all six monitor types, status pages.
+4. **The comparison table grouped by section** (Monitoring, Notifications, Status pages, Account), an ⓘ tooltip on each row, and the refund promise under it ("14-day money back").
+5. **A pricing FAQ** at the bottom: which plan to pick, what happens on cancel, payment methods, refunds.
 
 A per-plan monitor-count dropdown (UptimeRobot's Solo at 10/20/50 monitors) is a pricing-model change for [ADR billing](../../.about/adr/billing.md), not a design idea.
 
