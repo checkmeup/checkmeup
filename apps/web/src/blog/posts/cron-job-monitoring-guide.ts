@@ -49,7 +49,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'h3',
-    text: '2. Call a URL at the end of the job, not the start',
+    text: '2. Ping at the end of the job, and at the start if it runs long',
   },
   {
     type: 'p',
@@ -58,11 +58,20 @@ export const content: ContentBlock[] = [
   {
     type: 'code',
     lang: 'bash',
-    text: '# in your crontab or script\n0 3 * * * /opt/scripts/nightly-backup.sh && curl -fsS https://checkmeup.net/ping/YOUR_TOKEN',
+    text: '# in your crontab or script\n0 3 * * * /opt/scripts/nightly-backup.sh && curl -fsS -m 10 --retry 3 https://checkmeup.net/ping/YOUR_TOKEN',
   },
   {
     type: 'p',
-    text: '`&&` is doing the important work here: curl only fires if the backup script exited 0. A script that dies partway through never sends the ping, which is exactly the failure the monitor exists to catch. `-f` also makes curl itself fail loudly on a bad response instead of silently swallowing it.',
+    text: "`&&` is doing the important work here: curl only fires if the backup script exited 0. But that is only as honest as the script's exit code — the expired credential from the list above can make a script bail out early with status 0, and `&&` happily sends the ping. Start a shell script with `set -euo pipefail`, or `exit 1` on every failure path you handle yourself, so a failure really ends in a non-zero exit. On the curl side, `-f` fails loudly on a bad response instead of swallowing it, `-m 10` caps how long it can hang (a stuck ping can keep the job alive into its next run), and `--retry 3` rides out a dropped connection.",
+  },
+  {
+    type: 'p',
+    text: 'For a job that takes more than a few seconds, ping a start URL first as well. Then "never started" and "started but hung or died" look different, and every run gets a duration, which is the best data you have for the grace period in step 1. The start ping is chained with `;`, not `&&`, so a hiccup on the monitoring side never stops the job itself:',
+  },
+  {
+    type: 'code',
+    lang: 'bash',
+    text: '0 3 * * * curl -fsS -m 10 https://checkmeup.net/ping/YOUR_TOKEN/start; /opt/scripts/nightly-backup.sh && curl -fsS -m 10 --retry 3 https://checkmeup.net/ping/YOUR_TOKEN',
   },
   {
     type: 'h3',
