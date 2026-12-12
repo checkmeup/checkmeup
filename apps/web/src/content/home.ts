@@ -69,8 +69,8 @@ export const monitorTypes = [
     id: 'cron',
     name: 'Cron job monitoring',
     watches: 'A ping your job sends when it finishes',
-    often: 'your schedule',
-    oftenNote: 'plus a grace period',
+    often: 'Your schedule + grace window',
+    oftenNote: 'e.g. alert if a 5-min job hangs',
     alerts: 'A ping is later than the grace period you chose, or a started run never finishes',
   },
   {
@@ -112,6 +112,23 @@ export const monitorTypes = [
     often: '1 min',
     oftenNote: '5 min on Hobby',
     alerts: 'The record changes or stops resolving',
+  },
+]
+
+// What people use Checkmeup for, as the landing page shows it before the
+// pricing.
+export const useCases = [
+  {
+    title: 'Nightly backups & workers',
+    body: 'Catch silent failures when pg_dump, queue workers, or billing syncs stall at 3 AM.',
+  },
+  {
+    title: 'Client retainer sites',
+    body: 'Give clients a branded status page so they check uptime there before pinging you.',
+  },
+  {
+    title: 'Preventable expirations',
+    body: 'Get warned 14 days before an SSL cert or client domain expires and takes checkout down.',
   },
 ]
 

@@ -11,7 +11,7 @@ import AlertTabs from '@/components/AlertTabs.vue'
 import { useSeo } from '@/composables/useSeo'
 import { checksLine } from '@/lib/platformStats'
 import { usePlatformStats } from '@/composables/usePlatformStats'
-import { statusRows, plans, everyPlan, ownStatusSlug } from '@/content/home'
+import { statusRows, plans, everyPlan, ownStatusSlug, useCases } from '@/content/home'
 
 // The live badge of checkmeup.net's own status page, and the snippet that
 // embeds it, in whichever format the visitor picks.
@@ -120,15 +120,19 @@ useHead({
 
         <MonitorBento />
 
-        <p class="mt-6 text-[15px] text-[var(--text)]">
-          Check one now, free and without signing up:
+        <p
+          data-testid="free-tools"
+          class="mt-6 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text)]"
+        >
+          Test a client domain right now, no signup required:
           <RouterLink to="/tools/ssl-checker" class="text-[var(--accent)] hover:underline"
             >SSL certificate checker</RouterLink
-          >,
-          <RouterLink to="/tools/domain-expiry-checker" class="text-[var(--accent)] hover:underline"
-            >domain expiry checker</RouterLink
           >
-          or
+          ·
+          <RouterLink to="/tools/domain-expiry-checker" class="text-[var(--accent)] hover:underline"
+            >Domain expiry checker</RouterLink
+          >
+          ·
           <RouterLink to="/tools/dns-lookup" class="text-[var(--accent)] hover:underline"
             >DNS lookup</RouterLink
           >.
@@ -264,6 +268,24 @@ useHead({
               <CheckStrip size="sm" :checks="ticksFor(row.pct)" />
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Use cases: the jobs people hire it for, before what it costs. -->
+    <section class="border-b border-[var(--border)] py-16 sm:py-20">
+      <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
+        <h2 class="sr-only">Use cases</h2>
+        <div class="grid gap-4 md:grid-cols-3">
+          <article
+            v-for="c in useCases"
+            :key="c.title"
+            data-testid="use-case"
+            class="flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
+          >
+            <h3 class="text-[15px] font-semibold text-[var(--text-strong)]">{{ c.title }}</h3>
+            <p class="text-sm leading-[1.6] text-[var(--text)]">{{ c.body }}</p>
+          </article>
         </div>
       </div>
     </section>

@@ -69,7 +69,8 @@ describe('HomeView', () => {
     const card = (id: string) => wrapper.find(`article#${id}`).text()
     expect(card('cron')).toContain('Cron job monitoring')
     expect(card('cron')).toContain('0 3 * * *')
-    expect(card('cron')).toContain('plus a grace period')
+    expect(card('cron')).toContain('Your schedule + grace window')
+    expect(card('cron')).toContain('e.g. alert if a 5-min job hangs')
     expect(card('uptime')).toContain('Uptime monitoring')
     expect(card('uptime')).toContain('142ms')
     expect(card('uptime')).toContain('200 OK')
@@ -88,8 +89,13 @@ describe('HomeView', () => {
     expect(wrapper.find('table#monitor-types').exists()).toBe(false)
   })
 
-  it('links the three free tools under the spec table', () => {
+  it('links the three free tools from a note under the monitor cards', () => {
     const wrapper = mountHome()
+
+    const note = wrapper.find('[data-testid="free-tools"]').text().replace(/\s+/g, ' ')
+    expect(note).toBe(
+      'Test a client domain right now, no signup required: SSL certificate checker · Domain expiry checker · DNS lookup.',
+    )
 
     const targets = wrapper.findAllComponents({ name: 'RouterLink' }).map((c) => c.props('to'))
     expect(targets).toEqual(
@@ -383,6 +389,23 @@ describe('HomeView', () => {
     expect(wrapper.text()).toContain('28,396 checks across Checkmeup in the last 30 days')
     expect(wrapper.find('[data-testid="founder-checks"]').text()).toBe(
       '28,396 checks in the last 30 days',
+    )
+  })
+
+  it('shows three use cases before the pricing', () => {
+    const wrapper = mountHome()
+
+    const cases = wrapper.findAll('[data-testid="use-case"]').map((c) => c.text())
+    expect(cases).toHaveLength(3)
+    expect(cases[0]).toContain('Nightly backups & workers')
+    expect(cases[0]).toContain('when pg_dump, queue workers, or billing syncs stall at 3 AM')
+    expect(cases[1]).toContain('Client retainer sites')
+    expect(cases[2]).toContain('Preventable expirations')
+    expect(cases[2]).toContain('14 days before an SSL cert or client domain expires')
+
+    const html = wrapper.html()
+    expect(html.indexOf('Preventable expirations')).toBeLessThan(
+      html.indexOf('Pay for monitors, not seats.'),
     )
   })
 })
