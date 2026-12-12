@@ -11,9 +11,10 @@ const STOPS = [10, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1000]
 const stop = ref([STOPS.indexOf(30)])
 const monitors = computed(() => STOPS[stop.value[0]])
 
-// Each plan's monitor limit, from the comparison's Monitors row.
-const limits = planRows.find((r) => r.label === 'Monitors')!.values.map(Number)
-const fits = computed(() => plans[limits.findIndex((limit) => limit >= monitors.value)].name)
+// Each plan's monitor limit, from the comparison's Monitors row. Without that
+// row nothing fits, and the table keeps the plans' own highlight.
+const limits = planRows.find((r) => r.label === 'Monitors')?.values.map(Number) ?? []
+const fits = computed(() => plans[limits.findIndex((limit) => limit >= monitors.value)]?.name)
 </script>
 
 <template>
