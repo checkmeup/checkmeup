@@ -32,6 +32,7 @@ const key1: ApiKey = {
   id: 'key1',
   label: 'CI integration',
   keyPrefix: 'cmu_live_a1b2c3d',
+  scope: 'read_only',
   createdAt: '2026-01-01T00:00:00Z',
   lastUsedAt: null,
 }
@@ -103,6 +104,52 @@ describe('ApiKeysCard', () => {
     expect(rows[1].text()).toContain('Never used')
   })
 
+  it("shows each key's scope", () => {
+    keysData.value = [key1, { ...key1, id: 'key2', label: 'MCP', scope: 'read_write' }]
+    const wrapper = mountCard()
+
+    const rows = wrapper.findAll('li')
+    expect(rows[0].text()).toContain('Read-only')
+    expect(rows[1].text()).toContain('Read-write')
+  })
+
+  it('offers read-only and read-write with read-only preselected', async () => {
+    const wrapper = mountCard()
+    await findButtonByText(wrapper, '+ Generate key')?.trigger('click')
+
+    const readOnly = wrapper.find<HTMLInputElement>('#key-scope-read-only')
+    const readWrite = wrapper.find<HTMLInputElement>('#key-scope-read-write')
+    expect(readOnly.element.checked).toBe(true)
+    expect(readWrite.element.checked).toBe(false)
+  })
+
+  it('creates a key with the scope picked', async () => {
+    createMock.mockResolvedValueOnce({ ...key1, scope: 'read_write', key: 'cmu_live_a1b2c3d4e5f6' })
+    const wrapper = mountCard()
+    await findButtonByText(wrapper, '+ Generate key')?.trigger('click')
+    await wrapper.find('#key-label').setValue('MCP')
+    await wrapper.find('#key-scope-read-write').setValue()
+
+    await findButtonByText(wrapper, 'Generate key')?.trigger('click')
+    await flushPromises()
+
+    expect(createMock).toHaveBeenCalledExactlyOnceWith('MCP', 'read_write')
+  })
+
+  it('says what each scope allows instead of read-only for now', async () => {
+    const wrapper = mountCard()
+    expect(wrapper.text()).not.toContain('Keys are read-only for now')
+
+    await findButtonByText(wrapper, '+ Generate key')?.trigger('click')
+
+    expect(wrapper.text()).toContain(
+      'Read-only — reads monitor status through the public API and the MCP server.',
+    )
+    expect(wrapper.text()).toContain(
+      'Read-write — can also create monitors through the MCP server.',
+    )
+  })
+
   it('opens the generate-key form', async () => {
     const wrapper = mountCard()
 
@@ -120,7 +167,7 @@ describe('ApiKeysCard', () => {
     await findButtonByText(wrapper, 'Generate key')?.trigger('click')
     await flushPromises()
 
-    expect(createMock).toHaveBeenCalledExactlyOnceWith('CI integration')
+    expect(createMock).toHaveBeenCalledExactlyOnceWith('CI integration', 'read_only')
     expect(refetchMock).toHaveBeenCalledOnce()
     expect(wrapper.text()).toContain('cmu_live_a1b2c3d4e5f6')
     expect(wrapper.text()).toContain("Copy this key now — you won't be able to see it again.")

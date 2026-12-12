@@ -4,7 +4,7 @@ import Button from '@/components/ui/Button.vue'
 import LabeledSection from '@/components/LabeledSection.vue'
 import Input from '@/components/ui/Input.vue'
 import Label from '@/components/ui/Label.vue'
-import { apiKeysApi, type CreatedApiKey } from '@/api/apiKeys'
+import { apiKeysApi, type ApiKeyScope, type CreatedApiKey } from '@/api/apiKeys'
 import { useApiKeys } from '@/composables/useApiKeys'
 
 const { data, isPending: loading, refetch } = useApiKeys()
@@ -12,6 +12,7 @@ const keys = computed(() => data.value ?? [])
 
 const showForm = ref(false)
 const label = ref('')
+const scope = ref<ApiKeyScope>('read_only')
 const creating = ref(false)
 const formError = ref('')
 const revokingId = ref('')
@@ -19,6 +20,11 @@ const revokingId = ref('')
 // Shown once, right after creation — the raw key is never retrievable again.
 const createdKey = ref<CreatedApiKey | null>(null)
 const copied = ref(false)
+
+const scopeLabels: Record<ApiKeyScope, string> = {
+  read_only: 'Read-only',
+  read_write: 'Read-write',
+}
 
 // Mirrors the small per-view relative-time helper used elsewhere (e.g.
 // NotificationChannelsCard.vue) rather than a new shared util.
@@ -43,6 +49,7 @@ function formatDate(iso: string): string {
 
 function startCreate() {
   label.value = ''
+  scope.value = 'read_only'
   formError.value = ''
   showForm.value = true
 }
@@ -55,7 +62,7 @@ async function create() {
   creating.value = true
   formError.value = ''
   try {
-    createdKey.value = await apiKeysApi.create(label.value.trim())
+    createdKey.value = await apiKeysApi.create(label.value.trim(), scope.value)
     showForm.value = false
     await refetch()
   } catch (e: unknown) {
@@ -90,11 +97,11 @@ async function revoke(id: string) {
 <template>
   <LabeledSection title="API keys">
     <template #description>
-      Generate a key to read monitor status from scripts, CI pipelines, or third-party integrations
-      via
+      Generate a key to read monitor status from scripts, CI pipelines, or third-party integrations,
+      or to use Checkmeup from an AI assistant through the MCP server, via
       <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
         >X-API-Key</code
-      >. Keys are read-only for now.
+      >.
     </template>
 
 
@@ -129,7 +136,7 @@ async function revoke(id: string) {
         <div class="flex-1 min-w-0">
           <p class="text-sm truncate text-[var(--text)]">{{ k.label || '(no label)' }}</p>
           <p class="text-xs truncate font-mono text-[var(--text-muted)]">
-            {{ k.keyPrefix }}… · created {{ formatDate(k.createdAt) }} ·
+            {{ k.keyPrefix }}… · {{ scopeLabels[k.scope] }} · created {{ formatDate(k.createdAt) }} ·
             {{ relativeTime(k.lastUsedAt) }}
           </p>
         </div>
@@ -150,6 +157,18 @@ async function revoke(id: string) {
         <Label for="key-label">Label (optional)</Label>
         <Input id="key-label" v-model="label" placeholder="e.g. CI integration" class="mt-1" />
       </div>
+
+      <fieldset class="space-y-2">
+        <legend class="text-sm font-medium text-[var(--text-strong)]">Access</legend>
+        <label class="flex items-center gap-2 text-sm text-[var(--text)]">
+          <input id="key-scope-read-only" v-model="scope" type="radio" value="read_only" name="key-scope" />
+          Read-only — reads monitor status through the public API and the MCP server.
+        </label>
+        <label class="flex items-center gap-2 text-sm text-[var(--text)]">
+          <input id="key-scope-read-write" v-model="scope" type="radio" value="read_write" name="key-scope" />
+          Read-write — can also create monitors through the MCP server.
+        </label>
+      </fieldset>
 
       <div class="flex items-center gap-3">
         <Button :disabled="creating" @click="create">
