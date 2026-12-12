@@ -112,6 +112,10 @@ type createSSLMonitorRequest struct {
 	ProjectID  optionalProjectID `json:"projectId,omitzero"`
 	// Left out: the type's default.
 	ExpiryThresholds []int32 `json:"expiryThresholds"`
+	// ProjectName puts the monitor in the org's Project of that name, found
+	// ignoring case or created: the MCP server's create tools name a Project,
+	// the app sends projectId.
+	ProjectName string `json:"-"`
 }
 
 // CreateSSLMonitor POST /api/v1/monitors/ssl
@@ -162,7 +166,7 @@ func (h *MonitorHandler) createSSLMonitor(ctx context.Context, orgID uuid.UUID, 
 		return db.SslMonitor{}, err
 	}
 
-	projectID, err := parseProjectID(req.ProjectID)
+	projectID, err := h.newMonitorProjectID(ctx, orgID, req.ProjectID, req.ProjectName)
 	if err != nil {
 		return db.SslMonitor{}, err
 	}

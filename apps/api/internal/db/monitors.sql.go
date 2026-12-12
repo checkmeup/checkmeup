@@ -533,6 +533,63 @@ func (q *Queries) ListCronPings(ctx context.Context, arg ListCronPingsParams) ([
 	return items, nil
 }
 
+const listOrgMonitorSummaries = `-- name: ListOrgMonitorSummaries :many
+SELECT m.id, m.name, m.type, m.status, p.name AS project_name
+FROM (
+    SELECT id, name, 'cron'::text AS type, status::text AS status, project_id, org_id, created_at FROM cron_monitors WHERE org_id = $1::uuid
+    UNION ALL
+    SELECT id, name, 'uptime'::text, status::text, project_id, org_id, created_at FROM uptime_monitors WHERE org_id = $1::uuid
+    UNION ALL
+    SELECT id, name, 'ssl'::text, status::text, project_id, org_id, created_at FROM ssl_monitors WHERE org_id = $1::uuid
+    UNION ALL
+    SELECT id, name, 'domain'::text, status::text, project_id, org_id, created_at FROM domain_monitors WHERE org_id = $1::uuid
+    UNION ALL
+    SELECT id, name, 'port'::text, status::text, project_id, org_id, created_at FROM port_monitors WHERE org_id = $1::uuid
+    UNION ALL
+    SELECT id, name, 'dns'::text, status::text, project_id, org_id, created_at FROM dns_monitors WHERE org_id = $1::uuid
+) m
+LEFT JOIN projects p ON p.id = m.project_id AND p.org_id = m.org_id
+ORDER BY m.created_at, m.id
+LIMIT 1000
+`
+
+type ListOrgMonitorSummariesRow struct {
+	ID          uuid.UUID   `json:"id"`
+	Name        string      `json:"name"`
+	Type        string      `json:"type"`
+	Status      string      `json:"status"`
+	ProjectName pgtype.Text `json:"project_name"`
+}
+
+// Every monitor of the org, of all six types, with its project's name, for
+// the MCP server's list_monitors (PRD mcp-server). Capped at 1000, the most
+// monitors any plan allows.
+func (q *Queries) ListOrgMonitorSummaries(ctx context.Context, orgID uuid.UUID) ([]ListOrgMonitorSummariesRow, error) {
+	rows, err := q.db.Query(ctx, listOrgMonitorSummaries, orgID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListOrgMonitorSummariesRow{}
+	for rows.Next() {
+		var i ListOrgMonitorSummariesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Type,
+			&i.Status,
+			&i.ProjectName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listOverdueCronMonitors = `-- name: ListOverdueCronMonitors :many
 SELECT id, org_id, name, schedule, grace_period_mins, ping_token, status, alerts_enabled, last_ping_at, next_ping_at, created_at, updated_at, max_alerts_per_incident, alert_after_n_failures, consecutive_failures, max_duration_mins, project_id FROM cron_monitors
 WHERE status = 'up' AND next_ping_at < NOW()

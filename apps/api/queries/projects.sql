@@ -131,3 +131,8 @@ WHERE p.org_id = sqlc.arg('org_id') AND p.id = (
         WHEN 'dns'    THEN (SELECT m.project_id FROM dns_monitors m    WHERE m.id = sqlc.arg('monitor_id') AND m.org_id = sqlc.arg('org_id'))
     END
 );
+
+-- name: GetProjectByName :one
+-- A project by its name, ignoring case, as idx_projects_org_name compares
+-- names; for the MCP server's create tools (PRD mcp-server).
+SELECT * FROM projects WHERE org_id = $1 AND lower(name) = lower(sqlc.arg('name'));

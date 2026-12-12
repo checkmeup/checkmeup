@@ -42,6 +42,9 @@ const maxProjectNameLen = 100
 // plan allows (billing.planLimits' Enterprise MonitorTotal).
 const maxProjectMonitors = 1000
 
+var errTooManyProjects = &requestError{status: http.StatusConflict, code: "too_many_projects",
+	message: "too many projects — delete one before creating more"}
+
 type projectRequest struct {
 	Name string `json:"name"`
 }
@@ -166,9 +169,7 @@ func (h *ProjectHandler) CreateProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if count >= maxProjects {
-		respond.Error(w, http.StatusConflict,
-			"too many projects — delete one before creating more",
-			"too_many_projects")
+		respondRequestError(w, errTooManyProjects)
 		return
 	}
 
@@ -406,6 +407,47 @@ func parseProjectID(p optionalProjectID) (pgtype.UUID, error) {
 		return pgtype.UUID{}, badRequest("invalid projectId")
 	}
 	return pgtype.UUID{Bytes: id, Valid: true}, nil
+}
+
+// newMonitorProjectID returns the project a new monitor goes in: the one
+// named projectName when there is one (resolveProjectByName), else the
+// request's projectId (parseProjectID).
+func (h *MonitorHandler) newMonitorProjectID(ctx context.Context, orgID uuid.UUID, id optionalProjectID, projectName string) (pgtype.UUID, error) {
+	if projectName == "" {
+		return parseProjectID(id)
+	}
+	p, err := resolveProjectByName(ctx, h.queries, orgID, projectName)
+	if err != nil {
+		return pgtype.UUID{}, err
+	}
+	return pgtype.UUID{Bytes: p.ID, Valid: true}, nil
+}
+
+// resolveProjectByName returns orgID's project named name, matched ignoring
+// case as idx_projects_org_name compares names, and creates it when there is
+// none, within the org's cap on projects (ADR limits).
+func resolveProjectByName(ctx context.Context, q *db.Queries, orgID uuid.UUID, name string) (db.Project, error) {
+	if msg := validateProjectName(&name); msg != "" {
+		return db.Project{}, badRequest("project " + msg)
+	}
+	byName := db.GetProjectByNameParams{OrgID: orgID, Name: name}
+	p, err := q.GetProjectByName(ctx, byName)
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return p, err
+	}
+	count, err := q.CountProjects(ctx, orgID)
+	if err != nil {
+		return db.Project{}, err
+	}
+	if count >= maxProjects {
+		return db.Project{}, errTooManyProjects
+	}
+	p, err = q.CreateProject(ctx, db.CreateProjectParams{OrgID: orgID, Name: name})
+	if isProjectNameTaken(err) {
+		// Another request created it since the lookup: use theirs.
+		return q.GetProjectByName(ctx, byName)
+	}
+	return p, err
 }
 
 // errProjectRefused answers a monitor write that failed because its project

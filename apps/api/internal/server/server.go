@@ -129,6 +129,7 @@ func (s *Server) buildRouter() *chi.Mux {
 	apiKeys := handler.NewAPIKeyHandler(s.db)
 	stats := handler.NewStatsHandler(s.db)
 	tools := handler.NewToolsHandler(rdap.NewClient(), whois.NewClient())
+	mcpServer := handler.NewMCPHandler(s.cfg, s.db, s.version)
 
 	// Public status page — registered before SPA catch-all so Go handles it
 	r.With(httprate.LimitBy(300, time.Minute, clientIPKey)).Get("/status/{slug}", statusPublic.ServeHTTP)
@@ -377,6 +378,14 @@ func (s *Server) buildRouter() *chi.Mux {
 			r.Get("/monitors/port/{id}/status", monitors.GetPortStatus)
 			r.Get("/monitors/dns/{id}/status", monitors.GetDNSStatus)
 		})
+
+		// The MCP server (PRD mcp-server): the same X-API-Key auth as the public
+		// API and its own limit per key (ADR limits). Every MCP message is a
+		// POST, so a key's scope is checked per tool, not here (ADR auth).
+		r.With(
+			apimiddleware.RequireAPIKey(db.New(s.db)),
+			httprate.LimitBy(60, time.Minute, apiKeyRateKey, httprate.WithLimitHandler(apiKeyRateLimited)),
+		).Handle("/mcp", mcpServer)
 	})
 
 	return r
@@ -474,6 +483,12 @@ func apiKeyRateKey(r *http.Request) (string, error) {
 		return "", errors.New("no API key in request")
 	}
 	return key, nil
+}
+
+// apiKeyRateLimited answers a key over its limit in ADR api's error format;
+// httprate has set Retry-After by the time it runs.
+func apiKeyRateLimited(w http.ResponseWriter, _ *http.Request) {
+	respond.Error(w, http.StatusTooManyRequests, "too many requests on this API key — try again later", "rate_limited")
 }
 
 func suggestionRateLimited(w http.ResponseWriter, r *http.Request) {

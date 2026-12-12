@@ -258,6 +258,10 @@ type createCronMonitorRequest struct {
 	MaxDurationMins      *int32            `json:"maxDurationMins"`
 	ChannelIDs           []string          `json:"channelIds"`
 	ProjectID            optionalProjectID `json:"projectId,omitzero"`
+	// ProjectName puts the monitor in the org's Project of that name, found
+	// ignoring case or created: the MCP server's create tools name a Project,
+	// the app sends projectId.
+	ProjectName string `json:"-"`
 }
 
 // CreateCronMonitor POST /api/v1/monitors/cron
@@ -303,7 +307,7 @@ func (h *MonitorHandler) createCronMonitor(ctx context.Context, orgID uuid.UUID,
 	}
 	token := hex.EncodeToString(tokenBytes)
 
-	projectID, err := parseProjectID(req.ProjectID)
+	projectID, err := h.newMonitorProjectID(ctx, orgID, req.ProjectID, req.ProjectName)
 	if err != nil {
 		return db.CronMonitor{}, err
 	}

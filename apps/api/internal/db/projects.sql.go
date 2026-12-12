@@ -374,6 +374,30 @@ func (q *Queries) GetProject(ctx context.Context, arg GetProjectParams) (Project
 	return i, err
 }
 
+const getProjectByName = `-- name: GetProjectByName :one
+SELECT id, org_id, name, created_at, updated_at FROM projects WHERE org_id = $1 AND lower(name) = lower($2)
+`
+
+type GetProjectByNameParams struct {
+	OrgID uuid.UUID `json:"org_id"`
+	Name  string    `json:"name"`
+}
+
+// A project by its name, ignoring case, as idx_projects_org_name compares
+// names; for the MCP server's create tools (PRD mcp-server).
+func (q *Queries) GetProjectByName(ctx context.Context, arg GetProjectByNameParams) (Project, error) {
+	row := q.db.QueryRow(ctx, getProjectByName, arg.OrgID, arg.Name)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.OrgID,
+		&i.Name,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const listProjects = `-- name: ListProjects :many
 SELECT p.id, p.org_id, p.name, p.created_at, p.updated_at, (
     (SELECT COUNT(*) FROM cron_monitors   m WHERE m.org_id = p.org_id AND m.project_id = p.id) +

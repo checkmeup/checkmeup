@@ -920,6 +920,75 @@ func TestRoutes_PublicAPIIsRateLimitedPerKey(t *testing.T) {
 	})
 }
 
+// mcpToolsList is an MCP client's tools/call-free first request: list the tools.
+func mcpToolsList(srv *Server, ip, key string) *httptest.ResponseRecorder {
+	header := http.Header{
+		"Content-Type": {"application/json"},
+		"Accept":       {"application/json, text/event-stream"},
+	}
+	if key != "" {
+		header.Set("X-API-Key", key)
+	}
+	return serve(srv, http.MethodPost, "/api/v1/mcp", ip,
+		strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`), header)
+}
+
+func TestRoutes_MCPRequiresAValidKey(t *testing.T) {
+	srv, pool := testServer(t, nil)
+	revoked := seedServerAPIKey(t, pool)
+	if _, err := pool.Exec(context.Background(), `UPDATE api_keys SET revoked_at = NOW() WHERE key_hash = encode(sha256($1::bytea), 'hex')`, revoked); err != nil {
+		t.Fatalf("revoke key: %v", err)
+	}
+
+	cases := []struct{ name, key, code string }{
+		{"no key", "", "unauthenticated"},
+		{"an invalid key", "cmu_live_does-not-exist", "invalid_api_key"},
+		{"a revoked key", revoked, "invalid_api_key"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			w := mcpToolsList(srv, "198.51.100.7", tc.key)
+			if w.Code != http.StatusUnauthorized {
+				t.Fatalf("status = %d, want 401: %s", w.Code, w.Body.String())
+			}
+			var body map[string]string
+			if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || body["code"] != tc.code {
+				t.Fatalf("body = %s, want ADR api's error with code %s", w.Body.String(), tc.code)
+			}
+		})
+	}
+	t.Run("a valid key lists the tools", func(t *testing.T) {
+		w := mcpToolsList(srv, "198.51.100.7", seedServerAPIKey(t, pool))
+		if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"create_uptime_monitor"`) {
+			t.Fatalf("status = %d, body = %s, want 200 listing the tools", w.Code, w.Body.String())
+		}
+	})
+}
+
+func TestRoutes_MCPIsRateLimitedPerKey(t *testing.T) {
+	srv, pool := testServer(t, nil)
+	keyA, keyB := seedServerAPIKey(t, pool), seedServerAPIKey(t, pool)
+
+	t.Run("a 61st request in a minute on one key gets 429 with Retry-After", func(t *testing.T) {
+		// Requests rotate IPs: the limit follows the key, not the address.
+		i := 0
+		assertLimitedAfter(t, 60, func() *httptest.ResponseRecorder {
+			i++
+			return mcpToolsList(srv, fmt.Sprintf("198.51.100.%d", i), keyA)
+		})
+		w := mcpToolsList(srv, "198.51.100.200", keyA)
+		var body map[string]string
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || body["code"] != "rate_limited" {
+			t.Fatalf("429 body = %s, want ADR api's error with code rate_limited", w.Body.String())
+		}
+	})
+	t.Run("another key has its own limit", func(t *testing.T) {
+		if w := mcpToolsList(srv, "198.51.100.1", keyB); w.Code == http.StatusTooManyRequests {
+			t.Fatal("got 429 on a fresh key")
+		}
+	})
+}
+
 func TestRoutes_PingsAreRateLimitedPerToken(t *testing.T) {
 	srv, _ := testServer(t, nil)
 	token := uuid.NewString()

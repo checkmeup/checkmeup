@@ -111,6 +111,10 @@ type createDomainMonitorRequest struct {
 	ProjectID  optionalProjectID `json:"projectId,omitzero"`
 	// Left out: the type's default.
 	ExpiryThresholds []int32 `json:"expiryThresholds"`
+	// ProjectName puts the monitor in the org's Project of that name, found
+	// ignoring case or created: the MCP server's create tools name a Project,
+	// the app sends projectId.
+	ProjectName string `json:"-"`
 }
 
 // CreateDomainMonitor POST /api/v1/monitors/domain
@@ -164,7 +168,7 @@ func (h *MonitorHandler) createDomainMonitor(ctx context.Context, orgID uuid.UUI
 		return db.DomainMonitor{}, err
 	}
 
-	projectID, err := parseProjectID(req.ProjectID)
+	projectID, err := h.newMonitorProjectID(ctx, orgID, req.ProjectID, req.ProjectName)
 	if err != nil {
 		return db.DomainMonitor{}, err
 	}

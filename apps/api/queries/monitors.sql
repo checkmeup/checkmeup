@@ -221,3 +221,25 @@ WHERE cron_runs.completed_at IS NULL
 
 -- name: DeleteOldCronRuns :exec
 DELETE FROM cron_runs WHERE started_at < NOW() - INTERVAL '30 days';
+
+-- name: ListOrgMonitorSummaries :many
+-- Every monitor of the org, of all six types, with its project's name, for
+-- the MCP server's list_monitors (PRD mcp-server). Capped at 1000, the most
+-- monitors any plan allows.
+SELECT m.id, m.name, m.type, m.status, p.name AS project_name
+FROM (
+    SELECT id, name, 'cron'::text AS type, status::text AS status, project_id, org_id, created_at FROM cron_monitors WHERE org_id = sqlc.arg('org_id')::uuid
+    UNION ALL
+    SELECT id, name, 'uptime'::text, status::text, project_id, org_id, created_at FROM uptime_monitors WHERE org_id = sqlc.arg('org_id')::uuid
+    UNION ALL
+    SELECT id, name, 'ssl'::text, status::text, project_id, org_id, created_at FROM ssl_monitors WHERE org_id = sqlc.arg('org_id')::uuid
+    UNION ALL
+    SELECT id, name, 'domain'::text, status::text, project_id, org_id, created_at FROM domain_monitors WHERE org_id = sqlc.arg('org_id')::uuid
+    UNION ALL
+    SELECT id, name, 'port'::text, status::text, project_id, org_id, created_at FROM port_monitors WHERE org_id = sqlc.arg('org_id')::uuid
+    UNION ALL
+    SELECT id, name, 'dns'::text, status::text, project_id, org_id, created_at FROM dns_monitors WHERE org_id = sqlc.arg('org_id')::uuid
+) m
+LEFT JOIN projects p ON p.id = m.project_id AND p.org_id = m.org_id
+ORDER BY m.created_at, m.id
+LIMIT 1000;
