@@ -3,7 +3,20 @@
   "name": "net.checkmeup/checkmeup",
   "title": "Checkmeup",
   "description": "List, read and create cron, uptime, SSL and domain monitors in Checkmeup",
-  "version": "1.82.0",
+  "version": "1.83.0",
+  "websiteUrl": "https://checkmeup.net/docs#mcp",
+  "icons": [
+    {
+      "src": "https://checkmeup.net/img/icon-256.png",
+      "mimeType": "image/png",
+      "sizes": ["256x256"]
+    },
+    {
+      "src": "https://checkmeup.net/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/checkmeup/checkmeup",
     "source": "github"
