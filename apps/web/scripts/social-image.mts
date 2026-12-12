@@ -19,10 +19,11 @@ const TITLE_SIZES = [72, 66, 60, 54, 48]
 const LOGO_HEIGHT = 44
 const LOGO_TILE_INSET = 9
 // public/img/logo-dark.svg is 276 units high: its mark the first 276 wide,
-// its wordmark from 300 to the end at 1686.
+// its wordmark from 336 to the end at 1722.
 const LOGO_UNITS = 276
-const WORDMARK_FROM = 300
-const WORDMARK_UNITS = 1686 - WORDMARK_FROM
+const LOGO_WIDTH = 1722
+const WORDMARK_FROM = 336
+const WORDMARK_UNITS = LOGO_WIDTH - WORDMARK_FROM
 
 // The label above the title: what kind of page a shared link opens.
 export function socialImageLabel(path: string): string | null {
@@ -187,7 +188,7 @@ export function checkStrip(
 }
 
 // public/img/logo-dark.svg, whole or a part of it cropped by the viewBox.
-function logoSvg(from = 0, units = 1686): string {
+function logoSvg(from = 0, units = LOGO_WIDTH): string {
   // A path fixed in this script, not input.
   // eslint-disable-next-line security/detect-non-literal-fs-filename
   const logo = readFileSync(new URL('../public/img/logo-dark.svg', import.meta.url), 'utf-8')
