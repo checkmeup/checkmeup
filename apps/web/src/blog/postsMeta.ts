@@ -15,6 +15,18 @@ export interface BlogPostMetaEntry extends BlogPostMeta {
 
 export const postsMeta: BlogPostMetaEntry[] = [
   {
+    file: 'mcp-server-monitoring-guide',
+    slug: 'mcp-server-monitoring-guide',
+    kind: 'article',
+    title: 'MCP Monitoring: Add Monitors From Your Editor',
+    date: 'December 12, 2026',
+    readTime: '5 min read',
+    excerpt:
+      "Monitors often go unmade because creating one means leaving the editor at the moment you write the job. An MCP server lets Cursor or Claude Code create the monitor and wire up its ping for you. What it can't do is know your job's real schedule and runtime, so the first ping is still yours to check.",
+    description:
+      'Create cron, uptime, SSL and domain monitors from Cursor or Claude Code with an MCP server: setup, a prompt that works, and what it can get wrong.',
+  },
+  {
     file: 'github-actions-cron-monitoring-guide',
     slug: 'github-actions-cron-monitoring-guide',
     kind: 'article',
