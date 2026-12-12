@@ -340,6 +340,9 @@ describe('HomeView', () => {
     expect(wrapper.find('[data-testid="founder-checks"]').text()).toBe(
       '28,396 checks in the last 30 days',
     )
+    expect(wrapper.text()).toContain(
+      'one Go service, PostgreSQL and one server, with every check it runs counted on this page.',
+    )
   })
 
   it("leaves the founder's counter out while the checks are too few to show", async () => {
@@ -360,6 +363,9 @@ describe('HomeView', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="founder-checks"]').exists()).toBe(false)
+    // The sentence promises the counter, so it goes with it.
+    expect(wrapper.text()).toContain('one Go service, PostgreSQL and one server.')
+    expect(wrapper.text()).not.toContain('counted on this page')
   })
 
   it('asks for the platform totals once, though the hero and the founder card both show them', async () => {

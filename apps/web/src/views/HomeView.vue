@@ -343,8 +343,10 @@ useHead({
             <p class="text-[1.0625rem] leading-[1.6] text-[var(--text)]">
               I'm Andrew Molyuk. I spent eight years as CTO of Vidcrunch, where our systems
               handled about 23 billion events a day. Checkmeup is the small, boring tool I wanted
-              for my own cron jobs and sites: one Go service, PostgreSQL and one server, with every
-              check it runs counted on this page.
+              for my own cron jobs and sites: one Go service, PostgreSQL and one server<template
+                v-if="checks"
+                >, with every check it runs counted on this page</template
+              >.
             </p>
             <p class="text-[1.0625rem] leading-[1.6] text-[var(--text)]">
               The code is public on GitHub and licensed for self-hosting, with every architecture
