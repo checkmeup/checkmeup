@@ -393,29 +393,36 @@ func (o *optionalProjectID) UnmarshalJSON(b []byte) error {
 }
 
 // parseProjectID reads a request's projectId for the monitor's create or
-// update query, responding 400 for a malformed one and returning false. The
-// result is NULL when the request takes the monitor out of its project.
-// Whether the project exists in the monitor's org is the foreign key's call,
-// in the same write (respondProjectRefused).
-func parseProjectID(w http.ResponseWriter, p optionalProjectID) (pgtype.UUID, bool) {
+// update query, a 400 for a malformed one. The result is NULL when the
+// request takes the monitor out of its project. Whether the project exists in
+// the monitor's org is the foreign key's call, in the same write
+// (projectRefused).
+func parseProjectID(p optionalProjectID) (pgtype.UUID, error) {
 	if !p.Set || p.Value == nil || *p.Value == "" {
-		return pgtype.UUID{}, true
+		return pgtype.UUID{}, nil
 	}
 	id, err := uuid.Parse(*p.Value)
 	if err != nil {
-		respond.Error(w, http.StatusBadRequest, "invalid projectId", "bad_request")
-		return pgtype.UUID{}, false
+		return pgtype.UUID{}, badRequest("invalid projectId")
 	}
-	return pgtype.UUID{Bytes: id, Valid: true}, true
+	return pgtype.UUID{Bytes: id, Valid: true}, nil
 }
 
-// respondProjectRefused answers 400 when a monitor write failed because its
-// project isn't one of the org's — the (project_id, org_id) foreign key
-// (ADR projects) — and reports whether it responded. Nothing was written.
-func respondProjectRefused(w http.ResponseWriter, err error) bool {
+// errProjectRefused answers a monitor write that failed because its project
+// isn't one of the org's — the (project_id, org_id) foreign key
+// (ADR projects). Nothing was written.
+var errProjectRefused = badRequest("project not found")
+
+func isProjectRefused(err error) bool {
 	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == "23503" && strings.HasSuffix(pgErr.ConstraintName, "_project_fk") {
-		respond.Error(w, http.StatusBadRequest, "project not found", "bad_request")
+	return errors.As(err, &pgErr) && pgErr.Code == "23503" && strings.HasSuffix(pgErr.ConstraintName, "_project_fk")
+}
+
+// respondProjectRefused answers errProjectRefused when isProjectRefused(err),
+// and reports whether it responded.
+func respondProjectRefused(w http.ResponseWriter, err error) bool {
+	if isProjectRefused(err) {
+		respondRequestError(w, errProjectRefused)
 		return true
 	}
 	return false

@@ -1,10 +1,7 @@
 package handler
 
 import (
-	"net/http"
 	"slices"
-
-	"github.com/checkmeup/checkmeup/internal/respond"
 )
 
 // expiryThresholdPresets are the warning thresholds an SSL or domain monitor
@@ -20,17 +17,15 @@ var (
 )
 
 // parseExpiryThresholds returns the thresholds a request sent, or def when it
-// sent none; ok is false once it has answered 400 for thresholds that aren't
-// a preset.
-func parseExpiryThresholds(w http.ResponseWriter, sent, def []int32) (thresholds []int32, ok bool) {
+// sent none, and a 400 for thresholds that aren't a preset.
+func parseExpiryThresholds(sent, def []int32) ([]int32, error) {
 	if sent == nil {
-		return def, true
+		return def, nil
 	}
 	for _, p := range expiryThresholdPresets {
 		if slices.Equal(sent, p) {
-			return sent, true
+			return sent, nil
 		}
 	}
-	respond.Error(w, http.StatusBadRequest, "expiry thresholds must be one of: 30, 14 and 7; 14, 7 and 3; 7, 3 and 1 days", "bad_request")
-	return nil, false
+	return nil, badRequest("expiry thresholds must be one of: 30, 14 and 7; 14, 7 and 3; 7, 3 and 1 days")
 }

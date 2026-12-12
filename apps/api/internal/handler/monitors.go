@@ -194,19 +194,16 @@ func (h *MonitorHandler) loadNotificationChannelIDs(ctx context.Context, monitor
 }
 
 // validateCronMonitorRequest validates and normalizes the fields shared by
-// create and update requests, responding with the first validation failure
-// and returning false — same "respond internally, return ok" idiom as
-// validateUptimeMonitorRequest.
-func validateCronMonitorRequest(w http.ResponseWriter, name, schedule *string, gracePeriodMins, maxAlertsPerIncident *int32, maxDurationMins *int32) bool {
+// create and update requests, returning the first validation failure as a
+// 400 — same idiom as validateUptimeMonitorRequest.
+func validateCronMonitorRequest(name, schedule *string, gracePeriodMins, maxAlertsPerIncident *int32, maxDurationMins *int32) error {
 	*name = strings.TrimSpace(*name)
 	*schedule = strings.TrimSpace(*schedule)
 	if *name == "" {
-		respond.Error(w, http.StatusBadRequest, "name is required", "bad_request")
-		return false
+		return badRequest("name is required")
 	}
 	if err := validateSchedule(*schedule); err != nil {
-		respond.Error(w, http.StatusBadRequest, err.Error(), "bad_request")
-		return false
+		return badRequest(err.Error())
 	}
 	if *gracePeriodMins < 1 {
 		*gracePeriodMins = 5
@@ -217,10 +214,9 @@ func validateCronMonitorRequest(w http.ResponseWriter, name, schedule *string, g
 	// Unset (nil) means zombie detection is inactive (PRD zombie-job-detection) — only a
 	// provided-but-non-positive value is rejected, distinct from "disabled".
 	if maxDurationMins != nil && *maxDurationMins <= 0 {
-		respond.Error(w, http.StatusBadRequest, "maxDurationMins must be positive", "bad_request")
-		return false
+		return badRequest("maxDurationMins must be positive")
 	}
-	return true
+	return nil
 }
 
 // int32PtrToPgInt4 converts a nullable request field to sqlc's nullable
@@ -278,25 +274,40 @@ func (h *MonitorHandler) CreateCronMonitor(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if !validateCronMonitorRequest(w, &req.Name, &req.Schedule, &req.GracePeriodMins, &req.MaxAlertsPerIncident, req.MaxDurationMins) {
+	monitor, err := h.createCronMonitor(r.Context(), orgID, req)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
-	if !h.allowNewMonitor(w, r, orgID, "cron_monitor") {
-		return
+
+	resp := h.monitorToResponse(monitor)
+	resp.ChannelIDs = h.loadNotificationChannelIDs(r.Context(), "cron", monitor.ID)
+	respond.JSON(w, http.StatusCreated, resp)
+}
+
+// createCronMonitor creates a cron monitor in orgID with the checks every
+// way of creating one shares: the request's validation, the plan's monitor
+// limit, the project and the default notification channels. Its error is a
+// requestError for anything the request or the plan refuses.
+func (h *MonitorHandler) createCronMonitor(ctx context.Context, orgID uuid.UUID, req createCronMonitorRequest) (db.CronMonitor, error) {
+	if err := validateCronMonitorRequest(&req.Name, &req.Schedule, &req.GracePeriodMins, &req.MaxAlertsPerIncident, req.MaxDurationMins); err != nil {
+		return db.CronMonitor{}, err
+	}
+	if err := h.allowNewMonitor(ctx, orgID, "cron_monitor"); err != nil {
+		return db.CronMonitor{}, err
 	}
 
 	tokenBytes := make([]byte, 16)
 	if _, err := rand.Read(tokenBytes); err != nil {
-		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")
-		return
+		return db.CronMonitor{}, err
 	}
 	token := hex.EncodeToString(tokenBytes)
 
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
-		return
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		return db.CronMonitor{}, err
 	}
-	monitor, err := h.queries.CreateCronMonitor(r.Context(), db.CreateCronMonitorParams{
+	monitor, err := h.queries.CreateCronMonitor(ctx, db.CreateCronMonitorParams{
 		ProjectID:            projectID,
 		OrgID:                orgID,
 		Name:                 req.Name,
@@ -307,21 +318,16 @@ func (h *MonitorHandler) CreateCronMonitor(w http.ResponseWriter, r *http.Reques
 		AlertAfterNFailures:  req.AlertAfterNFailures,
 		MaxDurationMins:      int32PtrToPgInt4(req.MaxDurationMins),
 	})
-	if respondProjectRefused(w, err) {
-		return
+	if isProjectRefused(err) {
+		return db.CronMonitor{}, errProjectRefused
 	}
 	if err != nil {
-		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")
-		return
+		return db.CronMonitor{}, err
 	}
-	if err := h.applyMonitorNotificationChannels(r.Context(), orgID, "cron", monitor.ID, req.ChannelIDs); err != nil {
-		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")
-		return
+	if err := h.applyMonitorNotificationChannels(ctx, orgID, "cron", monitor.ID, req.ChannelIDs); err != nil {
+		return db.CronMonitor{}, err
 	}
-
-	resp := h.monitorToResponse(monitor)
-	resp.ChannelIDs = h.loadNotificationChannelIDs(r.Context(), "cron", monitor.ID)
-	respond.JSON(w, http.StatusCreated, resp)
+	return monitor, nil
 }
 
 // GetCronMonitor GET /api/v1/monitors/cron/{id}
@@ -448,12 +454,14 @@ func (h *MonitorHandler) UpdateCronMonitor(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if !validateCronMonitorRequest(w, &req.Name, &req.Schedule, &req.GracePeriodMins, &req.MaxAlertsPerIncident, req.MaxDurationMins) {
+	if err := validateCronMonitorRequest(&req.Name, &req.Schedule, &req.GracePeriodMins, &req.MaxAlertsPerIncident, req.MaxDurationMins); err != nil {
+		respondRequestError(w, err)
 		return
 	}
 
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	monitor, err := h.queries.UpdateCronMonitor(r.Context(), db.UpdateCronMonitorParams{
@@ -508,7 +516,8 @@ func (h *MonitorHandler) ResumeCronMonitor(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	if !h.allowResume(w, r, orgID) {
+	if err := h.allowResume(r.Context(), orgID); err != nil {
+		respondRequestError(w, err)
 		return
 	}
 

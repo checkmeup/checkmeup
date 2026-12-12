@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/checkmeup/checkmeup/internal/db"
 	apimiddleware "github.com/checkmeup/checkmeup/internal/middleware"
@@ -41,202 +43,167 @@ func publicMonitorIDs(w http.ResponseWriter, r *http.Request) (uuid.UUID, uuid.U
 	return orgID, monitorID, true
 }
 
-// GetCronStatus handles GET /api/v1/public/monitors/cron/{id}/status.
-func (h *MonitorHandler) GetCronStatus(w http.ResponseWriter, r *http.Request) {
+// errMonitorNotFound answers a monitor id that isn't one of the org's.
+var errMonitorNotFound = &requestError{status: http.StatusNotFound, code: "not_found", message: "monitor not found"}
+
+// monitorStatusReaders read one monitor of each type as its public status,
+// pgx.ErrNoRows when the org has no such monitor.
+var monitorStatusReaders = map[string]func(h *MonitorHandler, ctx context.Context, orgID, id uuid.UUID) (monitorStatusResponse, error){
+	"cron":   (*MonitorHandler).cronStatus,
+	"uptime": (*MonitorHandler).uptimeStatus,
+	"ssl":    (*MonitorHandler).sslStatus,
+	"domain": (*MonitorHandler).domainStatus,
+	"port":   (*MonitorHandler).portStatus,
+	"dns":    (*MonitorHandler).dnsStatus,
+}
+
+// monitorStatus reads the public status of orgID's monitor of type
+// monitorType: a 400 for an unknown type, errMonitorNotFound when the org has
+// no such monitor. The public API's status endpoints and the MCP server's
+// get_monitor tool both answer with it.
+func (h *MonitorHandler) monitorStatus(ctx context.Context, orgID uuid.UUID, monitorType string, id uuid.UUID) (monitorStatusResponse, error) {
+	read, ok := monitorStatusReaders[monitorType]
+	if !ok {
+		return monitorStatusResponse{}, badRequest("invalid monitor type: " + monitorType)
+	}
+	resp, err := read(h, ctx, orgID, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return monitorStatusResponse{}, errMonitorNotFound
+	}
+	return resp, err
+}
+
+// serveMonitorStatus answers GET /api/v1/public/monitors/{type}/{id}/status.
+func (h *MonitorHandler) serveMonitorStatus(w http.ResponseWriter, r *http.Request, monitorType string) {
 	orgID, monitorID, ok := publicMonitorIDs(w, r)
 	if !ok {
 		return
 	}
-
-	monitor, err := h.queries.GetCronMonitor(r.Context(), db.GetCronMonitorParams{ID: monitorID, OrgID: orgID})
+	resp, err := h.monitorStatus(r.Context(), orgID, monitorType, monitorID)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			respond.Error(w, http.StatusNotFound, "monitor not found", "not_found")
-			return
-		}
-		respond.InternalError(w)
+		respondRequestError(w, err)
 		return
 	}
+	respond.JSON(w, http.StatusOK, resp)
+}
 
+// GetCronStatus handles GET /api/v1/public/monitors/cron/{id}/status.
+func (h *MonitorHandler) GetCronStatus(w http.ResponseWriter, r *http.Request) {
+	h.serveMonitorStatus(w, r, "cron")
+}
+
+// GetUptimeStatus handles GET /api/v1/public/monitors/uptime/{id}/status.
+func (h *MonitorHandler) GetUptimeStatus(w http.ResponseWriter, r *http.Request) {
+	h.serveMonitorStatus(w, r, "uptime")
+}
+
+// GetPortStatus handles GET /api/v1/public/monitors/port/{id}/status.
+func (h *MonitorHandler) GetPortStatus(w http.ResponseWriter, r *http.Request) {
+	h.serveMonitorStatus(w, r, "port")
+}
+
+// GetDNSStatus handles GET /api/v1/public/monitors/dns/{id}/status.
+func (h *MonitorHandler) GetDNSStatus(w http.ResponseWriter, r *http.Request) {
+	h.serveMonitorStatus(w, r, "dns")
+}
+
+// GetSSLStatus handles GET /api/v1/public/monitors/ssl/{id}/status.
+func (h *MonitorHandler) GetSSLStatus(w http.ResponseWriter, r *http.Request) {
+	h.serveMonitorStatus(w, r, "ssl")
+}
+
+// GetDomainStatus handles GET /api/v1/public/monitors/domain/{id}/status.
+func (h *MonitorHandler) GetDomainStatus(w http.ResponseWriter, r *http.Request) {
+	h.serveMonitorStatus(w, r, "domain")
+}
+
+func formatTimestamp(t pgtype.Timestamptz) *string {
+	if !t.Valid {
+		return nil
+	}
+	s := t.Time.UTC().Format("2006-01-02T15:04:05Z")
+	return &s
+}
+
+// withExpiry adds an SSL or domain monitor's expiry to its status.
+func withExpiry(resp monitorStatusResponse, expiresAt pgtype.Timestamptz) monitorStatusResponse {
+	if expiresAt.Valid {
+		resp.ExpiresAt = formatTimestamp(expiresAt)
+		days := int(time.Until(expiresAt.Time).Hours() / 24)
+		resp.DaysUntilExpiry = &days
+	}
+	return resp
+}
+
+func (h *MonitorHandler) cronStatus(ctx context.Context, orgID, id uuid.UUID) (monitorStatusResponse, error) {
+	m, err := h.queries.GetCronMonitor(ctx, db.GetCronMonitorParams{ID: id, OrgID: orgID})
+	if err != nil {
+		return monitorStatusResponse{}, err
+	}
 	resp := monitorStatusResponse{
-		ID:     monitor.ID.String(),
-		Name:   monitor.Name,
-		Type:   "cron",
-		Status: string(monitor.Status),
+		ID: m.ID.String(), Name: m.Name, Type: "cron", Status: string(m.Status),
+		LastCheckedAt: formatTimestamp(m.LastPingAt),
 	}
-	if monitor.LastPingAt.Valid {
-		t := monitor.LastPingAt.Time.UTC().Format("2006-01-02T15:04:05Z")
-		resp.LastCheckedAt = &t
-	}
-
-	if ping, err := h.queries.GetLatestCronPing(r.Context(), monitorID); err == nil && len(ping.Metadata) > 0 {
+	if ping, err := h.queries.GetLatestCronPing(ctx, id); err == nil && len(ping.Metadata) > 0 {
 		meta := map[string]string{}
 		if json.Unmarshal(ping.Metadata, &meta) == nil {
 			resp.LastPingMetadata = meta
 		}
 	}
-
-	respond.JSON(w, http.StatusOK, resp)
+	return resp, nil
 }
 
-// GetUptimeStatus handles GET /api/v1/public/monitors/uptime/{id}/status.
-func (h *MonitorHandler) GetUptimeStatus(w http.ResponseWriter, r *http.Request) {
-	orgID, monitorID, ok := publicMonitorIDs(w, r)
-	if !ok {
-		return
-	}
-
-	monitor, err := h.queries.GetUptimeMonitor(r.Context(), db.GetUptimeMonitorParams{ID: monitorID, OrgID: orgID})
+func (h *MonitorHandler) uptimeStatus(ctx context.Context, orgID, id uuid.UUID) (monitorStatusResponse, error) {
+	m, err := h.queries.GetUptimeMonitor(ctx, db.GetUptimeMonitorParams{ID: id, OrgID: orgID})
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			respond.Error(w, http.StatusNotFound, "monitor not found", "not_found")
-			return
-		}
-		respond.InternalError(w)
-		return
+		return monitorStatusResponse{}, err
 	}
-
-	resp := monitorStatusResponse{
-		ID:     monitor.ID.String(),
-		Name:   monitor.Name,
-		Type:   "uptime",
-		Status: string(monitor.Status),
-	}
-	if monitor.LastCheckedAt.Valid {
-		t := monitor.LastCheckedAt.Time.UTC().Format("2006-01-02T15:04:05Z")
-		resp.LastCheckedAt = &t
-	}
-	respond.JSON(w, http.StatusOK, resp)
+	return monitorStatusResponse{
+		ID: m.ID.String(), Name: m.Name, Type: "uptime", Status: string(m.Status),
+		LastCheckedAt: formatTimestamp(m.LastCheckedAt),
+	}, nil
 }
 
-// GetPortStatus handles GET /api/v1/public/monitors/port/{id}/status.
-func (h *MonitorHandler) GetPortStatus(w http.ResponseWriter, r *http.Request) {
-	orgID, monitorID, ok := publicMonitorIDs(w, r)
-	if !ok {
-		return
-	}
-
-	monitor, err := h.queries.GetPortMonitor(r.Context(), db.GetPortMonitorParams{ID: monitorID, OrgID: orgID})
+func (h *MonitorHandler) portStatus(ctx context.Context, orgID, id uuid.UUID) (monitorStatusResponse, error) {
+	m, err := h.queries.GetPortMonitor(ctx, db.GetPortMonitorParams{ID: id, OrgID: orgID})
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			respond.Error(w, http.StatusNotFound, "monitor not found", "not_found")
-			return
-		}
-		respond.InternalError(w)
-		return
+		return monitorStatusResponse{}, err
 	}
-
-	resp := monitorStatusResponse{
-		ID:     monitor.ID.String(),
-		Name:   monitor.Name,
-		Type:   "port",
-		Status: string(monitor.Status),
-	}
-	if monitor.LastCheckedAt.Valid {
-		t := monitor.LastCheckedAt.Time.UTC().Format("2006-01-02T15:04:05Z")
-		resp.LastCheckedAt = &t
-	}
-	respond.JSON(w, http.StatusOK, resp)
+	return monitorStatusResponse{
+		ID: m.ID.String(), Name: m.Name, Type: "port", Status: string(m.Status),
+		LastCheckedAt: formatTimestamp(m.LastCheckedAt),
+	}, nil
 }
 
-// GetDNSStatus handles GET /api/v1/public/monitors/dns/{id}/status.
-func (h *MonitorHandler) GetDNSStatus(w http.ResponseWriter, r *http.Request) {
-	orgID, monitorID, ok := publicMonitorIDs(w, r)
-	if !ok {
-		return
-	}
-
-	monitor, err := h.queries.GetDNSMonitor(r.Context(), db.GetDNSMonitorParams{ID: monitorID, OrgID: orgID})
+func (h *MonitorHandler) dnsStatus(ctx context.Context, orgID, id uuid.UUID) (monitorStatusResponse, error) {
+	m, err := h.queries.GetDNSMonitor(ctx, db.GetDNSMonitorParams{ID: id, OrgID: orgID})
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			respond.Error(w, http.StatusNotFound, "monitor not found", "not_found")
-			return
-		}
-		respond.InternalError(w)
-		return
+		return monitorStatusResponse{}, err
 	}
-
-	resp := monitorStatusResponse{
-		ID:     monitor.ID.String(),
-		Name:   monitor.Name,
-		Type:   "dns",
-		Status: string(monitor.Status),
-	}
-	if monitor.LastCheckedAt.Valid {
-		t := monitor.LastCheckedAt.Time.UTC().Format("2006-01-02T15:04:05Z")
-		resp.LastCheckedAt = &t
-	}
-	respond.JSON(w, http.StatusOK, resp)
+	return monitorStatusResponse{
+		ID: m.ID.String(), Name: m.Name, Type: "dns", Status: string(m.Status),
+		LastCheckedAt: formatTimestamp(m.LastCheckedAt),
+	}, nil
 }
 
-// GetSSLStatus handles GET /api/v1/public/monitors/ssl/{id}/status.
-func (h *MonitorHandler) GetSSLStatus(w http.ResponseWriter, r *http.Request) {
-	orgID, monitorID, ok := publicMonitorIDs(w, r)
-	if !ok {
-		return
-	}
-
-	monitor, err := h.queries.GetSSLMonitor(r.Context(), db.GetSSLMonitorParams{ID: monitorID, OrgID: orgID})
+func (h *MonitorHandler) sslStatus(ctx context.Context, orgID, id uuid.UUID) (monitorStatusResponse, error) {
+	m, err := h.queries.GetSSLMonitor(ctx, db.GetSSLMonitorParams{ID: id, OrgID: orgID})
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			respond.Error(w, http.StatusNotFound, "monitor not found", "not_found")
-			return
-		}
-		respond.InternalError(w)
-		return
+		return monitorStatusResponse{}, err
 	}
-
-	resp := monitorStatusResponse{
-		ID:     monitor.ID.String(),
-		Name:   monitor.Name,
-		Type:   "ssl",
-		Status: string(monitor.Status),
-	}
-	if monitor.LastCheckedAt.Valid {
-		t := monitor.LastCheckedAt.Time.UTC().Format("2006-01-02T15:04:05Z")
-		resp.LastCheckedAt = &t
-	}
-	if monitor.ExpiresAt.Valid {
-		t := monitor.ExpiresAt.Time.UTC().Format("2006-01-02T15:04:05Z")
-		resp.ExpiresAt = &t
-		days := int(time.Until(monitor.ExpiresAt.Time).Hours() / 24)
-		resp.DaysUntilExpiry = &days
-	}
-	respond.JSON(w, http.StatusOK, resp)
+	return withExpiry(monitorStatusResponse{
+		ID: m.ID.String(), Name: m.Name, Type: "ssl", Status: string(m.Status),
+		LastCheckedAt: formatTimestamp(m.LastCheckedAt),
+	}, m.ExpiresAt), nil
 }
 
-// GetDomainStatus handles GET /api/v1/public/monitors/domain/{id}/status.
-func (h *MonitorHandler) GetDomainStatus(w http.ResponseWriter, r *http.Request) {
-	orgID, monitorID, ok := publicMonitorIDs(w, r)
-	if !ok {
-		return
-	}
-
-	monitor, err := h.queries.GetDomainMonitor(r.Context(), db.GetDomainMonitorParams{ID: monitorID, OrgID: orgID})
+func (h *MonitorHandler) domainStatus(ctx context.Context, orgID, id uuid.UUID) (monitorStatusResponse, error) {
+	m, err := h.queries.GetDomainMonitor(ctx, db.GetDomainMonitorParams{ID: id, OrgID: orgID})
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			respond.Error(w, http.StatusNotFound, "monitor not found", "not_found")
-			return
-		}
-		respond.InternalError(w)
-		return
+		return monitorStatusResponse{}, err
 	}
-
-	resp := monitorStatusResponse{
-		ID:     monitor.ID.String(),
-		Name:   monitor.Name,
-		Type:   "domain",
-		Status: string(monitor.Status),
-	}
-	if monitor.LastCheckedAt.Valid {
-		t := monitor.LastCheckedAt.Time.UTC().Format("2006-01-02T15:04:05Z")
-		resp.LastCheckedAt = &t
-	}
-	if monitor.ExpiresAt.Valid {
-		t := monitor.ExpiresAt.Time.UTC().Format("2006-01-02T15:04:05Z")
-		resp.ExpiresAt = &t
-		days := int(time.Until(monitor.ExpiresAt.Time).Hours() / 24)
-		resp.DaysUntilExpiry = &days
-	}
-	respond.JSON(w, http.StatusOK, resp)
+	return withExpiry(monitorStatusResponse{
+		ID: m.ID.String(), Name: m.Name, Type: "domain", Status: string(m.Status),
+		LastCheckedAt: formatTimestamp(m.LastCheckedAt),
+	}, m.ExpiresAt), nil
 }

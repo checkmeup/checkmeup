@@ -183,50 +183,41 @@ func validateKeyword(raw string) error {
 }
 
 // validateUptimeMonitorRequest validates and normalizes the fields shared by
-// create and update requests, responding with the first validation failure
-// and returning false — same "respond internally, return ok" idiom as
-// monitorIDs.
-func validateUptimeMonitorRequest(w http.ResponseWriter, name *string, url string, keyword *string, jsonAssertions *[]JsonAssertion, maxResponseTimeMs int32, httpMethod string, acceptedStatusCodes []int32) bool {
+// create and update requests, returning the first validation failure as a
+// 400.
+func validateUptimeMonitorRequest(name *string, url string, keyword *string, jsonAssertions *[]JsonAssertion, maxResponseTimeMs int32, httpMethod string, acceptedStatusCodes []int32) error {
 	*name = strings.TrimSpace(*name)
 	if *name == "" {
-		respond.Error(w, http.StatusBadRequest, "name is required", "bad_request")
-		return false
+		return badRequest("name is required")
 	}
 	if err := validateURL(url); err != nil {
-		respond.Error(w, http.StatusBadRequest, err.Error(), "bad_request")
-		return false
+		return badRequest(err.Error())
 	}
 	*keyword = strings.TrimSpace(*keyword)
 	if err := validateKeyword(*keyword); err != nil {
-		respond.Error(w, http.StatusBadRequest, err.Error(), "bad_request")
-		return false
+		return badRequest(err.Error())
 	}
 	if *jsonAssertions == nil {
 		*jsonAssertions = []JsonAssertion{}
 	}
 	if err := validateJsonAssertions(*jsonAssertions); err != nil {
-		respond.Error(w, http.StatusBadRequest, err.Error(), "bad_request")
-		return false
+		return badRequest(err.Error())
 	}
 	if !validHTTPMethods[httpMethod] {
-		respond.Error(w, http.StatusBadRequest, "httpMethod must be one of GET, HEAD, POST", "bad_request")
-		return false
+		return badRequest("httpMethod must be one of GET, HEAD, POST")
 	}
 	if maxResponseTimeMs < 1000 || maxResponseTimeMs > 30000 {
-		respond.Error(w, http.StatusBadRequest, "maxResponseTimeMs must be between 1000 and 30000", "bad_request")
-		return false
+		return badRequest("maxResponseTimeMs must be between 1000 and 30000")
 	}
 	if len(acceptedStatusCodes) == 0 {
-		respond.Error(w, http.StatusBadRequest, "at least one accepted status code is required", "bad_request")
-		return false
+		return badRequest("at least one accepted status code is required")
 	}
 	for _, code := range acceptedStatusCodes {
 		if code < 100 || code > 599 {
-			respond.Error(w, http.StatusBadRequest, "accepted status codes must be between 100 and 599", "bad_request")
-			return false
+			return badRequest("accepted status codes must be between 100 and 599")
 		}
 	}
-	return true
+	return nil
 }
 
 var validHTTPMethods = map[string]bool{
@@ -332,20 +323,35 @@ func (h *MonitorHandler) CreateUptimeMonitor(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	if !validateUptimeMonitorRequest(w, &req.Name, req.URL, &req.Keyword, &req.JsonAssertions, req.MaxResponseTimeMs, req.HttpMethod, req.AcceptedStatusCodes) {
+	monitor, err := h.createUptimeMonitor(r.Context(), orgID, req)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
-	clampedInterval, ok := h.allowNewMonitorEvery(w, r, orgID, "uptime_monitor", req.IntervalMins)
-	if !ok {
-		return
+
+	h.respondUptimeMonitor(w, r, monitor, http.StatusCreated)
+}
+
+// createUptimeMonitor creates an uptime monitor in orgID with the checks
+// every way of creating one shares: the request's validation, the plan's
+// monitor limit and minimum interval, the project and the default
+// notification channels. Its error is a requestError for anything the
+// request or the plan refuses.
+func (h *MonitorHandler) createUptimeMonitor(ctx context.Context, orgID uuid.UUID, req createUptimeMonitorRequest) (db.UptimeMonitor, error) {
+	if err := validateUptimeMonitorRequest(&req.Name, req.URL, &req.Keyword, &req.JsonAssertions, req.MaxResponseTimeMs, req.HttpMethod, req.AcceptedStatusCodes); err != nil {
+		return db.UptimeMonitor{}, err
+	}
+	clampedInterval, err := h.allowNewMonitorEvery(ctx, orgID, "uptime_monitor", req.IntervalMins)
+	if err != nil {
+		return db.UptimeMonitor{}, err
 	}
 	req.IntervalMins = clampedInterval
 	req.MaxAlertsPerIncident = normalizeMaxAlertsPerIncident(req.MaxAlertsPerIncident)
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
-		return
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		return db.UptimeMonitor{}, err
 	}
-	monitor, err := h.queries.CreateUptimeMonitor(r.Context(), db.CreateUptimeMonitorParams{
+	monitor, err := h.queries.CreateUptimeMonitor(ctx, db.CreateUptimeMonitorParams{
 		ProjectID:            projectID,
 		OrgID:                orgID,
 		Name:                 req.Name,
@@ -361,19 +367,16 @@ func (h *MonitorHandler) CreateUptimeMonitor(w http.ResponseWriter, r *http.Requ
 		HttpMethod:           db.HttpMethod(req.HttpMethod),
 		AcceptedStatusCodes:  req.AcceptedStatusCodes,
 	})
-	if respondProjectRefused(w, err) {
-		return
+	if isProjectRefused(err) {
+		return db.UptimeMonitor{}, errProjectRefused
 	}
 	if err != nil {
-		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")
-		return
+		return db.UptimeMonitor{}, err
 	}
-	if err := h.applyMonitorNotificationChannels(r.Context(), orgID, "uptime", monitor.ID, req.ChannelIDs); err != nil {
-		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")
-		return
+	if err := h.applyMonitorNotificationChannels(ctx, orgID, "uptime", monitor.ID, req.ChannelIDs); err != nil {
+		return db.UptimeMonitor{}, err
 	}
-
-	h.respondUptimeMonitor(w, r, monitor, http.StatusCreated)
+	return monitor, nil
 }
 
 // respondUptimeMonitor writes the standard uptime-monitor response body
@@ -525,18 +528,21 @@ func (h *MonitorHandler) UpdateUptimeMonitor(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	if !validateUptimeMonitorRequest(w, &req.Name, req.URL, &req.Keyword, &req.JsonAssertions, req.MaxResponseTimeMs, req.HttpMethod, req.AcceptedStatusCodes) {
+	if err := validateUptimeMonitorRequest(&req.Name, req.URL, &req.Keyword, &req.JsonAssertions, req.MaxResponseTimeMs, req.HttpMethod, req.AcceptedStatusCodes); err != nil {
+		respondRequestError(w, err)
 		return
 	}
 
-	clampedInterval, ok := h.allowInterval(w, r, orgID, "uptime_monitor", req.IntervalMins)
-	if !ok {
+	clampedInterval, err := h.allowInterval(r.Context(), orgID, "uptime_monitor", req.IntervalMins)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	req.IntervalMins = clampedInterval
 	req.MaxAlertsPerIncident = normalizeMaxAlertsPerIncident(req.MaxAlertsPerIncident)
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	monitor, err := h.queries.UpdateUptimeMonitor(r.Context(), db.UpdateUptimeMonitorParams{
@@ -594,7 +600,8 @@ func (h *MonitorHandler) ResumeUptimeMonitor(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
-	if !h.allowResume(w, r, orgID) {
+	if err := h.allowResume(r.Context(), orgID); err != nil {
+		respondRequestError(w, err)
 		return
 	}
 

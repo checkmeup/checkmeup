@@ -237,15 +237,17 @@ func (h *MonitorHandler) CreateDNSMonitor(w http.ResponseWriter, r *http.Request
 	}
 	req.Name = name
 
-	clampedInterval, ok := h.allowNewMonitorEvery(w, r, orgID, "dns_monitor", req.IntervalMins)
-	if !ok {
+	clampedInterval, err := h.allowNewMonitorEvery(r.Context(), orgID, "dns_monitor", req.IntervalMins)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	req.IntervalMins = clampedInterval
 	req.MaxAlertsPerIncident = normalizeDNSMaxAlerts(req.MaxAlertsPerIncident)
 
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	monitor, err := h.queries.CreateDNSMonitor(r.Context(), db.CreateDNSMonitorParams{
@@ -402,15 +404,17 @@ func (h *MonitorHandler) UpdateDNSMonitor(w http.ResponseWriter, r *http.Request
 	}
 	req.Name = name
 
-	clampedInterval, ok := h.allowInterval(w, r, orgID, "dns_monitor", req.IntervalMins)
-	if !ok {
+	clampedInterval, err := h.allowInterval(r.Context(), orgID, "dns_monitor", req.IntervalMins)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	req.IntervalMins = clampedInterval
 	req.MaxAlertsPerIncident = normalizeDNSMaxAlerts(req.MaxAlertsPerIncident)
 
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	monitor, err := h.queries.UpdateDNSMonitor(r.Context(), db.UpdateDNSMonitorParams{
@@ -465,7 +469,8 @@ func (h *MonitorHandler) ResumeDNSMonitor(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
-	if !h.allowResume(w, r, orgID) {
+	if err := h.allowResume(r.Context(), orgID); err != nil {
+		respondRequestError(w, err)
 		return
 	}
 

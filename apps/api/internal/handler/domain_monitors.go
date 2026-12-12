@@ -1,12 +1,14 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"github.com/checkmeup/checkmeup/internal/db"
@@ -125,55 +127,64 @@ func (h *MonitorHandler) CreateDomainMonitor(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	req.Name = strings.TrimSpace(req.Name)
-	if req.Name == "" {
-		respond.Error(w, http.StatusBadRequest, "name is required", "bad_request")
-		return
-	}
-	// Apex domain has the same shape requirements as an SSL monitor's
-	// hostname (no scheme, no path, no port) — reusing parseHostname avoids
-	// duplicating that validation.
-	domain, err := parseDomain(req.Domain)
+	monitor, err := h.createDomainMonitor(r.Context(), orgID, req)
 	if err != nil {
-		respond.Error(w, http.StatusBadRequest, err.Error(), "bad_request")
-		return
-	}
-
-	thresholds, ok := parseExpiryThresholds(w, req.ExpiryThresholds, defaultDomainExpiryThresholds)
-	if !ok {
-		return
-	}
-
-	if !h.allowNewMonitor(w, r, orgID, "domain_monitor") {
-		return
-	}
-
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
-		return
-	}
-	monitor, err := h.queries.CreateDomainMonitor(r.Context(), db.CreateDomainMonitorParams{
-		ExpiryThresholds: thresholds,
-		ProjectID:        projectID,
-		OrgID:            orgID,
-		Name:             req.Name,
-		Domain:           domain,
-	})
-	if respondProjectRefused(w, err) {
-		return
-	}
-	if err != nil {
-		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")
-		return
-	}
-	if err := h.applyMonitorNotificationChannels(r.Context(), orgID, "domain", monitor.ID, req.ChannelIDs); err != nil {
-		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")
+		respondRequestError(w, err)
 		return
 	}
 
 	resp := domainMonitorToResponse(monitor)
 	resp.ChannelIDs = h.loadNotificationChannelIDs(r.Context(), "domain", monitor.ID)
 	respond.JSON(w, http.StatusCreated, resp)
+}
+
+// createDomainMonitor creates a domain monitor in orgID with the checks every
+// way of creating one shares: the request's validation, the plan's monitor
+// limit, the project and the default notification channels. Its error is a
+// requestError for anything the request or the plan refuses.
+func (h *MonitorHandler) createDomainMonitor(ctx context.Context, orgID uuid.UUID, req createDomainMonitorRequest) (db.DomainMonitor, error) {
+	req.Name = strings.TrimSpace(req.Name)
+	if req.Name == "" {
+		return db.DomainMonitor{}, badRequest("name is required")
+	}
+	// Apex domain has the same shape requirements as an SSL monitor's
+	// hostname (no scheme, no path, no port) — reusing parseHostname avoids
+	// duplicating that validation.
+	domain, err := parseDomain(req.Domain)
+	if err != nil {
+		return db.DomainMonitor{}, badRequest(err.Error())
+	}
+
+	thresholds, err := parseExpiryThresholds(req.ExpiryThresholds, defaultDomainExpiryThresholds)
+	if err != nil {
+		return db.DomainMonitor{}, err
+	}
+
+	if err := h.allowNewMonitor(ctx, orgID, "domain_monitor"); err != nil {
+		return db.DomainMonitor{}, err
+	}
+
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		return db.DomainMonitor{}, err
+	}
+	monitor, err := h.queries.CreateDomainMonitor(ctx, db.CreateDomainMonitorParams{
+		ExpiryThresholds: thresholds,
+		ProjectID:        projectID,
+		OrgID:            orgID,
+		Name:             req.Name,
+		Domain:           domain,
+	})
+	if isProjectRefused(err) {
+		return db.DomainMonitor{}, errProjectRefused
+	}
+	if err != nil {
+		return db.DomainMonitor{}, err
+	}
+	if err := h.applyMonitorNotificationChannels(ctx, orgID, "domain", monitor.ID, req.ChannelIDs); err != nil {
+		return db.DomainMonitor{}, err
+	}
+	return monitor, nil
 }
 
 // GetDomainMonitor GET /api/v1/monitors/domain/{id}
@@ -229,12 +240,14 @@ func (h *MonitorHandler) UpdateDomainMonitor(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
-	thresholds, ok := parseExpiryThresholds(w, req.ExpiryThresholds, nil)
-	if !ok {
+	thresholds, err := parseExpiryThresholds(req.ExpiryThresholds, nil)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	monitor, err := h.queries.UpdateDomainMonitor(r.Context(), db.UpdateDomainMonitorParams{
@@ -296,7 +309,8 @@ func (h *MonitorHandler) ResumeDomainMonitor(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
-	if !h.allowResume(w, r, orgID) {
+	if err := h.allowResume(r.Context(), orgID); err != nil {
+		respondRequestError(w, err)
 		return
 	}
 

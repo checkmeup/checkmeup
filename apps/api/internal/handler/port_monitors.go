@@ -217,15 +217,17 @@ func (h *MonitorHandler) CreatePortMonitor(w http.ResponseWriter, r *http.Reques
 	}
 	req.Name = name
 
-	clampedInterval, ok := h.allowNewMonitorEvery(w, r, orgID, "port_monitor", req.IntervalMins)
-	if !ok {
+	clampedInterval, err := h.allowNewMonitorEvery(r.Context(), orgID, "port_monitor", req.IntervalMins)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	req.IntervalMins = clampedInterval
 	req.MaxAlertsPerIncident = normalizePortMaxAlerts(req.MaxAlertsPerIncident)
 
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	monitor, err := h.queries.CreatePortMonitor(r.Context(), db.CreatePortMonitorParams{
@@ -382,15 +384,17 @@ func (h *MonitorHandler) UpdatePortMonitor(w http.ResponseWriter, r *http.Reques
 	}
 	req.Name = name
 
-	clampedInterval, ok := h.allowInterval(w, r, orgID, "port_monitor", req.IntervalMins)
-	if !ok {
+	clampedInterval, err := h.allowInterval(r.Context(), orgID, "port_monitor", req.IntervalMins)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	req.IntervalMins = clampedInterval
 	req.MaxAlertsPerIncident = normalizePortMaxAlerts(req.MaxAlertsPerIncident)
 
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	monitor, err := h.queries.UpdatePortMonitor(r.Context(), db.UpdatePortMonitorParams{
@@ -445,7 +449,8 @@ func (h *MonitorHandler) ResumePortMonitor(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	if !h.allowResume(w, r, orgID) {
+	if err := h.allowResume(r.Context(), orgID); err != nil {
+		respondRequestError(w, err)
 		return
 	}
 

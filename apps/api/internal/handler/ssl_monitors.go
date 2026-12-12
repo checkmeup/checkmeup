@@ -1,12 +1,14 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"github.com/checkmeup/checkmeup/internal/db"
@@ -126,52 +128,61 @@ func (h *MonitorHandler) CreateSSLMonitor(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	req.Name = strings.TrimSpace(req.Name)
-	if req.Name == "" {
-		respond.Error(w, http.StatusBadRequest, "name is required", "bad_request")
-		return
-	}
-	hostname, err := parseHostname(req.Hostname)
+	monitor, err := h.createSSLMonitor(r.Context(), orgID, req)
 	if err != nil {
-		respond.Error(w, http.StatusBadRequest, err.Error(), "bad_request")
-		return
-	}
-
-	thresholds, ok := parseExpiryThresholds(w, req.ExpiryThresholds, defaultSSLExpiryThresholds)
-	if !ok {
-		return
-	}
-
-	if !h.allowNewMonitor(w, r, orgID, "ssl_monitor") {
-		return
-	}
-
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
-		return
-	}
-	monitor, err := h.queries.CreateSSLMonitor(r.Context(), db.CreateSSLMonitorParams{
-		ExpiryThresholds: thresholds,
-		ProjectID:        projectID,
-		OrgID:            orgID,
-		Name:             req.Name,
-		Hostname:         hostname,
-	})
-	if respondProjectRefused(w, err) {
-		return
-	}
-	if err != nil {
-		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")
-		return
-	}
-	if err := h.applyMonitorNotificationChannels(r.Context(), orgID, "ssl", monitor.ID, req.ChannelIDs); err != nil {
-		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")
+		respondRequestError(w, err)
 		return
 	}
 
 	resp := sslMonitorToResponse(monitor)
 	resp.ChannelIDs = h.loadNotificationChannelIDs(r.Context(), "ssl", monitor.ID)
 	respond.JSON(w, http.StatusCreated, resp)
+}
+
+// createSSLMonitor creates an SSL monitor in orgID with the checks every
+// way of creating one shares: the request's validation, the plan's monitor
+// limit, the project and the default notification channels. Its error is a
+// requestError for anything the request or the plan refuses.
+func (h *MonitorHandler) createSSLMonitor(ctx context.Context, orgID uuid.UUID, req createSSLMonitorRequest) (db.SslMonitor, error) {
+	req.Name = strings.TrimSpace(req.Name)
+	if req.Name == "" {
+		return db.SslMonitor{}, badRequest("name is required")
+	}
+	hostname, err := parseHostname(req.Hostname)
+	if err != nil {
+		return db.SslMonitor{}, badRequest(err.Error())
+	}
+
+	thresholds, err := parseExpiryThresholds(req.ExpiryThresholds, defaultSSLExpiryThresholds)
+	if err != nil {
+		return db.SslMonitor{}, err
+	}
+
+	if err := h.allowNewMonitor(ctx, orgID, "ssl_monitor"); err != nil {
+		return db.SslMonitor{}, err
+	}
+
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		return db.SslMonitor{}, err
+	}
+	monitor, err := h.queries.CreateSSLMonitor(ctx, db.CreateSSLMonitorParams{
+		ExpiryThresholds: thresholds,
+		ProjectID:        projectID,
+		OrgID:            orgID,
+		Name:             req.Name,
+		Hostname:         hostname,
+	})
+	if isProjectRefused(err) {
+		return db.SslMonitor{}, errProjectRefused
+	}
+	if err != nil {
+		return db.SslMonitor{}, err
+	}
+	if err := h.applyMonitorNotificationChannels(ctx, orgID, "ssl", monitor.ID, req.ChannelIDs); err != nil {
+		return db.SslMonitor{}, err
+	}
+	return monitor, nil
 }
 
 // GetSSLMonitor GET /api/v1/monitors/ssl/{id}
@@ -227,12 +238,14 @@ func (h *MonitorHandler) UpdateSSLMonitor(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	projectID, ok := parseProjectID(w, req.ProjectID)
-	if !ok {
+	projectID, err := parseProjectID(req.ProjectID)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
-	thresholds, ok := parseExpiryThresholds(w, req.ExpiryThresholds, nil)
-	if !ok {
+	thresholds, err := parseExpiryThresholds(req.ExpiryThresholds, nil)
+	if err != nil {
+		respondRequestError(w, err)
 		return
 	}
 	monitor, err := h.queries.UpdateSSLMonitor(r.Context(), db.UpdateSSLMonitorParams{
@@ -294,7 +307,8 @@ func (h *MonitorHandler) ResumeSSLMonitor(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
-	if !h.allowResume(w, r, orgID) {
+	if err := h.allowResume(r.Context(), orgID); err != nil {
+		respondRequestError(w, err)
 		return
 	}
 
