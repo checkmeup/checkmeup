@@ -1530,6 +1530,26 @@ func TestFormatDuration(t *testing.T) {
 	}
 }
 
+// ADR alerting keeps SMS plain ASCII: one character outside GSM-7, such as
+// the em dash the other channels' reason carries, halves the segment and
+// doubles the cost.
+func TestBuildOverdueAlert_SMSIsPlainASCII(t *testing.T) {
+	past := pgtype.Timestamptz{Time: time.Now().Add(-10 * time.Minute), Valid: true}
+	msg := buildOverdueAlert(db.CronMonitor{Name: "nightly-backup", Schedule: "0 3 * * *", NextPingAt: past})
+
+	if !strings.HasPrefix(msg.SMS, "Checkmeup: nightly-backup is DOWN (missed its ping - expected at ") {
+		t.Fatalf("SMS = %q, want the reason with a hyphen", msg.SMS)
+	}
+	for _, r := range msg.SMS {
+		if r > 127 {
+			t.Fatalf("SMS = %q has the non-ASCII %q", msg.SMS, r)
+		}
+	}
+	if !strings.Contains(msg.Webhook.Reason, "missed its ping — expected at ") {
+		t.Fatalf("webhook reason = %q, want it unchanged", msg.Webhook.Reason)
+	}
+}
+
 func TestTruncateSMS(t *testing.T) {
 	t.Run("short message passes through unchanged", func(t *testing.T) {
 		if got := TruncateSMS("checkmeup: X is DOWN"); got != "checkmeup: X is DOWN" {

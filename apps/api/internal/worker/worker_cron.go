@@ -149,7 +149,8 @@ func buildOverdueAlert(m db.CronMonitor) AlertMessage {
 		Details: []string{codeLine("Schedule", m.Schedule), "Expected at: " + expectedAt, fmt.Sprintf("Missed by: %s", missedBy)},
 		Subject: fmt.Sprintf("DOWN: %s missed its ping", m.Name),
 		Reason:  reason,
-		SMS:     fmt.Sprintf("%s is DOWN (%s)", m.Name, reason),
+		// A hyphen, not reason's em dash: SMS stays plain ASCII (ADR alerting).
+		SMS: fmt.Sprintf("%s is DOWN (missed its ping - expected at %s, missed by %s)", m.Name, expectedAt, missedBy),
 	})
 }
 
