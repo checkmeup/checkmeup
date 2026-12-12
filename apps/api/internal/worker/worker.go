@@ -724,8 +724,9 @@ func FormatDuration(d time.Duration) string {
 // split across extra segments, which would multiply per-message cost.
 const smsSegmentLimit = 160
 
-// TruncateSMS trims s to fit a single SMS segment, appending an ellipsis if
-// anything had to be cut. Exported so handler/ping.go's cron-recovery path
+// TruncateSMS trims s to fit a single SMS segment, ending it in three dots if
+// anything had to be cut: "..." rather than "…", which isn't GSM-7 and would
+// halve the segment it was cut to fit (ADR alerting). Exported so handler/ping.go's cron-recovery path
 // (built outside worker.go's build*Alert functions) applies the same rule.
 // Truncates by rune, not byte, so a monitor name containing multi-byte
 // characters can't be cut mid-character.
@@ -734,7 +735,7 @@ func TruncateSMS(s string) string {
 	if len(runes) <= smsSegmentLimit {
 		return s
 	}
-	return string(runes[:smsSegmentLimit-1]) + "…"
+	return string(runes[:smsSegmentLimit-3]) + "..."
 }
 
 // HandleSMSStatus acts on a status callback Twilio sent for an alert SMS

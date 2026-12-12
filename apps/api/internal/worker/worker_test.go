@@ -1557,14 +1557,15 @@ func TestTruncateSMS(t *testing.T) {
 		}
 	})
 
-	t.Run("message over 160 chars is truncated with an ellipsis", func(t *testing.T) {
+	// Three dots, not the "…" character: SMS stays plain ASCII (ADR alerting).
+	t.Run("message over 160 chars is truncated with three dots", func(t *testing.T) {
 		long := strings.Repeat("a", 200)
 		got := TruncateSMS(long)
 		if len([]rune(got)) != smsSegmentLimit {
 			t.Fatalf("want length %d, got %d", smsSegmentLimit, len([]rune(got)))
 		}
-		if !strings.HasSuffix(got, "…") {
-			t.Fatalf("want truncated message to end with an ellipsis, got %q", got)
+		if !strings.HasSuffix(got, strings.Repeat("a", 157)+"...") {
+			t.Fatalf("want truncated message to end with three dots, got %q", got)
 		}
 	})
 
@@ -1572,8 +1573,8 @@ func TestTruncateSMS(t *testing.T) {
 		long := strings.Repeat("é", 200) // é is 2 bytes in UTF-8, 1 rune
 		got := TruncateSMS(long)
 		for _, r := range got {
-			if r != 'é' && r != '…' {
-				t.Fatalf("want only é or the ellipsis rune, got a mangled rune %q in %q", r, got)
+			if r != 'é' && r != '.' {
+				t.Fatalf("want only é or the dots, got a mangled rune %q in %q", r, got)
 			}
 		}
 	})
