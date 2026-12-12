@@ -47,7 +47,7 @@ describe('HeroSection status strip', () => {
     const wrapper = mountHero()
 
     expect(wrapper.text()).toContain('checkmeup.net')
-    expect(wrapper.text()).toContain('Loading status')
+    expect(wrapper.text()).toContain('90-day history')
     expect(wrapper.text()).not.toContain('nightly-backup · Cron')
     expect(wrapper.text()).not.toContain('Down')
     const ticks = wrapper.findAll('[role="img"][aria-hidden="true"] span')
@@ -81,7 +81,7 @@ describe('HeroSection status strip', () => {
     expect(numbers).not.toContain('ms')
     expect(wrapper.text()).not.toContain('cron pings')
     expect(wrapper.text()).toContain('All systems operational')
-    expect(wrapper.text()).not.toContain('Loading status')
+    expect(wrapper.text()).not.toContain('90-day history')
     expect(wrapper.find('a[aria-label="checkmeup.net status page"]').exists()).toBe(true)
   })
 
@@ -92,6 +92,6 @@ describe('HeroSection status strip', () => {
 
     expect(wrapper.text()).toContain('nightly-backup · Cron · example')
     expect(wrapper.text()).toContain('Down')
-    expect(wrapper.text()).not.toContain('Loading status')
+    expect(wrapper.text()).not.toContain('90-day history')
   })
 })

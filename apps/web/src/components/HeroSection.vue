@@ -132,7 +132,7 @@ onMounted(async () => {
             <span
               v-else
               class="h-[18px] w-40 rounded-full bg-[var(--tick-empty)] motion-safe:animate-pulse"
-              ><span class="sr-only">Loading status</span></span
+              ><span class="sr-only">90-day history</span></span
             >
           </div>
           <!-- The strip's own numbers. A fixed line height, and a skeleton of
