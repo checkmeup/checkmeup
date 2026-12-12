@@ -184,6 +184,7 @@ async function main() {
     const outPath = outputPathFor(path)
     mkdirSync(dirname(outPath), { recursive: true })
     writeFileSync(outPath, html)
+    // eslint-disable-next-line xss/no-mixed-html -- the page's own markup, read for its <title> and description
     if (indexedPaths.has(path)) indexedPages.set(path, titleAndDescriptionFromHtml(html))
   }
   writeFileSync(join(distDir, 'llms.txt'), llmsTxt(indexedPages))
