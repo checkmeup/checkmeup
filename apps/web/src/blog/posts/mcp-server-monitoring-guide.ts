@@ -86,7 +86,7 @@ export const content: ContentBlock[] = [
   {
     type: 'code',
     lang: 'bash',
-    text: '15 3 * * * /usr/local/bin/backup.sh && curl -fsS --retry 3 https://checkmeup.net/ping/<token>',
+    text: '15 3 * * * /usr/local/bin/backup.sh && curl -fsS --retry 3 https://checkmeup.net/ping/YOUR_TOKEN',
   },
   {
     type: 'p',
