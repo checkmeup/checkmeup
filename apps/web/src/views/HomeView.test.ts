@@ -190,6 +190,8 @@ describe('HomeView', () => {
     const wrapper = mountHome()
 
     expect(wrapper.text().split('curl -fsS checkmeup.net/ping/')).toHaveLength(2)
+    // The hero's replay unpresses the toggle on mount; radix sees it a tick later.
+    await flushPromises()
     const example = wrapper.find('[aria-label="Example: a cron job and its missed-ping alert"]')
     await example
       .findAll('button')

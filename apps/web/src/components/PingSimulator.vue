@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ToggleGroupItem, ToggleGroupRoot } from 'radix-vue'
 import CheckStrip from '@/components/CheckStrip.vue'
 
@@ -7,13 +7,32 @@ import CheckStrip from '@/components/CheckStrip.vue'
 // report to Checkmeup, tonight's run either pinging on time or missing, and
 // what each looks like in Checkmeup. An example, not live data: the live strip of
 // checkmeup.net's own status page sits under the hero.
-type Outcome = 'ok' | 'missed'
-const outcome = ref<Outcome>('ok')
+//
+// The server and the prerendered page render the miss, the point of the
+// sandbox, so the HTML never shows an empty or in-between state.
+type Outcome = 'waiting' | 'ok' | 'missed'
+const outcome = ref<Outcome>('missed')
+
+// Once a visitor's browser mounts it, tonight's run plays out once: 03:05
+// passes with no ping, then the miss lands. Reduced motion keeps the miss
+// as rendered.
+const REPLAY_DELAY_MS = 1200
+let replayTimer: ReturnType<typeof setTimeout> | undefined
+
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  outcome.value = 'waiting'
+  replayTimer = setTimeout(() => {
+    outcome.value = 'missed'
+  }, REPLAY_DELAY_MS)
+})
 
 // A single-choice group always has one pressed: clicking the pressed item
-// again would otherwise clear it.
+// again would otherwise clear it. A choice stops the replay for good.
 function choose(value: string | string[] | undefined) {
-  if (value === 'ok' || value === 'missed') outcome.value = value
+  if (value !== 'ok' && value !== 'missed') return
+  clearTimeout(replayTimer)
+  outcome.value = value
 }
 
 // Ninety nights, the oldest first; every earlier one pinged a few seconds
@@ -38,9 +57,16 @@ async function copyCronLine() {
   }, 1500)
 }
 
+onUnmounted(() => {
+  clearTimeout(replayTimer)
+  clearTimeout(copiedTimer)
+})
+
 const checks = computed(() =>
   Array.from({ length: 90 }, (_, i) => {
     const daysAgo = 89 - i
+    if (daysAgo === 0 && outcome.value === 'waiting')
+      return { ok: null, label: 'Tonight · waiting for ping' }
     if (daysAgo === 0 && outcome.value === 'missed')
       return { ok: false, label: 'Tonight · missed by 18s' }
     const second = daysAgo === 0 ? 4 : 2 + (i % 6)
@@ -123,9 +149,17 @@ const checks = computed(() =>
         </div>
         <div
           data-testid="ping-status"
-          :class="outcome === 'ok' ? 'text-[var(--terminal-accent)]' : 'text-[var(--status-down)]'"
+          :class="
+            outcome === 'missed' ? 'text-[var(--status-down)]' : 'text-[var(--terminal-accent)]'
+          "
         >
-          <template v-if="outcome === 'ok'">✓ 03:00:04 ping received · up</template>
+          <span v-if="outcome === 'waiting'" class="inline-flex items-center gap-2">
+            <span
+              class="h-1.5 w-1.5 flex-shrink-0 animate-pulse rounded-full bg-[var(--terminal-accent)] motion-reduce:animate-none"
+            ></span>
+            03:05:00 UTC · waiting for ping...
+          </span>
+          <template v-else-if="outcome === 'ok'">✓ 03:00:04 ping received · up</template>
           <template v-else>✗ 03:00 + 5 min grace, no ping · down</template>
         </div>
       </div>
@@ -147,9 +181,9 @@ const checks = computed(() =>
     <div class="grid grid-cols-1">
       <div
         data-testid="standby"
-        :aria-hidden="outcome !== 'ok'"
+        :aria-hidden="outcome === 'missed'"
         class="col-start-1 row-start-1 flex items-center justify-between rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-subtle)]/50 px-4 py-3 text-xs text-[var(--text-muted)] transition-opacity duration-200 motion-reduce:transition-none"
-        :class="outcome === 'ok' ? 'opacity-100' : 'pointer-events-none opacity-0'"
+        :class="outcome === 'missed' ? 'pointer-events-none opacity-0' : 'opacity-100'"
       >
         <span class="flex items-center gap-2 font-mono">
           <span class="h-2 w-2 flex-shrink-0 rounded-full bg-[var(--status-up)]"></span>
@@ -161,8 +195,12 @@ const checks = computed(() =>
       <div
         data-testid="alert"
         :aria-hidden="outcome !== 'missed'"
-        class="col-start-1 row-start-1 flex items-start gap-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 shadow-[var(--shadow-card-hover)] transition-opacity duration-200 motion-reduce:transition-none"
-        :class="outcome === 'missed' ? 'opacity-100' : 'pointer-events-none opacity-0'"
+        class="col-start-1 row-start-1 flex items-start gap-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 shadow-[var(--shadow-card-hover)] transition-all duration-300 ease-out motion-reduce:transition-none"
+        :class="
+          outcome === 'missed'
+            ? 'translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-1.5 opacity-0'
+        "
       >
         <img src="/favicon.svg" alt="" class="h-8 w-8 flex-shrink-0" />
         <div class="flex min-w-0 flex-1 flex-col gap-1">

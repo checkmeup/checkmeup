@@ -62,7 +62,7 @@ function hiddenWhenNarrow(i: number) {
           <TooltipTrigger as-child>
             <span
               :aria-label="c.label"
-              class="min-w-px flex-1 rounded-[2px]"
+              class="min-w-px flex-1 rounded-[2px] transition-colors duration-300 ease-out motion-reduce:transition-none"
               :class="{ 'max-sm:hidden': hiddenWhenNarrow(i) }"
               :style="{ backgroundColor: color(c) }"
             ></span>
