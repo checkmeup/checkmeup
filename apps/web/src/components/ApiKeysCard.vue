@@ -114,7 +114,7 @@ async function revoke(id: string) {
       </p>
       <div class="flex items-center gap-2">
         <code
-          class="flex-1 text-xs px-3 py-2 rounded-md truncate bg-[var(--surface)] text-[var(--text-dim)]"
+          class="flex-1 text-xs px-3 py-2 rounded-md truncate bg-[var(--surface-subtle)] text-[var(--text-dim)]"
         >
           {{ createdKey.key }}
         </code>
@@ -151,7 +151,7 @@ async function revoke(id: string) {
 
     <div
       v-else
-      class="space-y-4 rounded-[14px] bg-[var(--surface)] p-5"
+      class="space-y-4 rounded-[14px] bg-[var(--surface-subtle)] p-5"
     >
       <div>
         <Label for="key-label">Label (optional)</Label>

@@ -117,7 +117,7 @@ useHead({
         <div class="rounded-[14px] border border-[var(--border)] md:overflow-x-auto">
           <table class="w-full border-collapse text-left text-sm max-md:block md:min-w-[760px]">
             <thead class="max-md:hidden">
-              <tr class="bg-[var(--surface)] text-[13px] text-[var(--text-dim)]">
+              <tr class="bg-[var(--surface-subtle)] text-[13px] text-[var(--text-dim)]">
                 <th scope="col" class="px-5 py-3 font-medium">Monitor</th>
                 <th scope="col" class="px-5 py-3 font-medium">Watches</th>
                 <th scope="col" class="px-5 py-3 font-medium">How often</th>
@@ -285,7 +285,7 @@ useHead({
               class="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[var(--border)]"
             >
               <div
-                class="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-2 py-1.5"
+                class="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-1.5"
               >
                 <div class="flex gap-0.5" role="group" aria-label="Snippet format">
                   <button

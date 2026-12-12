@@ -42,7 +42,7 @@ function color(row: MonitorRow) {
       v-for="row in expiring"
       :key="row.key"
       :to="{ name: detailRouteName[row.type], params: { id: row.id } }"
-      class="flex items-center justify-between gap-4 border-t border-[var(--border)] py-3 hover:bg-[var(--surface)] focus-visible:bg-[var(--surface)] focus-visible:outline-none"
+      class="flex items-center justify-between gap-4 border-t border-[var(--border)] py-3 hover:bg-[var(--surface-subtle)] focus-visible:bg-[var(--surface-subtle)] focus-visible:outline-none"
     >
       <span class="min-w-0 truncate">
         <span class="font-medium text-[var(--text-strong)]">{{ row.name }}</span>

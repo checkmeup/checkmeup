@@ -126,6 +126,13 @@ async function renderRoute(path: string): Promise<string> {
   const bodyHtml = await renderToString(app)
   // eslint-disable-next-line xss/no-mixed-html -- the page's own markup, read for its <h1> text
   head.push(await socialImageHead(path, path === '/' ? null : h1FromHtml(bodyHtml)))
+  // Every page here renders in LandingLayout, so it is light (PRD theme). The
+  // mark names the path, as public/theme-init.js checks it: the server also
+  // sends dist/index.html to app routes, which keep the saved theme. The 404
+  // page is served at any path.
+  head.push({
+    htmlAttrs: { 'data-theme': 'light', 'data-showcase': path === NOT_FOUND_PATH ? '*' : path },
+  })
   const withBody = template.replace('<div id="app"></div>', `<div id="app">${bodyHtml}</div>`)
   return transformHtmlTemplate(head, withBody)
 }

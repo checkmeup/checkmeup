@@ -26,7 +26,7 @@ const prefilledLink = computed(() =>
 <template>
   <section
     aria-labelledby="onboarding-heading"
-    class="flex flex-col gap-6 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7"
+    class="flex flex-col gap-6 rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] p-5 sm:p-7"
   >
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="flex max-w-[640px] flex-col gap-2">

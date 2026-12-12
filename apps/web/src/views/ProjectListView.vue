@@ -212,7 +212,7 @@ function saveMonitors(p: Project) {
 
           <div
             v-if="isOpen(p, 'delete')"
-            class="flex flex-wrap items-center gap-3 rounded-[10px] bg-[var(--surface)] px-3 py-2.5"
+            class="flex flex-wrap items-center gap-3 rounded-[10px] bg-[var(--surface-subtle)] px-3 py-2.5"
           >
             <span class="text-sm text-[var(--text)]">
               Delete {{ p.name }}? Its monitors keep running, without a project.

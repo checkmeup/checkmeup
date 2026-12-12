@@ -47,7 +47,7 @@ function load() {
           <div
             v-for="p in pages"
             :key="p.id"
-            class="cursor-pointer p-4 transition-colors hover:bg-[var(--surface)]"
+            class="cursor-pointer p-4 transition-colors hover:bg-[var(--surface-subtle)]"
             @click="router.push({ name: 'status-page-detail', params: { id: p.id } })"
           >
             <div class="flex items-center justify-between mb-1">
@@ -70,7 +70,7 @@ function load() {
         <div class="hidden overflow-hidden rounded-[14px] border border-[var(--border)] md:block">
           <table class="w-full text-sm">
             <thead>
-              <tr class="bg-[var(--surface)]">
+              <tr class="bg-[var(--surface-subtle)]">
                 <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Title</th>
                 <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Slug</th>
                 <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Public URL</th>
@@ -80,7 +80,7 @@ function load() {
               <tr
                 v-for="p in pages"
                 :key="p.id"
-                class="cursor-pointer border-t border-[var(--border)] transition-colors hover:bg-[var(--surface)]"
+                class="cursor-pointer border-t border-[var(--border)] transition-colors hover:bg-[var(--surface-subtle)]"
                 @click="router.push({ name: 'status-page-detail', params: { id: p.id } })"
               >
                 <td class="px-4 py-3 font-medium text-[var(--text-strong)]">{{ p.title }}</td>

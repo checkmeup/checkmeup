@@ -313,7 +313,7 @@ function copySnippet(key: string, format: 'markdown' | 'html', snippet: string) 
             <!-- Available monitors -->
             <div class="rounded-[14px] border border-[var(--border)]">
               <div
-                class="rounded-t-[14px] border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-[13px] font-medium text-[var(--text-dim)]"
+                class="rounded-t-[14px] border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-[13px] font-medium text-[var(--text-dim)]"
               >
                 Available monitors
               </div>
@@ -353,7 +353,7 @@ function copySnippet(key: string, format: 'markdown' | 'html', snippet: string) 
             <!-- Selected monitors + order -->
             <div class="rounded-[14px] border border-[var(--border)]">
               <div
-                class="rounded-t-[14px] border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-[13px] font-medium text-[var(--text-dim)]"
+                class="rounded-t-[14px] border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-[13px] font-medium text-[var(--text-dim)]"
               >
                 On this page ({{ monitorEntries.length }})
               </div>

@@ -216,6 +216,27 @@ describe('prerender', () => {
     }
   })
 
+  it('marks every page light with the path it was rendered for, and the 404 page for any path', () => {
+    for (const path of pagePaths()) {
+      const root = page(path).documentElement
+      expect(root.getAttribute('data-theme'), path).toBe('light')
+      expect(root.getAttribute('data-showcase'), path).toBe(path)
+    }
+    const notFound = [...parsed.entries()].find(([path]) => path.endsWith('/dist/404.html'))?.[1]
+    expect(notFound!.documentElement.getAttribute('data-theme')).toBe('light')
+    expect(notFound!.documentElement.getAttribute('data-showcase')).toBe('*')
+  })
+
+  it('shows the light logo on every page', () => {
+    for (const path of pagePaths()) {
+      const logos = [...page(path).querySelectorAll('img[alt="Checkmeup"]')].map((img) =>
+        img.getAttribute('src'),
+      )
+      expect(logos.length, path).toBeGreaterThan(0)
+      expect(new Set(logos), path).toEqual(new Set(['/img/logo-light.svg']))
+    }
+  })
+
   it("names each post's own social image in its Article JSON-LD", () => {
     for (const post of postsMeta) {
       const doc = page(`/blog/${post.slug}`)

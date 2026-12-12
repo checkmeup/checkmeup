@@ -33,7 +33,7 @@
       with a JSON body:
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
     ><code>{
   "eventType": "down",
   "monitorName": "api.example.com",

@@ -12,7 +12,7 @@ import { RouterLink } from 'vue-router'
     <div class="overflow-hidden rounded-[14px] border border-[var(--border)]">
       <table class="w-full text-sm">
         <thead>
-          <tr class="bg-[var(--surface)]">
+          <tr class="bg-[var(--surface-subtle)]">
             <th class="px-4 py-2.5 text-left text-[12.5px] font-medium text-[var(--text-dim)]">
               Plan
             </th>

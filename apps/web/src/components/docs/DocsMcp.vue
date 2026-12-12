@@ -31,7 +31,7 @@ const tools = [
     </p>
     <p class="text-sm leading-relaxed mb-2 text-[var(--text-dim)]">In Claude Code:</p>
     <pre
-      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
     ><code>claude mcp add --transport http checkmeup https://checkmeup.net/api/v1/mcp --header "X-API-Key: cmu_live_..."</code></pre>
     <p class="text-sm leading-relaxed mb-2 text-[var(--text-dim)]">
       In Cursor, in
@@ -40,7 +40,7 @@ const tools = [
       >:
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
     ><code>{
   "mcpServers": {
     "checkmeup": {

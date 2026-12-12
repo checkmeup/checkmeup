@@ -16,7 +16,7 @@ defineProps<{
 
 <template>
   <div
-    class="space-y-4 rounded-[14px] bg-[var(--surface)] p-5"
+    class="space-y-4 rounded-[14px] bg-[var(--surface-subtle)] p-5"
   >
     <div>
       <Label>Type</Label>
@@ -33,7 +33,7 @@ defineProps<{
           class="flex flex-col items-center gap-1.5 rounded-lg border px-1.5 py-3 text-xs font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none"
           :style="{
             borderColor: form.type === t.value ? 'var(--accent)' : 'var(--border)',
-            backgroundColor: form.type === t.value ? 'var(--accent-wash)' : 'var(--surface)',
+            backgroundColor: form.type === t.value ? 'var(--accent-wash)' : 'var(--surface-subtle)',
             color: form.type === t.value ? 'var(--accent)' : 'var(--text-dim)',
           }"
           :disabled="!!form.editingId"

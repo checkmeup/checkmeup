@@ -36,7 +36,7 @@ const bars = computed(() =>
     <div
       role="img"
       :aria-label="`Response time for the last ${points.length} checks, up to ${maxMs} ms`"
-      class="flex h-[180px] min-w-0 flex-1 items-end gap-[2px] rounded-[14px] bg-[var(--surface)] p-3"
+      class="flex h-[180px] min-w-0 flex-1 items-end gap-[2px] rounded-[14px] bg-[var(--surface-subtle)] p-3"
     >
       <span
         v-for="(b, i) in bars"

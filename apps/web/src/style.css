@@ -20,7 +20,12 @@
   color-scheme: dark;
 
   --bg: #0e1211;
+
+  /* --surface fills elevated cards; --surface-subtle the table headers, hover
+     states and inset panels (Design System v4). The app's two palettes give
+     them one value; the showcase palette below tells them apart. */
   --surface: #131816;
+  --surface-subtle: #131816;
   --surface-raised: #1a201e;
   --border: #232a27;
 
@@ -49,7 +54,7 @@
   --tick-empty: #1c2220;
 
   /* Translucent card fill — feature/testimonial/pricing cards, sits directly
-     on --bg rather than using the more opaque --surface (reserved for chrome:
+     on --bg rather than using the more opaque --surface-subtle (reserved for chrome:
      nav-adjacent bars, the hero product-screenshot mockup). */
   --card: rgb(236 240 238 / 3%);
 
@@ -96,6 +101,7 @@
 
   --bg: #fff;
   --surface: #f7f9f7;
+  --surface-subtle: #f7f9f7;
   --surface-raised: #f1f4f1;
   --border: #e4e8e4;
   --border-strong: #d6dcd7;
@@ -120,6 +126,32 @@
   --nav-bg: rgb(255 255 255 / 88%);
   --on-accent: #fff;
   --terminal-bg: #111714;
+}
+
+/* Showcase palette (Design System v4, docs/reference/design.md): the public
+   pages, always light (PRD theme). On top of the light theme above, whose
+   status and accent colors it keeps; data-showcase is set beside
+   data-theme='light' by scripts/prerender.mts and lib/theme.ts. */
+:root[data-showcase] {
+  --bg: #f6f9fc;
+  --surface: #fff;
+  --surface-subtle: #eff3f7;
+  --border: #e3e8ee;
+  --border-strong: #cbd5e1;
+  --text-strong: #0a2540;
+  --text: #425466;
+  --text-muted: #697386;
+  --shadow-card: 0 2px 5px -1px rgb(10 37 64 / 5%), 0 1px 3px -1px rgb(10 37 64 / 4%);
+  --shadow-card-hover: 0 10px 25px -5px rgb(10 37 64 / 8%), 0 4px 10px -3px rgb(10 37 64 / 4%);
+  --hero-mesh: radial-gradient(
+    circle at 85% 15%,
+    rgb(29 158 117 / 10%),
+    rgb(15 110 86 / 3%) 45%,
+    transparent 70%
+  );
+  --terminal-bg: #0a2540;
+  --terminal-header: #1e293b;
+  --terminal-text: #e2e8f0;
 }
 
 @layer base {

@@ -172,7 +172,7 @@ function open(row: MonitorRow) {
       class="divide-y divide-[var(--border)] rounded-[14px] border border-[var(--border)] md:hidden"
     >
       <template v-for="g in groups" :key="g.key">
-        <li v-if="grouped" class="bg-[var(--surface)]">
+        <li v-if="grouped" class="bg-[var(--surface-subtle)]">
           <button
             type="button"
             class="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px]"
@@ -205,7 +205,7 @@ function open(row: MonitorRow) {
           <li v-for="m in g.rows" :key="m.key">
             <RouterLink
               :to="{ name: detailRouteName[m.type], params: { id: m.id } }"
-              class="block px-4 py-3 transition-colors hover:bg-[var(--surface)]"
+              class="block px-4 py-3 transition-colors hover:bg-[var(--surface-subtle)]"
             >
               <div class="flex items-center justify-between gap-3">
                 <span class="flex min-w-0 items-center gap-2">
@@ -237,7 +237,7 @@ function open(row: MonitorRow) {
     <div class="hidden overflow-x-auto rounded-[14px] border border-[var(--border)] md:block">
       <table class="w-full min-w-[960px] border-collapse text-sm">
         <thead>
-          <tr class="bg-[var(--surface)] text-left text-[12.5px] text-[var(--text-dim)]">
+          <tr class="bg-[var(--surface-subtle)] text-left text-[12.5px] text-[var(--text-dim)]">
             <th class="w-[130px] px-4 py-2.5 font-medium">Status</th>
             <th class="px-3 py-2.5 font-medium">Monitor</th>
             <th class="w-[90px] px-3 py-2.5 font-medium">Type</th>
@@ -247,7 +247,7 @@ function open(row: MonitorRow) {
           </tr>
         </thead>
         <tbody v-for="g in groups" :key="g.key">
-          <tr v-if="grouped" class="border-t border-[var(--border)] bg-[var(--surface)]">
+          <tr v-if="grouped" class="border-t border-[var(--border)] bg-[var(--surface-subtle)]">
             <td colspan="6" class="p-0">
               <button
                 type="button"
@@ -282,7 +282,7 @@ function open(row: MonitorRow) {
             <tr
               v-for="m in g.rows"
               :key="m.key"
-              class="cursor-pointer border-t border-[var(--border)] transition-colors hover:bg-[var(--surface)]"
+              class="cursor-pointer border-t border-[var(--border)] transition-colors hover:bg-[var(--surface-subtle)]"
               @click="open(m)"
             >
               <td class="px-4 py-2.5">

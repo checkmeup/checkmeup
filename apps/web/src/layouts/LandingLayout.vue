@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { useTheme } from '@/lib/theme'
+import { enterShowcase, leaveShowcase } from '@/lib/theme'
 import { appVersion } from '@/lib/version'
-import ThemeToggle from '@/components/ThemeToggle.vue'
 
-const { logo } = useTheme()
+// Public pages are always light, with no theme switch (PRD theme).
+const logo = '/img/logo-light.svg'
+onMounted(enterShowcase)
+onUnmounted(leaveShowcase)
 const mobileMenuOpen = ref(false)
 // A post's route is a sibling of /blog, not nested under it, so RouterLink's
 // active-class alone leaves Blog unhighlighted on /blog/<slug>.
@@ -108,7 +110,6 @@ const footerColumns = [
         </nav>
 
         <div class="hidden md:flex items-center gap-2.5 ml-auto">
-          <ThemeToggle />
           <RouterLink
             to="/sign-in"
             class="text-sm px-3.5 py-2 rounded-lg hover:text-[var(--text-strong)] transition-colors text-[var(--text-dim)]"

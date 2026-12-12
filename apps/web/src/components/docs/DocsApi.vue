@@ -14,7 +14,7 @@
       header. Keys are rate-limited to 60 requests/minute.
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
     ><code>curl -H "X-API-Key: cmu_live_..." \
 https://checkmeup.net/api/v1/public/monitors/cron/&lt;monitor-id&gt;/status</code></pre>
     <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
@@ -41,7 +41,7 @@ https://checkmeup.net/api/v1/public/monitors/cron/&lt;monitor-id&gt;/status</cod
       to match the monitor type. A cron monitor's response looks like:
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
     ><code>{
 "id": "5e2b...",
 "name": "Nightly export",

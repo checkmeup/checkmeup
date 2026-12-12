@@ -70,7 +70,7 @@ function formatDate(iso: string) {
           <div
             v-for="inc in incidents"
             :key="inc.id"
-            class="cursor-pointer p-4 transition-colors hover:bg-[var(--surface)]"
+            class="cursor-pointer p-4 transition-colors hover:bg-[var(--surface-subtle)]"
             @click="router.push({ name: 'incident-detail', params: { id: inc.id } })"
           >
             <div class="flex items-center justify-between mb-2">
@@ -95,7 +95,7 @@ function formatDate(iso: string) {
         <div class="hidden overflow-hidden rounded-[14px] border border-[var(--border)] md:block">
           <table class="w-full text-sm">
             <thead>
-              <tr class="bg-[var(--surface)]">
+              <tr class="bg-[var(--surface-subtle)]">
                 <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Title</th>
                 <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Severity</th>
                 <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Status</th>
@@ -107,7 +107,7 @@ function formatDate(iso: string) {
               <tr
                 v-for="inc in incidents"
                 :key="inc.id"
-                class="cursor-pointer border-t border-[var(--border)] transition-colors hover:bg-[var(--surface)]"
+                class="cursor-pointer border-t border-[var(--border)] transition-colors hover:bg-[var(--surface-subtle)]"
                 @click="router.push({ name: 'incident-detail', params: { id: inc.id } })"
               >
                 <td class="px-4 py-3 font-medium text-[var(--text-strong)]">{{ inc.title }}</td>

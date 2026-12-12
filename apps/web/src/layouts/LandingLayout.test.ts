@@ -1,9 +1,13 @@
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import LandingLayout from './LandingLayout.vue'
+import { useTheme } from '@/lib/theme'
 
 const Page = { template: '<p>page</p>' }
+
+// A layout left mounted keeps the page light (lib/theme.ts counts them).
+enableAutoUnmount(afterEach)
 
 // A real router, with /blog/:slug a sibling of /blog as in src/router/routes.ts:
 // RouterLink's own active-class only covers nested routes, which is the case
@@ -95,5 +99,40 @@ describe('LandingLayout', () => {
     const wrapper = await mountAt('/docs')
     expect(navLink(wrapper, 'Blog').classes()).not.toContain('font-medium')
     expect(navLink(wrapper, 'Docs').classes()).toContain('font-medium')
+  })
+
+  describe('theme', () => {
+    const root = document.documentElement
+
+    beforeEach(() => {
+      useTheme().setTheme('dark')
+    })
+
+    it('shows the light logo and no theme switch', async () => {
+      const wrapper = await mountAt('/')
+      for (const img of wrapper.findAll('img[alt="Checkmeup"]'))
+        expect(img.attributes('src')).toBe('/img/logo-light.svg')
+      expect(wrapper.find('button[aria-label*="theme"]').exists()).toBe(false)
+    })
+
+    it('turns the page light while mounted and gives back the saved theme after, without saving light', async () => {
+      const wrapper = await mountAt('/')
+      expect(root.dataset.theme).toBe('light')
+      expect(root.hasAttribute('data-showcase')).toBe(true)
+
+      wrapper.unmount()
+      expect(root.dataset.theme).toBe('dark')
+      expect(root.hasAttribute('data-showcase')).toBe(false)
+      expect(localStorage.getItem('theme')).toBe('dark')
+    })
+
+    it('stays light when the next public page mounts before the last one unmounts', async () => {
+      const leaving = await mountAt('/')
+      const arriving = await mountAt('/pricing')
+      leaving.unmount()
+      expect(root.dataset.theme).toBe('light')
+      arriving.unmount()
+      expect(root.dataset.theme).toBe('dark')
+    })
   })
 })

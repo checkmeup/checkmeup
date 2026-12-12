@@ -219,7 +219,7 @@ const isResolved = computed(() => incident.value?.status === 'resolved')
         </div>
 
         <!-- Post a new update -->
-        <div v-if="!isResolved" class="mb-10 rounded-[14px] bg-[var(--surface)] p-6">
+        <div v-if="!isResolved" class="mb-10 rounded-[14px] bg-[var(--surface-subtle)] p-6">
           <Label for="newMessage">Post an update</Label>
           <Input id="newMessage" v-model="newMessage" placeholder="What's changed?" class="mt-1" />
           <div class="flex items-center gap-3 mt-3">

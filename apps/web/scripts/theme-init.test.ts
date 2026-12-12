@@ -22,7 +22,16 @@ function boot(osPrefersLight: boolean) {
 beforeEach(() => {
   localStorage.clear()
   delete document.documentElement.dataset.theme
+  delete document.documentElement.dataset.showcase
+  history.replaceState(null, '', '/')
 })
+
+// A prerendered page as the server sends it: <html> marked with the public
+// page it was rendered for, opened at urlPath.
+function openPrerendered(renderedFor: string, urlPath: string) {
+  document.documentElement.dataset.showcase = renderedFor
+  history.replaceState(null, '', urlPath)
+}
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -52,5 +61,25 @@ describe('theme-init.js', () => {
   it("gives a first-time visitor the theme matching the OS's prefers-color-scheme", () => {
     expect(boot(true)).toBe('light')
     expect(boot(false)).toBe('dark')
+  })
+
+  it('keeps a public page light before the first paint, whatever was saved or the OS prefers', () => {
+    localStorage.setItem('theme', 'dark')
+    openPrerendered('/pricing', '/pricing')
+    expect(boot(false)).toBe('light')
+    expect(document.documentElement.dataset.showcase).toBe('/pricing')
+  })
+
+  it('keeps the 404 page light at any path', () => {
+    localStorage.setItem('theme', 'dark')
+    openPrerendered('*', '/no-such-page')
+    expect(boot(false)).toBe('light')
+  })
+
+  it('gives an app route their saved theme though the server sends it the prerendered homepage', () => {
+    localStorage.setItem('theme', 'dark')
+    openPrerendered('/', '/dashboard')
+    expect(boot(true)).toBe('dark')
+    expect(document.documentElement.hasAttribute('data-showcase')).toBe(false)
   })
 })

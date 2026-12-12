@@ -356,7 +356,7 @@ const featureRows: TableRow[] = [
 
       <div class="overflow-x-auto rounded-[14px] border border-[var(--border)]">
         <!-- Table header -->
-        <div class="grid min-w-[640px] grid-cols-5 bg-[var(--surface)]">
+        <div class="grid min-w-[640px] grid-cols-5 bg-[var(--surface-subtle)]">
           <div class="col-span-1 px-4 py-2.5 text-[12.5px] font-medium text-[var(--text-dim)]">
             Feature
           </div>

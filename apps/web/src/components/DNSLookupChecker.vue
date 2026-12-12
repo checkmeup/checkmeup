@@ -49,7 +49,7 @@ async function check() {
 </script>
 
 <template>
-  <div class="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+  <div class="rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] p-5 sm:p-6">
     <form class="flex flex-col gap-3 sm:flex-row sm:items-end" @submit.prevent="check">
       <label class="flex flex-1 flex-col gap-2 text-sm font-medium text-[var(--text-strong)]">
         Hostname

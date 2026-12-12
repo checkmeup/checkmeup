@@ -54,7 +54,7 @@ function toggleStatusCode(code: number) {
 
     <div
       v-if="open"
-      class="mt-2.5 space-y-4 rounded-[14px] bg-[var(--surface)] p-5"
+      class="mt-2.5 space-y-4 rounded-[14px] bg-[var(--surface-subtle)] p-5"
     >
       <div>
         <Label for="httpMethod">Request method</Label>

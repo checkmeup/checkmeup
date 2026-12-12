@@ -8,7 +8,7 @@
       if the ping doesn't arrive on schedule, you get alerted.
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
     ><code># Chain the ping onto the job with &amp;&amp;, so it is sent only when the job exits 0
 your-job.sh &amp;&amp; curl -fsS -m 10 --retry 3 https://checkmeup.net/ping/&lt;your-monitor-token&gt;
 

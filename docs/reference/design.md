@@ -1,146 +1,77 @@
 ---
-title: Design System
+title: Design System v4 (Stripe-inspired Hybrid)
 type: reference
 status: active
-updated: 2026-10-18
-tags: [design, tokens, colors, logo]
+updated: 2026-12-12
+tags: [design, tokens, colors, logo, stripe-ux]
 ---
 
-# Design system
+# Design System v4 — Checkmeup
 
-## Logo assets
+## 1. Core Philosophy: Showcase vs. Workspace
+We separate the **Marketing Showcase** (landing, pricing, about) from the **Application Workspace** (dashboard, incidents, public status pages):
+- **Marketing Showcase:** Light-first (`data-theme="light"` by default). Uses architectural grid lines, subtle surface elevation, and interactive mini-UI product previews inside cards.
+- **Application Workspace:** Dense, high-contrast operational UI (supports both light and dark themes), sorting problems first with flat bordered tables.
 
-All logo files live in `apps/web/src/assets/`, except the two theme wordmarks, which live in `apps/web/public/img/` so the prerendered HTML can reference them by a stable URL (an imported asset resolves to a dev-only `/src/assets/…` path during prerender). Do not recreate or modify them:
+The showcase palette applies only to the public pages (every page in `LandingLayout`): `<html>` carries `data-showcase` beside `data-theme="light"`, set in the prerendered HTML by `scripts/prerender.mts` and on mount by `lib/theme.ts`, and `style.css`'s `:root[data-showcase]` block overrides the light theme's neutrals with the values below. The app and the public status page keep their own light and dark palettes ([PRD theme](../../.about/prd/theme.md)). In those, `--surface` and `--surface-subtle` share one value.
 
-| File | Use |
-|---|---|
-| `public/img/logo-light.svg` | On light backgrounds (wordmark `#333333`) |
-| `public/img/logo-dark.svg` | On dark backgrounds (wordmark `#DDDDDD`) |
-| `assets/logo-icon.svg` | Favicon, app icon, square placements |
+## 2. Logo Assets (Unchanged)
+All logo files remain untouched in `apps/web/src/assets/` and `apps/web/public/img/`:
+- `public/img/logo-light.svg` — Default for Marketing Showcase & light surfaces (`#333333` wordmark).
+- `public/img/logo-dark.svg` — For dark surfaces & dark terminal islands (`#DDDDDD` wordmark).
+- `assets/logo-icon.svg` — Favicon and square placements (`#1D9E75` checkmark + `#0F6E56` bracket).
 
-The icon is a stylized `C`/bracket that morphs into a checkmark. Two greens in the icon:
+## 3. Color Palette & Elevation Tokens
 
-| Token | Hex | Use in logo |
-|---|---|---|
-| `green` | `#1D9E75` | Checkmark / light part |
-| `green-dark` | `#0F6E56` | Bracket / shadow part |
+### Brand Greens (`@theme` in `style.css`)
+- `--color-green-100`: `#D3F5E9`
+- `--color-green-300`: `#4DC9A0`
+- `--color-green-500`: `#1D9E75` (Brand pulse, active indicators)
+- `--color-green-700`: `#0F6E56` (Primary buttons, links, active borders)
+- `--color-green-900`: `#08392E`
 
-## Color palette
+### Light Theme Neutrals (Default for Public Pages)
+- `--bg`: `#F6F9FC` (Stripe-style cool off-white canvas so pure white cards pop naturally)
+- `--surface`: `#FFFFFF` (Elevated cards, interactive UI previews, pricing tiers)
+- `--surface-subtle`: `#EFF3F7` (Table headers, secondary pills, hover states)
+- `--border`: `#E3E8EE` (Crisp `1px` architectural grid rules and card outlines)
+- `--border-strong`: `#CBD5E1` (Input borders and secondary button outlines)
+- `--text-strong`: `#0A2540` (Deep slate ink for headings — softer and richer than pure black)
+- `--text`: `#425466` (Readable slate body copy)
+- `--text-muted`: `#697386` (Captions, metadata, timestamps — WCAG AA compliant)
 
-Redesigned October 2026 ("Redesign v3", the hybrid direction: a calm, light-first
-interface with dense data tables). Opaque neutrals replace v2's translucent ones, and
-the status colors now switch per theme like the neutrals.
+### Dark Theme & Terminal Islands
+- Keep existing dark tokens (`--bg: #0E1211`, `--surface: #131816`, `--border: #232A27`, `--text: #ECF0EE`) for the authenticated dashboard toggle.
+- **Terminal & Code Islands (`--terminal-*`):** Always dark (`#0A2540` background, `#1E293B` header bar, `#E2E8F0` code text) even on light marketing pages to create high-contrast focal points.
 
-**Brand greens** (Tailwind theme colors in `style.css`'s `@theme`; fixed hex, both themes)
+### Semantic Status Colors (WCAG AA)
+- `--status-up`: `#12805F` (Light) / `#3FBF8F` (Dark)
+- `--status-degraded`: `#A86200` (Light) / `#EBAE4A` (Dark)
+- `--status-down`: `#C93A2E` (Light) / `#F0605A` (Dark)
+- `--status-down-wash`: `#FBE6E4` (Light) / `#3A1A18` (Dark)
+- `--status-paused`: `#6F7873` (Light) / `#7A847F` (Dark)
 
-| Token | Hex |
-|---|---|
-| `--color-green-100` | `#D3F5E9` |
-| `--color-green-300` | `#4DC9A0` |
-| `--color-green-500` | `#1D9E75` |
-| `--color-green-700` | `#0F6E56` |
-| `--color-green-900` | `#08392E` |
+### Elevation & Atmosphere (New in v4)
+- `--shadow-card`: `0 2px 5px -1px rgba(10, 37, 64, 0.05), 0 1px 3px -1px rgba(10, 37, 64, 0.04)`
+- `--shadow-card-hover`: `0 10px 25px -5px rgba(10, 37, 64, 0.08), 0 4px 10px -3px rgba(10, 37, 64, 0.04)`
+- `--hero-mesh`: Subtle top-right radial wash (`radial-gradient(circle at 85% 15%, rgba(29, 158, 117, 0.10), rgba(15, 110, 86, 0.03) 45%, transparent 70%)`) — strictly subtle, never neon.
 
-**Status colors** (semantic — never rebrand these). Each resolves per theme so it also
-reads as text on `--bg` (WCAG AA, 4.5:1), not just as a dot or fill.
+## 4. Typography (`Geist` + `Geist Mono`)
+- **Sans (`Geist`):**
+  - Hero H1: `clamp(2.5rem, 4.5vw, 3.75rem)`, weight `600`, line-height `1.08`, tracking `-0.035em`, color `--text-strong`.
+  - Section H2: `clamp(1.75rem, 3vw, 2.25rem)`, weight `600`, tracking `-0.025em`.
+  - Body: `1rem`–`1.0625rem`, line-height `1.6`, color `--text`.
+- **Mono (`Geist Mono`):**
+  - Mandatory for cron schedules (`0 3 * * *`), UTC timestamps, latency (`142ms`), HTTP codes (`200 OK`), and HMAC signatures. Use `tabular-nums` on all counters and pricing tables.
 
-| Token | Dark | Light | Meaning |
-|---|---|---|---|
-| `--status-up` | `#3FBF8F` | `#12805F` | Up / healthy |
-| `--status-degraded` | `#EBAE4A` | `#A86200` | Degraded / slow / expiring |
-| `--status-down` | `#F0605A` | `#C93A2E` | Down / error |
-| `--status-down-wash` | `#3A1A18` | `#FBE6E4` | Down/error tinted background |
-| `--status-paused` | `#7A847F` | `#6F7873` | Paused / maintenance |
-| `--on-status-down` | `#1A0807` | `#FFFFFF` | Text/icon on a `--status-down` fill (destructive button) |
-
-**Neutrals** (dark is the bare `:root` in `style.css`; light is the
-`:root[data-theme='light']` override, see [PRD theme](../../.about/prd/theme.md))
-
-| Token | Dark | Light | Use |
-|---|---|---|---|
-| `--bg` | `#0E1211` | `#FFFFFF` | Page background |
-| `--surface` | `#131816` | `#F7F9F7` | Table headers, nav-adjacent chrome |
-| `--surface-raised` | `#1A201E` | `#F1F4F1` | Active nav item, hover backgrounds |
-| `--card` | `rgb(236 240 238 / 3%)` | `rgb(17 23 20 / 3%)` | Feature/testimonial/pricing card fill |
-| `--border` | `#232A27` | `#E4E8E4` | Dividers, table rules |
-| `--border-strong` | `#323B37` | `#D6DCD7` | Input and secondary-button outlines |
-| `--text-muted` | `#7A847F` | `#6F7873` | Placeholders, captions |
-| `--text-dim` | `#9AA39E` | `#59625D` | Secondary text |
-| `--text` | `#ECF0EE` | `#111714` | Body text |
-| `--text-strong` | `#ECF0EE` | `#111714` | Headings, emphasis — same value as `--text` |
-
-Every text token meets WCAG AA (4.5:1) on `--bg` in its theme — `--text-muted` included,
-unlike v2, where captions fell to 1.9–2.5:1.
-
-**Accent**
-
-| Token | Dark | Light | Use |
-|---|---|---|---|
-| `--accent` | `--color-green-300` | `--color-green-700` | Buttons, links, selected/active state — the light mint reads on dark, the deep green on white |
-| `--accent-hover` | `#6EE7B7` | `#0C5E49` | Hover fill of an `--accent` button |
-| `--on-accent` | `#06201A` | `#FFFFFF` | Text/icon on an `--accent` fill — dark ink on dark mode's mint, white on light mode's green |
-| `--accent-emphasis` | `#6EE7B7` | `--color-green-700` | Extra-bright headline-highlight text — dark mode only |
-| `--accent-deep` | `--color-green-700` | `--color-green-700` | Alias, same both themes |
-| `--accent-wash` | `rgb(77 201 160 / 12%)` | `rgb(15 110 86 / 10%)` | Icon badges, pills, progress-track background |
-| `--accent-wash-dim` | `rgb(77 201 160 / 6%)` | `rgb(15 110 86 / 5%)` | Larger-area tint — CTA banner, highlighted pricing card |
-
-**Nav**
-
-| Token | Dark | Light | Use |
-|---|---|---|---|
-| `--nav-bg` | `rgb(14 18 17 / 88%)` | `rgb(255 255 255 / 88%)` | Sticky nav background under `backdrop-filter: blur(...)` |
-
-**CTA banner** (`HomeView`, `PricingView`, `AboutView` — the "Start monitoring..." box; see [PRD theme](../../.about/prd/theme.md))
-
-A flat `--accent-wash-dim` fill with a `--cta-border` outline, same both themes — no
-separate CTA-only text tokens needed, since heading/body just use the normal
-`--text-strong`/`--text-dim` tokens on top of the wash.
-
-| Token | Value (both themes) | Use |
-|---|---|---|
-| `--cta-border` | `rgba(29,158,117,0.25)` | Box border |
-
-## App layout
-
-- **Top navigation**, not a sidebar (`AppLayout.vue`): Overview, Monitors, Status pages,
-  Incidents, Maintenance; Settings, Billing and sign-out sit in the account menu. On phones
-  the same links open from a menu button.
-- **One monitor list** at `/monitors` for every type, filtered by `?type=`. The old per-type
-  list URLs (`/monitors/cron`, …) redirect there with their type preselected, and keep their
-  route names so `router.push({ name: 'cron-monitors' })` still works.
-- **Problems first**: every monitor table sorts down, then warnings, then the rest by name
-  (`sortRows` in `lib/monitorRows.ts`), so the rows that need action are always on top.
-- **No cards for content**: sections are separated by whitespace and hairline `--border`
-  rules; tables sit in one bordered box with a `--surface` header row.
-- **Check strips** (`CheckStrip.vue`): a row of ticks, oldest on the left — soft green
-  (`--tick-up`) for a passing check or hour, `--status-down` for a failure, `--tick-empty`
-  for none. Monitor tables show the last 48 hours from `GET /api/v1/monitors/check-history`;
-  monitor pages show their recent checks. An SSL or domain monitor's hours take the worst
-  status it had in each (PRD expiry-history), amber (`warn`) when expiring soon.
-- **Headings** are Geist 600 with tight negative tracking (about −0.035em on page titles,
-  −0.02em on section titles); statuses are a colored dot plus a label (`StatusLabel.vue`).
-- **Content pages** (About, Blog, Changelog, blog posts, Terms, Privacy, Refund) share the
-  1200px page grid with the landing page: a left-aligned `PageHero`, then rows with a 260px
-  label column and a text column capped at 680px (`LabeledSection.vue`, the same component
-  Settings and Billing use). Docs and FAQ keep their sticky section nav in that left column.
-- **Landing hero** (`HeroSection.vue`) shows the product's one moment of value instead of a
-  dashboard mockup: a crontab line ending in the ping `curl`, in a terminal panel
-  (`--terminal-*` tokens: dark in both themes), and the missed-ping alert it produces. Under it,
-  a live 90-day strip of checkmeup.net's own status page (`GET /status/checkmeup-net/summary.json`,
-  slug in `content/home.ts`), which falls back to the example job's strip when that page doesn't
-  answer, as in local dev. The
-  monitor types below it are a spec table (`monitorTypes` in `content/home.ts`), not icon cards.
-
-## Typography
-
-- **Sans:** `Geist` (400/500/600/700/800) for body and headings alike — headings are
-  set apart by weight (600) and tight tracking, not by a second typeface. Wired as
-  Tailwind's `--font-sans` theme token in `style.css`, loaded via Google Fonts `<link>`
-  tags in `apps/web/index.html`. Falls back to the system UI stack.
-- **Mono:** `Geist Mono` (400/500), wired as Tailwind's `--font-mono` theme token in
-  `style.css` — every `font-mono` utility class (timestamps, ping URLs, uptime stats)
-  picks it up automatically. Falls back to `ui-monospace`/`SFMono-Regular`.
-
-Note: the public status page (`apps/api/internal/handler/status_public.go`) is a separate, server-rendered Go template. It carries its own copy of these tokens (light and dark, switched by `status-theme.js`) and loads Geist from Google Fonts; statuses reach it as the badge hex colors and are restyled through `tone-*` classes (`statusTone`), so keep its token block in sync with `style.css`. It follows the app's layout: a top bar with a hairline under it, a 44px sentence headline, active incidents as hairline rows, and a 22px "Monitors" section.
-
-The embeddable status badges (`status_public_badges.go`) can't switch with a theme, since they sit on whatever page embeds them, so they always use the light theme's status colors, which carry white text at AA contrast, with `--text-dim` (light) as the label segment. Keep `badgeFill` in sync with the light status tokens.
+## 5. Layout & Component Rules
+1. **Architectural Grid:** Wrap marketing sections in a `max-w-[1140px] mx-auto` container with subtle `1px solid var(--border)` vertical guide rails and clean horizontal section dividers.
+2. **Interactive Mini-UIs over Static Icons:**
+   - Replace static feature tables on the landing page with a **Bento Grid (3×2)** of elevated `--surface` cards (`rounded-xl border border-[var(--border)] shadow-[var(--shadow-card)]`).
+   - Every card must embed a miniature, realistic UI preview (e.g., cron grace timeline, latency sparkline, SSL countdown bar, TCP port console log, DNS record diff).
+3. **Interactive Hero Sandbox:**
+   - Two-column Hero: Left side holds value proposition, primary CTA (`#0F6E56`), and copyable `crontab` snippet; Right side holds a live interactive ping simulator (`Ping OK` vs `Missed Ping` toggle) connected to the 90-day `CheckStrip.vue` with `radix-vue` tooltips.
+4. **SSR / Prerender Safety:**
+   - All public marketing pages prerender to static HTML during `vite build`. Default to light theme in static HTML and guard any browser-only timers/observers inside `onMounted()`.
+5. **Go Server-Rendered Compatibility:**
+   - Keep `status_public.go` and `status_public_badges.go` hex values synced with the Light Status tokens above.

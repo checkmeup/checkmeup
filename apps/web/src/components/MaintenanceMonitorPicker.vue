@@ -102,7 +102,7 @@ function toggle(m: {
 <template>
   <div class="overflow-hidden rounded-[14px] border border-[var(--border)]">
     <div
-      class="border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-[13px] font-medium text-[var(--text-dim)]"
+      class="border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-[13px] font-medium text-[var(--text-dim)]"
     >
       Monitors ({{ modelValue.length }} selected)
     </div>

@@ -195,7 +195,7 @@ useHead({
 
               <pre
                 v-else-if="block.type === 'code'"
-                class="overflow-x-auto rounded-[14px] bg-[var(--surface)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+                class="overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
               ><code>{{ block.text }}</code></pre>
 
               <ul v-else-if="block.type === 'ul'" class="space-y-2 pl-1">
@@ -240,7 +240,7 @@ useHead({
                     <div
                       v-for="(h, hi) in block.headers"
                       :key="h"
-                      class="px-2 py-3 text-xs font-semibold border-b break-words border-[var(--border)] bg-[var(--surface)] text-[var(--text-strong)]"
+                      class="px-2 py-3 text-xs font-semibold border-b break-words border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-strong)]"
                       :class="hi === 0 ? 'text-left' : 'text-center'"
                     >
                       {{ h }}
@@ -254,7 +254,7 @@ useHead({
                       :class="ci === 0 ? 'text-left' : 'text-center font-medium'"
                       :style="{
                         borderColor: 'var(--border)',
-                        backgroundColor: ri % 2 === 0 ? 'var(--bg)' : 'var(--surface)',
+                        backgroundColor: ri % 2 === 0 ? 'var(--bg)' : 'var(--surface-subtle)',
                         color:
                           ci === 0
                             ? 'var(--text-dim)'

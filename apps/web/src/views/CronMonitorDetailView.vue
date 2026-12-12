@@ -107,7 +107,7 @@ function copyPingUrl() {
           <template #aside>call it when the job finishes</template>
           <div class="flex flex-wrap items-center gap-2">
             <code
-              class="min-w-0 flex-1 truncate rounded-[10px] bg-[var(--surface)] px-4 py-2.5 font-mono text-[13px] text-[var(--text)]"
+              class="min-w-0 flex-1 truncate rounded-[10px] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-[13px] text-[var(--text)]"
             >
               {{ monitor.pingUrl }}
             </code>

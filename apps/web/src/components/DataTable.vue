@@ -17,7 +17,7 @@ defineProps<{
   <div v-else class="overflow-x-auto rounded-[14px] border border-[var(--border)]">
     <table class="w-full min-w-[560px] border-collapse text-sm">
       <thead>
-        <tr class="bg-[var(--surface)] text-left text-[12.5px] text-[var(--text-dim)]">
+        <tr class="bg-[var(--surface-subtle)] text-left text-[12.5px] text-[var(--text-dim)]">
           <th
             v-for="col in columns"
             :key="col.key"

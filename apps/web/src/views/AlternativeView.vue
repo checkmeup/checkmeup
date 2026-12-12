@@ -55,7 +55,7 @@ useSeo({
         <div class="overflow-x-auto rounded-[14px] border border-[var(--border)]">
           <table class="w-full border-collapse text-left text-sm">
             <thead>
-              <tr class="bg-[var(--surface)] text-[13px] text-[var(--text-dim)]">
+              <tr class="bg-[var(--surface-subtle)] text-[13px] text-[var(--text-dim)]">
                 <th scope="col" class="px-4 py-3 font-medium">
                   <span class="sr-only">Feature</span>
                 </th>
