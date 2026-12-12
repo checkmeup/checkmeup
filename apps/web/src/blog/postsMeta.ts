@@ -27,6 +27,16 @@ export const postsMeta: BlogPostMetaEntry[] = [
       'A scheduled GitHub Actions workflow can stop without ever failing: disabled after 60 days, delayed, or never queued. How to notice when it does.',
   },
   {
+    file: 'v1-81-to-v1-82-mcp-server',
+    slug: 'v1-81-to-v1-82-mcp-server',
+    kind: 'release',
+    title: 'v1.81–v1.82: An MCP Server for Your Monitors',
+    date: 'December 12, 2026',
+    readTime: '4 min read',
+    excerpt:
+      'Cursor, Claude Code and other MCP clients can now list, read and create Checkmeup monitors with an API key, so a cron job gets its monitor while you write it. API keys are now read-only or read-write, the site has an llms.txt, and paid plan upgrades no longer start a second subscription.',
+  },
+  {
     file: 'v1-80-release-notes',
     slug: 'v1-80-release-notes',
     kind: 'release',
