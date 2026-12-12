@@ -47,6 +47,7 @@ describe('DocsView', () => {
       '#appearance',
       '#plans',
       '#api',
+      '#mcp',
       '#help',
     ])
   })
@@ -87,6 +88,33 @@ describe('DocsView', () => {
       'https://checkmeup.net/api/v1/public/monitors/cron/<monitor-id>/status',
     )
     expect(wrapper.text()).toContain('lastPingMetadata')
+  })
+
+  it('documents the MCP server with Claude Code and Cursor config snippets using X-API-Key', () => {
+    const text = mount(DocsView).find('#mcp').text()
+
+    expect(text).toContain('MCP server')
+    expect(text).toContain('https://checkmeup.net/api/v1/mcp')
+    expect(text).toContain(
+      'claude mcp add --transport http checkmeup https://checkmeup.net/api/v1/mcp --header "X-API-Key: cmu_live_..."',
+    )
+    expect(text).toContain('"url": "https://checkmeup.net/api/v1/mcp"')
+    expect(text).toContain('"headers": { "X-API-Key": "cmu_live_..." }')
+    for (const tool of [
+      'list_monitors',
+      'get_monitor',
+      'create_cron_monitor',
+      'create_uptime_monitor',
+      'create_ssl_monitor',
+      'create_domain_monitor',
+    ]) {
+      expect(text).toContain(tool)
+    }
+    expect(text).toContain('read-write')
+  })
+
+  it('no longer says API keys are read-only for now', () => {
+    expect(mount(DocsView).text()).not.toContain('Keys are read-only for now')
   })
 
   it('documents projects: grouping, the alert prefix and webhook fields', () => {

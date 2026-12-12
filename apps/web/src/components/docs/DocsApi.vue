@@ -11,7 +11,7 @@
       <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
         >X-API-Key</code
       >
-      header. Keys are read-only for now and rate-limited to 60 requests/minute.
+      header. Keys are rate-limited to 60 requests/minute.
     </p>
     <pre
       class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"

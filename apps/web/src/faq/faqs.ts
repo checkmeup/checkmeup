@@ -104,7 +104,7 @@ export const faqCategories: FaqCategory[] = [
       },
       {
         q: "Can I read a monitor's status programmatically?",
-        a: 'Yes — generate an API key in Settings and call GET /api/v1/public/monitors/{type}/{id}/status with an X-API-Key header. Keys are read-only for now and rate-limited to 60 requests/minute. Up to 100 active keys per org, on every plan.',
+        a: 'Yes — generate an API key in Settings and call GET /api/v1/public/monitors/{type}/{id}/status with an X-API-Key header, or use the MCP server from an AI assistant. Keys are read-only unless you make one read-write, which lets the MCP server create monitors, and rate-limited to 60 requests/minute. Up to 100 active keys per org, on every plan.',
       },
     ],
   },

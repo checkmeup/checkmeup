@@ -19,6 +19,7 @@ import DocsMaintenance from '@/components/docs/DocsMaintenance.vue'
 import DocsAppearance from '@/components/docs/DocsAppearance.vue'
 import DocsPlans from '@/components/docs/DocsPlans.vue'
 import DocsApi from '@/components/docs/DocsApi.vue'
+import DocsMcp from '@/components/docs/DocsMcp.vue'
 import DocsHelp from '@/components/docs/DocsHelp.vue'
 import { useSeo } from '@/composables/useSeo'
 
@@ -49,6 +50,7 @@ const sections = [
   { id: 'appearance', label: 'Appearance' },
   { id: 'plans', label: 'Plans & limits' },
   { id: 'api', label: 'Public API' },
+  { id: 'mcp', label: 'MCP server' },
   { id: 'help', label: 'Need help?' },
 ]
 </script>
@@ -124,6 +126,8 @@ const sections = [
         <DocsPlans />
 
         <DocsApi />
+
+        <DocsMcp />
 
         <DocsHelp />
       </div>
