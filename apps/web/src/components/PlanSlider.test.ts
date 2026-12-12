@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest'
+import { createSSRApp, nextTick } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { renderToString } from 'vue/server-renderer'
+import { mount } from '@vue/test-utils'
+import PlanSlider from './PlanSlider.vue'
+
+// The plan table under the slider links to sign-up.
+const router = () =>
+  createRouter({ history: createMemoryHistory(), routes: [{ path: '/:p(.*)', component: {} }] })
+
+describe('PlanSlider', () => {
+  // Radix renders a hidden number input holding the stop's index (2) when it
+  // has no element to look for a form in, as on the server: the prerendered
+  // page would carry that stray number next to "30 monitors → Solo".
+  it('prerenders the label and a still track, without the stop index', async () => {
+    const html = await renderToString(createSSRApp(PlanSlider).use(router()))
+
+    expect(html).not.toContain('<input')
+    expect(html).not.toContain('role="slider"')
+    expect(html).toMatch(/>30<\/span> monitors → <span[^>]*>Solo</)
+    expect(html).toMatch(/data-testid="plan-slider-still" aria-hidden="true"/)
+  })
+
+  it('becomes a working slider once mounted', async () => {
+    const wrapper = mount(PlanSlider, { global: { plugins: [router()] } })
+    await nextTick()
+
+    expect(wrapper.find('[role="slider"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="plan-slider-still"]').exists()).toBe(false)
+  })
+})

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { SliderRange, SliderRoot, SliderThumb, SliderTrack } from 'radix-vue'
 import PlanTable from '@/components/PlanTable.vue'
 import { planRows, plans } from '@/content/home'
@@ -15,6 +15,16 @@ const monitors = computed(() => STOPS[stop.value[0]])
 // row nothing fits, and the table keeps the plans' own highlight.
 const limits = planRows.find((r) => r.label === 'Monitors')?.values.map(Number) ?? []
 const fits = computed(() => plans[limits.findIndex((limit) => limit >= monitors.value)]?.name)
+
+// Radix's slider only once mounted. Rendered without an element, as in the
+// prerender, it adds a hidden number input holding the stop's index, a stray
+// "2" beside "30 monitors → Solo" that no attribute of ours reaches. Until
+// then a still track, as radix's own server render shows (its thumb hidden).
+const mounted = ref(false)
+onMounted(() => {
+  mounted.value = true
+})
+const filled = computed(() => (stop.value[0] / (STOPS.length - 1)) * 100)
 </script>
 
 <template>
@@ -30,6 +40,7 @@ const fits = computed(() => plans[limits.findIndex((limit) => limit >= monitors.
         <span class="font-semibold text-[var(--accent)]">{{ fits }}</span>
       </label>
       <SliderRoot
+        v-if="mounted"
         v-model="stop"
         :min="0"
         :max="STOPS.length - 1"
@@ -45,6 +56,19 @@ const fits = computed(() => plans[limits.findIndex((limit) => limit >= monitors.
           class="block h-5 w-5 rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] shadow-[var(--shadow-card)] hover:cursor-grab focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
         />
       </SliderRoot>
+      <div
+        v-else
+        data-testid="plan-slider-still"
+        aria-hidden="true"
+        class="relative flex h-5 w-full items-center"
+      >
+        <div class="relative h-1.5 grow rounded-full bg-[var(--surface-subtle)]">
+          <div
+            class="absolute h-full rounded-full bg-[var(--accent)]"
+            :style="{ left: 0, right: `${100 - filled}%` }"
+          ></div>
+        </div>
+      </div>
     </div>
     <PlanTable :fits="fits" />
   </div>

@@ -304,6 +304,8 @@ describe('HomeView', () => {
 
   it('highlights the smallest plan that fits the monitors picked on the slider', async () => {
     const wrapper = mountHome({ attachTo: document.body })
+    // The slider renders once mounted (PlanSlider.vue).
+    await flushPromises()
     const fitting = () => wrapper.find('th[data-fits]').text()
     const thumb = wrapper.find('[role="slider"]')
 
