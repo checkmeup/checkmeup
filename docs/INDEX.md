@@ -55,6 +55,7 @@ Kept by the baloo plugin's skills ([ADR docs](../.about/adr/docs.md)).
 | Doc | Status | Hook |
 | --- | --- | --- |
 | [bucket-list.md](proposals/bucket-list.md) | proposed | Competitor gap analysis — unprioritized feature ideas |
+| [site-design-ideas.md](proposals/site-design-ideas.md) | proposed | Public-site design patterns worth taking from UptimeRobot and uptime.com |
 
 ## incidents/ — production incidents
 
