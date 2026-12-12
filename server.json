@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "net.checkmeup/checkmeup",
+  "title": "Checkmeup",
+  "description": "List, read and create cron, uptime, SSL and domain monitors in Checkmeup",
+  "version": "1.82.0",
+  "repository": {
+    "url": "https://github.com/checkmeup/checkmeup",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://checkmeup.net/api/v1/mcp",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "A Checkmeup API key from Settings → API keys; read-write to create monitors",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
