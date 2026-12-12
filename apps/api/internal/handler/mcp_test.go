@@ -482,3 +482,47 @@ func TestMCPCreateMonitor_RefusesANewProjectPastTheOrgsCap(t *testing.T) {
 		t.Fatalf("%d monitors created, want none", n)
 	}
 }
+
+func TestMCPCreateMonitor_AnEmptyTargetIsReportedNotTheOptionalName(t *testing.T) {
+	auth, _, pool := testMonitorHandler(t)
+	user := signUpTestUser(t, auth, pool)
+	mcp := testMCPHandler(t, pool)
+	key := createScopedAPIKey(t, pool, user.resp.OrgID, db.ApiKeyScopeReadWrite)
+
+	// An empty target, not a missing one: the tools' schema already refuses a missing one.
+	cases := []struct {
+		tool string
+		args map[string]any
+		want string
+	}{
+		{"create_uptime_monitor", map[string]any{"url": ""}, "url is required"},
+		{"create_ssl_monitor", map[string]any{"hostname": " "}, "hostname is required"},
+		{"create_domain_monitor", map[string]any{"domain": ""}, "hostname is required"},
+	}
+	for _, c := range cases {
+		t.Run(c.tool, func(t *testing.T) {
+			assertToolError(t, callMCPTool(t, mcp, key, c.tool, c.args), c.want)
+		})
+	}
+	if n := countOrgMonitors(t, pool, user.resp.OrgID); n != 0 {
+		t.Fatalf("%d monitors created, want none", n)
+	}
+}
+
+func TestMCPCreateMonitor_AWhitespaceProjectMeansNoProject(t *testing.T) {
+	auth, _, pool := testMonitorHandler(t)
+	user := signUpTestUser(t, auth, pool)
+	mcp := testMCPHandler(t, pool)
+	key := createScopedAPIKey(t, pool, user.resp.OrgID, db.ApiKeyScopeReadWrite)
+
+	r := callMCPTool(t, mcp, key, "create_uptime_monitor", map[string]any{"url": "https://example.com", "project": "   "})
+	if r.IsError {
+		t.Fatalf("tool error %q, want the monitor created without a Project", r.text())
+	}
+	if n := countOrgMonitors(t, pool, user.resp.OrgID); n != 1 {
+		t.Fatalf("%d monitors created, want 1", n)
+	}
+	if n := countOrgProjects(t, pool, user.resp.OrgID); n != 0 {
+		t.Fatalf("%d projects created, want none", n)
+	}
+}

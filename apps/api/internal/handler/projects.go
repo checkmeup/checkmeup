@@ -413,7 +413,8 @@ func parseProjectID(p optionalProjectID) (pgtype.UUID, error) {
 // named projectName when there is one (resolveProjectByName), else the
 // request's projectId (parseProjectID).
 func (h *MonitorHandler) newMonitorProjectID(ctx context.Context, orgID uuid.UUID, id optionalProjectID, projectName string) (pgtype.UUID, error) {
-	if projectName == "" {
+	// A name of spaces is no name, as an empty one is, rather than an invalid one.
+	if strings.TrimSpace(projectName) == "" {
 		return parseProjectID(id)
 	}
 	p, err := resolveProjectByName(ctx, h.queries, orgID, projectName)

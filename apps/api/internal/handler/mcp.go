@@ -26,8 +26,11 @@ import (
 // instance can answer any request.
 func NewMCPHandler(cfg *config.Config, pool *pgxpool.Pool, version string) http.Handler {
 	monitors := NewMonitorHandler(cfg, pool, nil)
+	// A server is built per request, for that request's key; the cache keeps
+	// each one from reflecting the tools' input and output schemas again.
+	schemas := mcp.NewSchemaCache()
 	return mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server {
-		return newMCPServer(monitors, version, mcpCaller{
+		return newMCPServer(monitors, version, schemas, mcpCaller{
 			orgID: apimiddleware.OrgIDFromAPIKey(r.Context()),
 			scope: apimiddleware.APIKeyScopeFrom(r.Context()),
 		})
@@ -40,8 +43,8 @@ type mcpCaller struct {
 	scope db.ApiKeyScope
 }
 
-func newMCPServer(h *MonitorHandler, version string, caller mcpCaller) *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: "checkmeup", Title: "Checkmeup", Version: version}, nil)
+func newMCPServer(h *MonitorHandler, version string, schemas *mcp.SchemaCache, caller mcpCaller) *mcp.Server {
+	s := mcp.NewServer(&mcp.Implementation{Name: "checkmeup", Title: "Checkmeup", Version: version}, &mcp.ServerOptions{SchemaCache: schemas})
 	t := mcpTools{h: h, caller: caller}
 
 	mcp.AddTool(s, &mcp.Tool{
@@ -209,6 +212,11 @@ func (t mcpTools) createUptimeMonitor(ctx context.Context, _ *mcp.CallToolReques
 		AcceptedStatusCodes:  in.AcceptedStatusCodes,
 		ProjectName:          in.Project,
 	}
+	// The URL is checked before it names the monitor, so an empty one is
+	// reported as such rather than as the optional name missing.
+	if err := validateURL(in.URL); err != nil {
+		return nil, uptimeMonitorResponse{}, toolError(ctx, "create_uptime_monitor", badRequest(err.Error()))
+	}
 	if strings.TrimSpace(req.Name) == "" {
 		req.Name = urlHost(in.URL)
 	}
@@ -234,22 +242,13 @@ func (t mcpTools) createUptimeMonitor(ctx context.Context, _ *mcp.CallToolReques
 }
 
 // urlHost is an uptime monitor's name when none is given: its URL's host, or
-// the URL as it is when it has none, so validation answers for the URL.
+// the URL as it is when it has none.
 func urlHost(raw string) string {
 	raw = strings.TrimSpace(raw)
 	if u, err := url.Parse(raw); err == nil && u.Host != "" {
 		return u.Host
 	}
 	return raw
-}
-
-// hostOrRaw is an SSL or domain monitor's name when none is given: the
-// hostname it watches, or the input as it is when that isn't one.
-func hostOrRaw(raw string) string {
-	if host, err := parseHostname(raw); err == nil {
-		return host
-	}
-	return strings.TrimSpace(raw)
 }
 
 type mcpCreateSSLInput struct {
@@ -263,9 +262,14 @@ func (t mcpTools) createSSLMonitor(ctx context.Context, _ *mcp.CallToolRequest, 
 	if t.caller.scope != db.ApiKeyScopeReadWrite {
 		return nil, sslMonitorResponse{}, errReadOnlyKey
 	}
+	// Checked before it names the monitor, as the uptime tool's URL is.
+	host, err := parseHostname(in.Hostname)
+	if err != nil {
+		return nil, sslMonitorResponse{}, toolError(ctx, "create_ssl_monitor", badRequest(err.Error()))
+	}
 	name := in.Name
 	if strings.TrimSpace(name) == "" {
-		name = hostOrRaw(in.Hostname)
+		name = host
 	}
 	m, err := t.h.createSSLMonitor(ctx, t.caller.orgID, createSSLMonitorRequest{
 		Name: name, Hostname: in.Hostname, ExpiryThresholds: in.ExpiryThresholds, ProjectName: in.Project,
@@ -289,9 +293,14 @@ func (t mcpTools) createDomainMonitor(ctx context.Context, _ *mcp.CallToolReques
 	if t.caller.scope != db.ApiKeyScopeReadWrite {
 		return nil, domainMonitorResponse{}, errReadOnlyKey
 	}
+	// Checked before it names the monitor, as the uptime tool's URL is.
+	domain, err := parseDomain(in.Domain)
+	if err != nil {
+		return nil, domainMonitorResponse{}, toolError(ctx, "create_domain_monitor", badRequest(err.Error()))
+	}
 	name := in.Name
 	if strings.TrimSpace(name) == "" {
-		name = hostOrRaw(in.Domain)
+		name = domain
 	}
 	m, err := t.h.createDomainMonitor(ctx, t.caller.orgID, createDomainMonitorRequest{
 		Name: name, Domain: in.Domain, ExpiryThresholds: in.ExpiryThresholds, ProjectName: in.Project,
