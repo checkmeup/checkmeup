@@ -12,6 +12,48 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type ApiKeyScope string
+
+const (
+	ApiKeyScopeReadOnly  ApiKeyScope = "read_only"
+	ApiKeyScopeReadWrite ApiKeyScope = "read_write"
+)
+
+func (e *ApiKeyScope) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = ApiKeyScope(s)
+	case string:
+		*e = ApiKeyScope(s)
+	default:
+		return fmt.Errorf("unsupported scan type for ApiKeyScope: %T", src)
+	}
+	return nil
+}
+
+type NullApiKeyScope struct {
+	ApiKeyScope ApiKeyScope `json:"api_key_scope"`
+	Valid       bool        `json:"valid"` // Valid is true if ApiKeyScope is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullApiKeyScope) Scan(value interface{}) error {
+	if value == nil {
+		ns.ApiKeyScope, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.ApiKeyScope.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullApiKeyScope) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.ApiKeyScope), nil
+}
+
 type DnsRecordType string
 
 const (
@@ -506,6 +548,7 @@ type ApiKey struct {
 	CreatedAt  pgtype.Timestamptz `json:"created_at"`
 	LastUsedAt pgtype.Timestamptz `json:"last_used_at"`
 	RevokedAt  pgtype.Timestamptz `json:"revoked_at"`
+	Scope      ApiKeyScope        `json:"scope"`
 }
 
 type CronIncident struct {

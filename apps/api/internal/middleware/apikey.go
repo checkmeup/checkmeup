@@ -19,7 +19,10 @@ const apiKeyHeader = "X-API-Key"
 
 type apiKeyCtxKey int
 
-const ctxAPIKeyOrgID apiKeyCtxKey = iota
+const (
+	ctxAPIKeyOrgID apiKeyCtxKey = iota
+	ctxAPIKeyScope
+)
 
 // RequireAPIKey authenticates non-browser clients (the public API) via the
 // X-API-Key header — deliberately separate from RequireAuth's session-cookie
@@ -45,7 +48,9 @@ func RequireAPIKey(queries *db.Queries) func(http.Handler) http.Handler {
 
 			go touchLastUsed(queries, key.ID)
 
-			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), ctxAPIKeyOrgID, key.OrgID)))
+			ctx := context.WithValue(r.Context(), ctxAPIKeyOrgID, key.OrgID)
+			ctx = context.WithValue(ctx, ctxAPIKeyScope, key.Scope)
+			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
 }
@@ -55,6 +60,16 @@ func RequireAPIKey(queries *db.Queries) func(http.Handler) http.Handler {
 func OrgIDFromAPIKey(ctx context.Context) uuid.UUID {
 	id, _ := ctx.Value(ctxAPIKeyOrgID).(uuid.UUID)
 	return id
+}
+
+// APIKeyScopeFrom retrieves the scope of the key RequireAPIKey resolved
+// (ADR auth): read-only when the request carries none, so nothing that reads
+// it can write by default.
+func APIKeyScopeFrom(ctx context.Context) db.ApiKeyScope {
+	if scope, ok := ctx.Value(ctxAPIKeyScope).(db.ApiKeyScope); ok && scope != "" {
+		return scope
+	}
+	return db.ApiKeyScopeReadOnly
 }
 
 func hashAPIKey(raw string) string {

@@ -6,6 +6,7 @@ package handler
 // reused directly.
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"testing"
@@ -108,5 +109,93 @@ func TestCreateAPIKey_RejectsA101stActiveKey(t *testing.T) {
 	body := decodeBody[map[string]string](t, w)
 	if body["code"] != "too_many_api_keys" {
 		t.Fatalf("want code too_many_api_keys, got %q", body["code"])
+	}
+}
+
+// ─── key scope (PRD mcp-server, ADR auth) ─────────────────────────────────────
+
+func TestAPIKeyScope_AKeyInsertedWithoutAScopeIsReadOnly(t *testing.T) {
+	auth, _, pool := testAPIKeyHandler(t)
+	user := signUpTestUser(t, auth, pool)
+
+	// The INSERT the release before the scope runs: it names no scope.
+	var scope string
+	err := pool.QueryRow(context.Background(),
+		`INSERT INTO api_keys (org_id, key_hash, key_prefix, label) VALUES ($1, gen_random_uuid()::text, 'cmu_live_old', 'old')
+		 RETURNING scope::text`, user.resp.OrgID).Scan(&scope)
+	if err != nil {
+		t.Fatalf("insert api key without a scope: %v", err)
+	}
+	if scope != "read_only" {
+		t.Fatalf("scope = %q, want read_only", scope)
+	}
+}
+
+func TestCreateAPIKey_WithoutAScopeIsReadOnly(t *testing.T) {
+	auth, h, pool := testAPIKeyHandler(t)
+	user := signUpTestUser(t, auth, pool)
+
+	w := doAuthed(t, http.MethodPost, h.CreateAPIKey, user.access, map[string]any{"label": "no scope"})
+	if w.Code != http.StatusCreated {
+		t.Fatalf("create api key: want 201, got %d: %s", w.Code, w.Body.String())
+	}
+	if resp := decodeBody[createAPIKeyResponse](t, w); resp.Scope != "read_only" {
+		t.Fatalf("scope = %q, want read_only", resp.Scope)
+	}
+}
+
+func TestCreateAPIKey_StoresTheReadWriteScope(t *testing.T) {
+	auth, h, pool := testAPIKeyHandler(t)
+	user := signUpTestUser(t, auth, pool)
+
+	w := doAuthed(t, http.MethodPost, h.CreateAPIKey, user.access, map[string]any{"label": "writer", "scope": "read_write"})
+	if w.Code != http.StatusCreated {
+		t.Fatalf("create api key: want 201, got %d: %s", w.Code, w.Body.String())
+	}
+	resp := decodeBody[createAPIKeyResponse](t, w)
+	var stored string
+	if err := pool.QueryRow(context.Background(), `SELECT scope::text FROM api_keys WHERE id = $1`, resp.ID).Scan(&stored); err != nil {
+		t.Fatalf("read stored scope: %v", err)
+	}
+	if resp.Scope != "read_write" || stored != "read_write" {
+		t.Fatalf("scope = %q, stored %q, want read_write", resp.Scope, stored)
+	}
+}
+
+func TestCreateAPIKey_RejectsAnUnknownScope(t *testing.T) {
+	auth, h, pool := testAPIKeyHandler(t)
+	user := signUpTestUser(t, auth, pool)
+
+	w := doAuthed(t, http.MethodPost, h.CreateAPIKey, user.access, map[string]any{"label": "admin", "scope": "admin"})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("want 400, got %d: %s", w.Code, w.Body.String())
+	}
+	body := decodeBody[map[string]string](t, w)
+	if body["error"] != "scope must be read_only or read_write" || body["code"] != "bad_request" {
+		t.Fatalf("body = %+v, want the scope message with code bad_request", body)
+	}
+	var n int
+	if err := pool.QueryRow(context.Background(), `SELECT COUNT(*) FROM api_keys WHERE org_id = $1`, user.resp.OrgID).Scan(&n); err != nil {
+		t.Fatalf("count keys: %v", err)
+	}
+	if n != 0 {
+		t.Fatalf("%d keys created, want none", n)
+	}
+}
+
+func TestListAPIKeys_ShowsEachKeysScope(t *testing.T) {
+	auth, h, pool := testAPIKeyHandler(t)
+	user := signUpTestUser(t, auth, pool)
+
+	doAuthed(t, http.MethodPost, h.CreateAPIKey, user.access, map[string]any{"label": "reader"})
+	doAuthed(t, http.MethodPost, h.CreateAPIKey, user.access, map[string]any{"label": "writer", "scope": "read_write"})
+
+	keys := decodeBody[[]apiKeyResponse](t, doAuthed(t, http.MethodGet, h.ListAPIKeys, user.access, nil))
+	got := map[string]string{}
+	for _, k := range keys {
+		got[k.Label] = k.Scope
+	}
+	if got["reader"] != "read_only" || got["writer"] != "read_write" {
+		t.Fatalf("scopes by label = %+v, want reader read_only and writer read_write", got)
 	}
 }

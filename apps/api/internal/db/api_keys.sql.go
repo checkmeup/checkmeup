@@ -23,16 +23,17 @@ func (q *Queries) CountActiveAPIKeys(ctx context.Context, orgID uuid.UUID) (int6
 }
 
 const createAPIKey = `-- name: CreateAPIKey :one
-INSERT INTO api_keys (org_id, key_hash, key_prefix, label)
-VALUES ($1, $2, $3, $4)
-RETURNING id, org_id, key_hash, key_prefix, label, created_at, last_used_at, revoked_at
+INSERT INTO api_keys (org_id, key_hash, key_prefix, label, scope)
+VALUES ($1, $2, $3, $4, $5)
+RETURNING id, org_id, key_hash, key_prefix, label, created_at, last_used_at, revoked_at, scope
 `
 
 type CreateAPIKeyParams struct {
-	OrgID     uuid.UUID `json:"org_id"`
-	KeyHash   string    `json:"key_hash"`
-	KeyPrefix string    `json:"key_prefix"`
-	Label     string    `json:"label"`
+	OrgID     uuid.UUID   `json:"org_id"`
+	KeyHash   string      `json:"key_hash"`
+	KeyPrefix string      `json:"key_prefix"`
+	Label     string      `json:"label"`
+	Scope     ApiKeyScope `json:"scope"`
 }
 
 func (q *Queries) CreateAPIKey(ctx context.Context, arg CreateAPIKeyParams) (ApiKey, error) {
@@ -41,6 +42,7 @@ func (q *Queries) CreateAPIKey(ctx context.Context, arg CreateAPIKeyParams) (Api
 		arg.KeyHash,
 		arg.KeyPrefix,
 		arg.Label,
+		arg.Scope,
 	)
 	var i ApiKey
 	err := row.Scan(
@@ -52,12 +54,13 @@ func (q *Queries) CreateAPIKey(ctx context.Context, arg CreateAPIKeyParams) (Api
 		&i.CreatedAt,
 		&i.LastUsedAt,
 		&i.RevokedAt,
+		&i.Scope,
 	)
 	return i, err
 }
 
 const getActiveAPIKeyByHash = `-- name: GetActiveAPIKeyByHash :one
-SELECT id, org_id, key_hash, key_prefix, label, created_at, last_used_at, revoked_at FROM api_keys WHERE key_hash = $1 AND revoked_at IS NULL
+SELECT id, org_id, key_hash, key_prefix, label, created_at, last_used_at, revoked_at, scope FROM api_keys WHERE key_hash = $1 AND revoked_at IS NULL
 `
 
 func (q *Queries) GetActiveAPIKeyByHash(ctx context.Context, keyHash string) (ApiKey, error) {
@@ -72,12 +75,13 @@ func (q *Queries) GetActiveAPIKeyByHash(ctx context.Context, keyHash string) (Ap
 		&i.CreatedAt,
 		&i.LastUsedAt,
 		&i.RevokedAt,
+		&i.Scope,
 	)
 	return i, err
 }
 
 const listAPIKeys = `-- name: ListAPIKeys :many
-SELECT id, org_id, key_hash, key_prefix, label, created_at, last_used_at, revoked_at FROM api_keys WHERE org_id = $1 AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 200
+SELECT id, org_id, key_hash, key_prefix, label, created_at, last_used_at, revoked_at, scope FROM api_keys WHERE org_id = $1 AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 200
 `
 
 func (q *Queries) ListAPIKeys(ctx context.Context, orgID uuid.UUID) ([]ApiKey, error) {
@@ -98,6 +102,7 @@ func (q *Queries) ListAPIKeys(ctx context.Context, orgID uuid.UUID) ([]ApiKey, e
 			&i.CreatedAt,
 			&i.LastUsedAt,
 			&i.RevokedAt,
+			&i.Scope,
 		); err != nil {
 			return nil, err
 		}

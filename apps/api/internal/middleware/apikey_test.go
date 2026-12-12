@@ -182,3 +182,41 @@ func TestRequireAPIKey_RecordingLastUseNeverSlowsTheRequest(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 	}
 }
+
+func TestRequireAPIKey_PutsTheKeysScopeInTheContext(t *testing.T) {
+	pool := testAPIKeyPool(t)
+	queries := db.New(pool)
+	orgID, readOnlyKey := seedAPIKey(t, pool, false)
+	readWriteKey := "cmu_live_" + uuid.NewString()
+	sum := sha256.Sum256([]byte(readWriteKey))
+	if _, err := pool.Exec(context.Background(),
+		`INSERT INTO api_keys (org_id, key_hash, key_prefix, label, scope) VALUES ($1, $2, $3, '', 'read_write')`,
+		orgID, hex.EncodeToString(sum[:]), readWriteKey[:16]); err != nil {
+		t.Fatalf("insert read-write key: %v", err)
+	}
+
+	cases := []struct{ name, key, want string }{
+		{"a key made without a scope", readOnlyKey, "read_only"},
+		{"a read-write key", readWriteKey, "read_write"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var got string
+			next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				got = string(middleware.APIKeyScopeFrom(r.Context()))
+			})
+			r := httptest.NewRequest("POST", "/", nil)
+			r.Header.Set("X-API-Key", tc.key)
+			middleware.RequireAPIKey(queries)(next).ServeHTTP(httptest.NewRecorder(), r)
+			if got != tc.want {
+				t.Fatalf("scope = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestAPIKeyScopeFrom_IsReadOnlyWithoutAKey(t *testing.T) {
+	if got := middleware.APIKeyScopeFrom(context.Background()); got != db.ApiKeyScopeReadOnly {
+		t.Fatalf("scope = %q, want read_only", got)
+	}
+}

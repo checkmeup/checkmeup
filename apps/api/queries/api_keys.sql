@@ -1,6 +1,6 @@
 -- name: CreateAPIKey :one
-INSERT INTO api_keys (org_id, key_hash, key_prefix, label)
-VALUES ($1, $2, $3, $4)
+INSERT INTO api_keys (org_id, key_hash, key_prefix, label, scope)
+VALUES ($1, $2, $3, $4, $5)
 RETURNING *;
 
 -- name: ListAPIKeys :many

@@ -32,6 +32,7 @@ type apiKeyResponse struct {
 	ID         string  `json:"id"`
 	Label      string  `json:"label"`
 	KeyPrefix  string  `json:"keyPrefix"`
+	Scope      string  `json:"scope"`
 	CreatedAt  string  `json:"createdAt"`
 	LastUsedAt *string `json:"lastUsedAt"`
 }
@@ -41,6 +42,7 @@ func apiKeyToResponse(k db.ApiKey) apiKeyResponse {
 		ID:        k.ID.String(),
 		Label:     k.Label,
 		KeyPrefix: k.KeyPrefix,
+		Scope:     string(k.Scope),
 		CreatedAt: k.CreatedAt.Time.UTC().Format("2006-01-02T15:04:05Z"),
 	}
 	if k.LastUsedAt.Valid {
@@ -52,6 +54,21 @@ func apiKeyToResponse(k db.ApiKey) apiKeyResponse {
 
 type createAPIKeyRequest struct {
 	Label string `json:"label"`
+	// Left out: read_only (ADR auth). Only a read_write key can create
+	// monitors through the MCP server.
+	Scope string `json:"scope"`
+}
+
+// parseAPIKeyScope reads a create request's scope, read-only when it names
+// none; ok is false for any other value than the two scopes.
+func parseAPIKeyScope(raw string) (scope db.ApiKeyScope, ok bool) {
+	switch db.ApiKeyScope(raw) {
+	case "", db.ApiKeyScopeReadOnly:
+		return db.ApiKeyScopeReadOnly, true
+	case db.ApiKeyScopeReadWrite:
+		return db.ApiKeyScopeReadWrite, true
+	}
+	return "", false
 }
 
 type createAPIKeyResponse struct {
@@ -71,6 +88,11 @@ func (h *APIKeyHandler) CreateAPIKey(w http.ResponseWriter, r *http.Request) {
 
 	var req createAPIKeyRequest
 	_ = json.NewDecoder(r.Body).Decode(&req)
+	scope, ok := parseAPIKeyScope(req.Scope)
+	if !ok {
+		respond.Error(w, http.StatusBadRequest, "scope must be read_only or read_write", "bad_request")
+		return
+	}
 
 	count, err := h.queries.CountActiveAPIKeys(r.Context(), orgID)
 	if err != nil {
@@ -95,6 +117,7 @@ func (h *APIKeyHandler) CreateAPIKey(w http.ResponseWriter, r *http.Request) {
 		KeyHash:   hashToken(raw),
 		KeyPrefix: raw[:apiKeyPrefixLen],
 		Label:     req.Label,
+		Scope:     scope,
 	})
 	if err != nil {
 		respond.InternalError(w)
