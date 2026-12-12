@@ -145,26 +145,31 @@ const indexedPaths = new Set([...staticPaths, ...articlesMeta.map((meta) => `/bl
 // llms.txt (llmstxt.org): the site's indexed pages as a Markdown list of links,
 // each with its page's own <title> and meta description, grouped by kind.
 function llmsTxt(pages: Map<string, { title: string; description: string }>): string {
-  const sections: [string, (path: string) => boolean][] = [
-    ['Free tools', (path) => path.startsWith('/tools/')],
-    ['Alternatives', (path) => path.startsWith('/alternatives/')],
-    ['Articles', (path) => path.startsWith('/blog/')],
-    ['Optional', (path) => ['/terms', '/privacy', '/refund'].includes(path)],
-  ]
-  const sectionOf = (path: string) => sections.find(([, has]) => has(path))?.[0] ?? 'Pages'
-  const link = (path: string) => {
-    const { title, description } = pages.get(path)!
-    return `- [${title}](https://checkmeup.net${path}): ${description}`
-  }
-  const body = ['Pages', ...sections.map(([name]) => name)].map((name) => {
-    const links = [...pages.keys()].filter((path) => sectionOf(path) === name).map(link)
+  const home = pages.get('/')
+  if (!home) throw new Error('llms.txt: / was not rendered')
+  const body = LLMS_SECTIONS.map((name) => {
+    const links = [...pages]
+      .filter(([path]) => llmsSectionOf(path) === name)
+      .map(([path, { title, description }]) => `- [${title}](https://checkmeup.net${path}): ${description}`)
     return `## ${name}\n\n${links.join('\n')}\n`
   })
-  return `# Checkmeup\n\n> ${pages.get('/')!.description}\n\n${body.join('\n')}`
+  return `# Checkmeup\n\n> ${home.description}\n\n${body.join('\n')}`
+}
+
+// llms.txt's sections, in order; "Optional" is the one llmstxt.org lets a
+// reader with little room skip.
+const LLMS_SECTIONS = ['Pages', 'Free tools', 'Alternatives', 'Articles', 'Optional']
+
+function llmsSectionOf(path: string): string {
+  if (path.startsWith('/tools/')) return 'Free tools'
+  if (path.startsWith('/alternatives/')) return 'Alternatives'
+  if (path.startsWith('/blog/')) return 'Articles'
+  if (['/terms', '/privacy', '/refund'].includes(path)) return 'Optional'
+  return 'Pages'
 }
 
 // A rendered page's <title> and meta description, as its head carries them.
-function titleAndDescription(html: string) {
+function titleAndDescriptionFromHtml(html: string) {
   // This build's own server-rendered markup, parsed only to read its head.
   // eslint-disable-next-line xss/no-mixed-html
   const doc = new domWindow.DOMParser().parseFromString(html, 'text/html')
@@ -179,7 +184,7 @@ async function main() {
     const outPath = outputPathFor(path)
     mkdirSync(dirname(outPath), { recursive: true })
     writeFileSync(outPath, html)
-    if (indexedPaths.has(path)) indexedPages.set(path, titleAndDescription(html))
+    if (indexedPaths.has(path)) indexedPages.set(path, titleAndDescriptionFromHtml(html))
   }
   writeFileSync(join(distDir, 'llms.txt'), llmsTxt(indexedPages))
   // Any path no route matches renders the catch-all's NotFoundView.
