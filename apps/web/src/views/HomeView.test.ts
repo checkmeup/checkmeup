@@ -255,35 +255,25 @@ describe('HomeView', () => {
     wrapper.unmount()
   })
 
-  it('shows the same missed ping as Telegram, a signed webhook, Slack and email send it, a tab each', async () => {
+  it('shows the same missed ping as Telegram, a signed webhook, Slack, email and SMS send it, all at once', () => {
     const wrapper = mountHome()
-    const panel = () => wrapper.find('[role="tabpanel"]:not([hidden])').text()
-    const openTab = (name: string) =>
+    const channel = (name: string) =>
       wrapper
-        .findAll('[role="tab"]')
-        .find((t) => t.text() === name)!
-        .trigger('mousedown', { button: 0 })
+        .findAll('h3')
+        .find((h) => h.text() === name)!
+        .element.closest('div.flex-col')!.textContent
 
-    expect(wrapper.findAll('[role="tab"]').map((t) => t.text())).toEqual([
-      'Telegram',
-      'Signed Webhook',
-      'Slack',
-      'Email',
-    ])
+    expect(wrapper.find('[role="tablist"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('The same miss, as it reaches each channel.')
-    expect(panel()).toContain('nightly-backup missed its ping')
-    expect(panel()).toContain('0 3 * * *')
+    expect(channel('Telegram')).toContain('nightly-backup missed its ping')
+    expect(channel('Telegram')).toContain('0 3 * * *')
+    expect(channel('Slack')).toContain('🔴 nightly-backup is down')
+    expect(channel('Slack')).toContain('missed its ping — expected at 03:05:00 UTC, missed by 18s')
+    expect(channel('Email')).toContain('DOWN: nightly-backup missed its ping')
+    expect(channel('Email')).toContain('Expected at: 03:05:00 UTC')
+    expect(channel('SMS')).toContain('Checkmeup: nightly-backup is DOWN (missed its ping')
 
-    await openTab('Slack')
-    expect(panel()).toContain('🔴 nightly-backup is down')
-    expect(panel()).toContain('missed its ping — expected at 03:05:00 UTC, missed by 18s')
-
-    await openTab('Email')
-    expect(panel()).toContain('DOWN: nightly-backup missed its ping')
-    expect(panel()).toContain('Expected at: 03:05:00 UTC')
-
-    await openTab('Signed Webhook')
-    const webhook = wrapper.find('[role="tabpanel"]:not([hidden]) pre').text()
+    const webhook = channel('Signed Webhook')
     expect(webhook).toContain('POST /hooks/checkmeup HTTP/1.1')
     expect(webhook).toContain('X-Checkmeup-Signature: 7c1e9a…f03b')
     expect(webhook).toContain('"eventType": "down",')

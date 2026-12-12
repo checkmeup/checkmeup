@@ -181,6 +181,12 @@ export const sampleEmail = {
   details: ['Schedule: 0 3 * * *', 'Expected at: 03:05:00 UTC', 'Missed by: 18s'],
 }
 
+// The same miss as an SMS: buildOverdueAlert's SMS line in
+// apps/api/internal/worker/worker_cron.go, prefixed by buildAlert — keep them
+// in sync.
+export const sampleSms =
+  'Checkmeup: nightly-backup is DOWN (missed its ping - expected at 03:05:00 UTC, missed by 18s)'
+
 // The production status page of checkmeup.net itself; the landing hero shows
 // its live 90-day strip.
 export const ownStatusSlug = 'checkmeup-net'

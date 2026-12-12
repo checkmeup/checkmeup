@@ -7,7 +7,7 @@ import PlanSlider from '@/components/PlanSlider.vue'
 import HeroSection from '@/components/HeroSection.vue'
 import CheckStrip from '@/components/CheckStrip.vue'
 import MonitorBento from '@/components/MonitorBento.vue'
-import AlertTabs from '@/components/AlertTabs.vue'
+import AlertChannels from '@/components/AlertChannels.vue'
 import { useSeo } from '@/composables/useSeo'
 import { checksLine } from '@/lib/platformStats'
 import { usePlatformStats } from '@/composables/usePlatformStats'
@@ -141,25 +141,24 @@ useHead({
     </section>
 
     <!-- What a missed ping actually sends: the real message and payload,
-         not a description of them, a tab per channel. -->
+         not a description of them, every channel side by side under a
+         heading that runs the column's width, as over the monitor types. -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
-      <div
-        class="mx-auto max-w-[1140px] px-5 sm:px-10 grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-12"
-      >
-        <div class="flex max-w-[440px] flex-col gap-3">
+      <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
+        <div class="mb-10 max-w-[640px]">
           <h2
-            class="text-[length:clamp(1.5rem,2.4vw,1.875rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
+            class="mb-3 text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
           >
             What the 03:00 backup's alert looks like.
           </h2>
-          <p class="text-[15px] leading-[1.6] text-[var(--text)]">
+          <p class="text-base leading-[1.6] text-[var(--text)]">
             The same miss, as it reaches each channel.
             <RouterLink to="/docs" class="text-[var(--accent)] hover:underline"
               >How each channel works →</RouterLink
             >
           </p>
         </div>
-        <AlertTabs />
+        <AlertChannels />
       </div>
     </section>
 
