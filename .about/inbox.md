@@ -54,3 +54,9 @@ The founder wants to give a paid plan away: as a gift, to friends, or to their o
 2026-12-12 · review of sistava.com
 
 Built on 2026-12-12 as `/llms.txt` alone, written by the prerender step from the sitemap's pages (ADR seo). Some sites serve their marketing content as plain Markdown for AI crawlers: an `/llms.txt` index, an `/llms-full.txt`, and a `.md` version of each page, betting that products get found through ChatGPT, Claude and Perplexity rather than Google. No AI search engine has said it reads `llms.txt`, and Checkmeup's public pages are already prerendered HTML (PRD prerendering), so the gain is unproven; but it is an evening's work, and one sign-up already came from ChatGPT (2026-12-04, landing on `/dns-monitoring?utm_source=chatgpt.com`). Settled around 2027-01-15, a month after it ships, by whether visitors referred by chatgpt.com, perplexity.ai or claude.ai grew in `mise run traffic`: if not, drop the file; if so, consider `.md` copies of the pages.
+
+## A failure ping for cron monitors
+
+2026-12-12 · a reader comment on the dev.to cron guide
+
+A cron monitor takes only `/ping/<token>` and `/ping/<token>/start` (`apps/api/internal/server/server.go:158`), so a job that knows it failed has no way to say so: the alert waits for the grace period to run out, and the usual `job && curl …` pings anyway when a script exits 0 after failing. Healthchecks.io takes `/fail` and `/<exit-code>`, so `job; curl …/ping/<token>/$?` reports every run and alerts on a failure at once. Ping recording and incidents already exist. Settled by deciding whether it goes into PRD cron-monitoring, with the path form (`/fail`, an exit code, or both) and whether a non-zero code opens an incident straight away.

@@ -77,7 +77,10 @@ describe('DocsView', () => {
   it('documents the cron ping URL usage', () => {
     const wrapper = mount(DocsView)
 
-    expect(wrapper.text()).toContain('curl -s https://checkmeup.net/ping/<your-monitor-token>')
+    expect(wrapper.text()).toContain(
+      'your-job.sh && curl -fsS -m 10 --retry 3 https://checkmeup.net/ping/<your-monitor-token>',
+    )
+    expect(wrapper.text()).not.toContain('curl -s ')
   })
 
   it('documents the public API status endpoint with a curl example', () => {
