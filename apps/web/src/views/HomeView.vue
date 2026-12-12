@@ -99,13 +99,14 @@ useHead({
 
 <template>
   <LandingLayout>
-    <!-- The architectural frame (Design System v4): every section inside one
-         1140px column with vertical guide rails, divided by hairlines. -->
-    <div class="mx-auto max-w-[1140px] border-[var(--border)] min-[1180px]:border-x">
-      <HeroSection />
+    <!-- The structure (Design System v4): every section runs the full width,
+         divided from the next by a hairline, its content in one 1140px
+         column. No vertical rails, so the page breathes. -->
+    <HeroSection />
 
-      <!-- Monitor types: a card each, with a miniature of what it shows. -->
-      <section class="border-t border-[var(--border)] px-5 py-16 sm:px-10 sm:py-20">
+    <!-- Monitor types: a card each, with a miniature of what it shows. -->
+    <section class="border-b border-[var(--border)] py-16 sm:py-20">
+      <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
         <div class="mb-10 max-w-[640px]">
           <h2
             class="mb-3 text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
@@ -132,12 +133,14 @@ useHead({
             >DNS lookup</RouterLink
           >.
         </p>
-      </section>
+      </div>
+    </section>
 
-      <!-- What a missed ping actually sends: the real message and payload,
-           not a description of them, a tab per channel. -->
-      <section
-        class="grid gap-8 border-t border-[var(--border)] px-5 py-16 sm:px-10 sm:py-20 lg:grid-cols-[1fr_1.5fr] lg:gap-12"
+    <!-- What a missed ping actually sends: the real message and payload,
+         not a description of them, a tab per channel. -->
+    <section class="border-b border-[var(--border)] py-16 sm:py-20">
+      <div
+        class="mx-auto max-w-[1140px] px-5 sm:px-10 grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-12"
       >
         <div class="flex max-w-[440px] flex-col gap-3">
           <h2
@@ -153,11 +156,13 @@ useHead({
           </p>
         </div>
         <AlertTabs />
-      </section>
+      </div>
+    </section>
 
-      <!-- Status pages highlight -->
-      <section
-        class="grid items-center gap-12 border-t border-[var(--border)] px-5 py-16 sm:px-10 sm:py-20 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
+    <!-- Status pages highlight -->
+    <section class="border-b border-[var(--border)] py-16 sm:py-20">
+      <div
+        class="mx-auto max-w-[1140px] px-5 sm:px-10 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
       >
         <div class="flex min-w-0 flex-col gap-5">
           <p class="font-mono text-xs text-[var(--accent)]">Status pages</p>
@@ -260,11 +265,13 @@ useHead({
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Pricing: one table of what differs between plans; what doesn't is
-           one line under it. The slider tints the plan that fits. -->
-      <section class="border-t border-[var(--border)] px-5 py-16 sm:px-10 sm:py-20">
+    <!-- Pricing: one table of what differs between plans; what doesn't is
+         one line under it. The slider tints the plan that fits. -->
+    <section class="border-b border-[var(--border)] py-16 sm:py-20">
+      <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
         <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div class="flex max-w-[640px] flex-col gap-3">
             <h2
@@ -287,12 +294,14 @@ useHead({
 
         <PlanSlider />
         <p class="mt-4 text-[13px] text-[var(--text-muted)]">{{ everyPlan }}</p>
-      </section>
+      </div>
+    </section>
 
-      <!-- Who runs it: a monitoring tool asks for trust, and a named person
-           with a track record earns more of it than another feature list.
-           An editorial card, its counter the checks the service ran. -->
-      <section class="border-t border-[var(--border)] px-5 py-16 sm:px-10 sm:py-20">
+    <!-- Who runs it: a monitoring tool asks for trust, and a named person
+         with a track record earns more of it than another feature list.
+         An editorial card, its counter the checks the service ran. -->
+    <section class="py-16 sm:py-20">
+      <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
         <article
           class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-start sm:gap-10 sm:p-10"
         >
@@ -344,13 +353,13 @@ useHead({
             </div>
           </div>
         </article>
-      </section>
+      </div>
+    </section>
 
-      <CtaBanner
-        framed
-        title="Find out whether tonight's backup ran."
-        subtitle="Free for 10 monitors, no credit card. Paste the curl line and you're done."
-      />
-    </div>
+    <CtaBanner
+      framed
+      title="Find out whether tonight's backup ran."
+      subtitle="Free for 10 monitors, no credit card. Paste the curl line and you're done."
+    />
   </LandingLayout>
 </template>
