@@ -97,16 +97,16 @@ function scrollToRow(id: string) {
               {{ urlError }}
             </p>
             <p id="hero-url-note" class="text-ui text-[var(--text-dim)]">
-              Free, no card ·
-              <RouterLink to="/sign-up" class="text-[var(--accent)] hover:underline"
-                >or monitor a cron job</RouterLink
-              >
-              ·
-              <RouterLink to="/docs" class="text-[var(--accent)] hover:underline"
-                >read the docs</RouterLink
-              >
+              Free for 10 monitors, no card.
             </p>
           </form>
+          <!-- The other way in, for a job rather than a site: its own line,
+               not small print beside the price. -->
+          <RouterLink
+            to="/sign-up"
+            class="-mt-2 self-start text-sm font-semibold text-[var(--accent)] hover:underline"
+            >Cron job? Get its ping URL →</RouterLink
+          >
         </div>
 
         <PingSimulator />

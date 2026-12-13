@@ -53,17 +53,17 @@ describe('HomeView', () => {
     )
   })
 
-  it('renders the hero CTA links', () => {
+  // The price under the field, and the cron job's way in on its own line,
+  // not three things in one line of small print.
+  it("puts the price under the hero's field and the cron job's link on its own line", () => {
     const wrapper = mountHome()
 
+    expect(wrapper.find('#hero-url-note').text()).toBe('Free for 10 monitors, no card.')
     const links = wrapper.findAllComponents({ name: 'RouterLink' })
-    const signUp = links.find((c) => c.text().includes('or monitor a cron job'))
-    const docs = links.find((c) => c.text().includes('read the docs'))
-
-    expect(signUp).toBeTruthy()
-    expect(signUp!.props('to')).toBe('/sign-up')
-    expect(docs).toBeTruthy()
-    expect(docs!.props('to')).toBe('/docs')
+    const cron = links.find((c) => c.text() === 'Cron job? Get its ping URL →')!
+    expect(cron.props('to')).toBe('/sign-up')
+    expect(wrapper.find('form[data-test="hero-url-form"]').text()).not.toContain('Cron job')
+    expect(links.some((c) => c.text().includes('read the docs'))).toBe(false)
   })
 
   it('shows each of the six monitor types as a card with how often it looks, two lines on it, and a preview', () => {
