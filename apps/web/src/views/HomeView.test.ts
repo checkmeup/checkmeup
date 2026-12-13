@@ -237,6 +237,21 @@ describe('HomeView', () => {
     expect(wrapper.text()).toContain('acme-shop.com')
     expect(wrapper.text()).toContain('Operational')
     expect(wrapper.text()).not.toContain('Hourly Cron Monitor')
+    // Each row's uptime, and a red day only on the row whose uptime fell short.
+    expect(wrapper.findAll('[data-testid="mockup-uptime"]').map((u) => u.text())).toEqual([
+      '99.98%',
+      '99.86%',
+      '100%',
+    ])
+    expect(wrapper.find('[aria-label="1 of the last 40 checks failed"]').exists()).toBe(true)
+  })
+
+  it('keeps the badge snippet on one line that scrolls, rather than breaking a word', () => {
+    const wrapper = mountHome()
+
+    const snippet = wrapper.findAll('code').find((c) => c.text().includes('badge.svg'))!
+    expect(snippet.classes()).toEqual(expect.arrayContaining(['whitespace-nowrap', 'overflow-x-auto']))
+    expect(snippet.classes()).not.toContain('break-all')
   })
 
   it('marks an included feature in the plan comparison with an icon labelled Included', () => {

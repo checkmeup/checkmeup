@@ -1,9 +1,11 @@
 // The status page mockup: the kind of monitors a freelancer puts on a
-// client's page.
+// client's page, each with its uptime and the days of its 40-day strip that
+// had an outage. Uptime counts checks, a day turns red for any outage in it,
+// so a short one leaves 99.86% and a red day.
 export const statusRows = [
-  { name: 'acme-shop.com', pct: '100%' },
-  { name: 'api.client.io', pct: '98%' },
-  { name: 'backup: nightly', pct: '99%' },
+  { name: 'acme-shop.com', pct: '99.98%', down: [] as number[] },
+  { name: 'api.client.io', pct: '99.86%', down: [19] },
+  { name: 'backup: nightly', pct: '100%', down: [] as number[] },
 ]
 
 export interface PricingPlan {

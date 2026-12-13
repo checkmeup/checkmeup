@@ -41,14 +41,9 @@ function copyBadgeSnippet() {
 const { data: platformStats } = usePlatformStats()
 const checks = computed(() => (platformStats.value ? checksLine(platformStats.value) : null))
 
-// A 40-tick strip for the status page mockup: as many failed ticks as the
-// row's uptime percentage leaves, spread through the run.
-function ticksFor(pct: string) {
-  const failures = Math.round(((100 - parseFloat(pct)) / 100) * 40)
-  const every = failures > 0 ? Math.floor(40 / (failures + 1)) : 0
-  return Array.from({ length: 40 }, (_, i) => ({
-    ok: !(failures > 0 && i > 0 && i % every === 0 && i / every <= failures),
-  }))
+// A 40-tick strip for the status page mockup, red on the row's outage days.
+function ticksFor(down: number[]) {
+  return Array.from({ length: 40 }, (_, i) => ({ ok: !down.includes(i) }))
 }
 
 useSeo({
@@ -226,7 +221,7 @@ useHead({
                 </button>
               </div>
               <code
-                class="block px-3 py-2.5 font-mono text-xs leading-relaxed break-all text-[var(--text)]"
+                class="block overflow-x-auto px-3 py-2.5 font-mono text-xs leading-relaxed whitespace-nowrap text-[var(--text)]"
                 >{{ badgeSnippet }}</code
               >
             </div>
@@ -259,12 +254,19 @@ useHead({
                 <span class="font-mono text-sm font-medium text-[var(--text-strong)]">{{
                   row.name
                 }}</span>
-                <span class="inline-flex items-center gap-2 text-ui text-[var(--text)]">
-                  <span class="h-2 w-2 rounded-full bg-[var(--status-up)]"></span>
-                  Operational
+                <span class="inline-flex items-center gap-3 text-ui text-[var(--text)]">
+                  <span
+                    data-testid="mockup-uptime"
+                    class="font-mono text-[var(--text-muted)] tabular-nums"
+                    >{{ row.pct }}</span
+                  >
+                  <span class="inline-flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full bg-[var(--status-up)]"></span>
+                    Operational
+                  </span>
                 </span>
               </div>
-              <CheckStrip size="sm" :checks="ticksFor(row.pct)" />
+              <CheckStrip size="sm" :checks="ticksFor(row.down)" />
             </div>
           </div>
         </div>
