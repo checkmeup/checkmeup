@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import AlertChannels from './AlertChannels.vue'
 
 describe('AlertChannels', () => {
-  it('shows every channel under its name, the webhook a band the grid\'s width', () => {
+  it('shows every channel under its name, three to a row, the webhook two columns wide', () => {
     const wrapper = mount(AlertChannels)
 
     expect(wrapper.findAll('h3').map((h) => h.text())).toEqual([
@@ -11,13 +11,23 @@ describe('AlertChannels', () => {
       'Slack',
       'Email',
       'SMS',
-      'Signed Webhook',
+      'Signed webhook',
     ])
     expect(wrapper.find('.grid').classes()).toEqual(
-      expect.arrayContaining(['grid-cols-1', 'lg:grid-cols-2']),
+      expect.arrayContaining(['grid-cols-1', 'lg:grid-cols-3']),
     )
     expect(wrapper.find('#channel-webhook').classes()).toContain('lg:col-span-2')
     expect(wrapper.text()).toContain('X-Checkmeup-Signature')
+    expect(wrapper.text()).toContain('HMAC-SHA256 of the body')
+  })
+
+  // webhook.go sends the body with json.Marshal: one line, no spaces.
+  it('shows the webhook body on one line, as it is sent', () => {
+    const wrapper = mount(AlertChannels)
+
+    expect(wrapper.find('[data-testid="webhook-body"]').text()).toBe(
+      '{"eventType":"down","monitorName":"acme-shop.com","monitorType":"uptime","reason":"HTTP 503","timestamp":"2026-10-15T14:32:30Z"}',
+    )
   })
 
   // Below lg a tab per channel, Telegram first; every panel stays in the
@@ -56,7 +66,7 @@ describe('AlertChannels', () => {
     wrapper.unmount()
   })
 
-  it('shows the text an SMS channel gets, marked as on paid plans only', () => {
+  it('shows the text an SMS channel gets, on paid plans only, a credit a send', () => {
     const wrapper = mount(AlertChannels)
     const sms = wrapper.find('[data-testid="sms"]')
 
@@ -64,5 +74,6 @@ describe('AlertChannels', () => {
       'Checkmeup: acme-shop.com is DOWN (HTTP 503)',
     )
     expect(sms.text()).toContain('Paid plans')
+    expect(sms.text()).toContain('One SMS credit per alert')
   })
 })

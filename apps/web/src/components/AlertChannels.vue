@@ -4,11 +4,12 @@ import { sampleEmail, sampleSlack, sampleSms, sampleTelegram, sampleWebhook } fr
 
 // What a missed ping actually sends: the real message and payload
 // (content/home.ts mirrors the worker's text), not a description. From lg
-// every channel at once: the four messages in a 2×2 grid, then the signed
-// webhook, the one dark code island, as a band the grid's width under them,
-// so it doesn't outweigh them. Narrower, a tab per channel, Telegram first:
-// five stacked cards ran 1600px deep. Every panel stays in the HTML; a tab
-// only hides the others below lg.
+// every channel at once, three to a row: Telegram, Slack and email, then SMS
+// beside the signed webhook. The webhook, the one dark code island, spans two
+// columns but keeps to a few lines: its body as sent, one line of JSON, so it
+// doesn't outweigh the messages people read. Narrower, a tab per channel,
+// Telegram first: five stacked cards ran 1600px deep. Every panel stays in
+// the HTML; a tab only hides the others below lg.
 const channels = [
   { key: 'telegram', label: 'Telegram' },
   { key: 'slack', label: 'Slack' },
@@ -38,7 +39,8 @@ function panel(key: Channel) {
   return active.value === key ? '' : 'max-lg:hidden'
 }
 
-const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
+// The body as webhook.go's json.Marshal sends it: one line, no spaces.
+const bodyEntries = Object.entries(sampleWebhook.body)
 </script>
 
 <template>
@@ -71,7 +73,7 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
       </button>
     </div>
 
-    <div class="grid min-w-0 grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
+    <div class="grid min-w-0 grid-cols-1 items-stretch gap-5 lg:grid-cols-3">
       <!-- Telegram: drawn as the message itself, like the hero's alert. -->
       <div
         id="channel-telegram"
@@ -175,7 +177,7 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
       </div>
 
       <!-- SMS: the one text, as a phone shows it. Only paid plans carry SMS
-           credits (ADR billing), so the card says so. -->
+           credits, one a send (ADR billing), so the card says both. -->
       <div
         id="channel-sms"
         role="tabpanel"
@@ -203,12 +205,13 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
           >
             {{ sampleSms }}
           </p>
+          <p class="mt-auto pt-1 text-xs text-[var(--text-muted)]">One SMS credit per alert</p>
         </div>
       </div>
 
-      <!-- Webhook: the request as sent, a band the grid's width: the request
-           line and headers, how it's signed under them, beside the JSON
-           body from lg. -->
+      <!-- Webhook: the request as sent, two columns wide from lg: the
+           request line and headers, then the body on one line, as it goes
+           out. How it's signed rides in the label. -->
       <div
         id="channel-webhook"
         role="tabpanel"
@@ -216,25 +219,22 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
         class="flex min-w-0 flex-col gap-2 lg:col-span-2"
         :class="panel('webhook')"
       >
-        <h3 class="font-mono text-xs text-[var(--text-muted)] max-lg:sr-only">Signed Webhook</h3>
+        <div class="flex items-baseline justify-between gap-3 max-lg:justify-end">
+          <h3 class="font-mono text-xs text-[var(--text-muted)] max-lg:sr-only">Signed webhook</h3>
+          <span class="font-mono text-xs text-[var(--text-muted)]">HMAC-SHA256 of the body</span>
+        </div>
         <div
-          class="grid gap-4 rounded-xl bg-[var(--terminal-bg)] px-5 py-4 font-mono text-ui leading-[1.7] text-[var(--terminal-text)] lg:grid-cols-[1fr_1.6fr] lg:gap-8"
+          class="flex flex-1 flex-col gap-3 rounded-xl bg-[var(--terminal-bg)] px-5 py-4 font-mono text-ui leading-[1.7] text-[var(--terminal-text)]"
         >
-          <div class="flex min-w-0 flex-col gap-3">
-            <pre
-              class="font-mono whitespace-pre-wrap [overflow-wrap:anywhere]"
-            ><span class="font-semibold">{{ sampleWebhook.requestLine }}</span>
-<template v-for="h in sampleWebhook.headers" :key="h.name"><span class="text-[var(--terminal-dim)]">{{ h.name }}:</span> {{ h.value }}
-</template></pre>
-            <p class="text-xs text-[var(--terminal-dim)]">
-              # X-Checkmeup-Signature: HMAC-SHA256 of the body
-            </p>
-          </div>
           <pre
-            class="min-w-0 font-mono whitespace-pre-wrap [overflow-wrap:anywhere] lg:border-l lg:border-[rgb(255_255_255/10%)] lg:pl-8"
-          >{<template v-for="(value, key) in sampleWebhook.body" :key="key">
-  <span class="text-[var(--terminal-accent)]">"{{ key }}"</span>: "{{ value }}"{{ key === lastBodyKey ? '' : ',' }}</template>
-}</pre>
+            class="font-mono whitespace-pre-wrap [overflow-wrap:anywhere]"
+          ><span class="font-semibold">{{ sampleWebhook.requestLine }}</span>
+<template v-for="(h, i) in sampleWebhook.headers" :key="h.name"><span class="text-[var(--terminal-dim)]">{{ h.name }}:</span> {{ h.value }}<template v-if="i < sampleWebhook.headers.length - 1">
+</template></template></pre>
+          <pre
+            data-testid="webhook-body"
+            class="border-t border-[rgb(255_255_255/10%)] pt-3 font-mono whitespace-pre-wrap [overflow-wrap:anywhere]"
+          >{<template v-for="([key, value], i) in bodyEntries" :key="key"><span class="text-[var(--terminal-accent)]">"{{ key }}"</span>:"{{ value }}"{{ i < bodyEntries.length - 1 ? ',' : '' }}</template>}</pre>
         </div>
       </div>
     </div>

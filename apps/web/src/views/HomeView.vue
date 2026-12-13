@@ -144,8 +144,10 @@ useHead({
             What you get when a client's site goes down.
           </h2>
           <p class="text-lead text-[var(--text)]">
-            The sandbox's acme-shop.com, as its outage reaches each channel.
-            <RouterLink to="/docs" class="text-[var(--accent)] hover:underline"
+            The acme-shop.com outage from the top of the page, as each channel shows it.
+            <RouterLink
+              to="/docs"
+              class="whitespace-nowrap text-[var(--accent)] hover:underline"
               >How each channel works →</RouterLink
             >
           </p>
@@ -220,12 +222,12 @@ useHead({
           </div>
         </div>
 
-        <!-- checkmeup.net's own page: its badge and embed snippet beside its
-             live 90-day strip, the proof that the page above is a real one. -->
+        <!-- checkmeup.net's own badge beside its embed snippet, in the
+             columns of the text and mockup above. Its live strip sits on the
+             founder's card: here it read as a fourth status page. -->
         <div
           class="mt-12 grid items-start gap-8 border-t border-[var(--border)] pt-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
         >
-          <!-- The live badge of checkmeup.net's own page, and its embed snippet. -->
           <div class="flex min-w-0 flex-col gap-3">
             <p class="text-sm text-[var(--text)]">
               Every page has a live badge for a README or a client's footer. This one is ours:
@@ -233,7 +235,8 @@ useHead({
             <a :href="statusUrl" class="self-start">
               <img :src="badgeUrl" alt="checkmeup.net status" />
             </a>
-            <div
+          </div>
+          <div
               class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]"
             >
               <div
@@ -270,9 +273,7 @@ useHead({
                 ><template v-for="(part, i) in snippetParts" :key="i"
                   ><span class="whitespace-nowrap">{{ part }}</span><wbr /></template
               ></code>
-            </div>
           </div>
-          <OwnStatusStrip />
         </div>
       </div>
     </section>
@@ -309,8 +310,8 @@ useHead({
     <!-- Who runs it: a monitoring tool asks for trust, and a named person
          with a track record earns more of it than another feature list.
          An editorial card, its key facts beside it, each said once: the
-         story holds what the column doesn't. The checks counter stays
-         under checkmeup.net's live strip: beside 23B events a day it looked small. -->
+         story holds what the column doesn't. Across the card's foot,
+         checkmeup.net's own live strip: the one server, watched in the open. -->
     <section class="py-16 sm:py-20">
       <div class="mx-auto max-w-page px-4 sm:px-6">
         <!-- From lg two columns: the story beside its key facts and links, so
@@ -375,6 +376,10 @@ useHead({
               >
             </div>
           </aside>
+
+          <div class="border-t border-[var(--border)] pt-6 lg:col-span-2">
+            <OwnStatusStrip />
+          </div>
         </article>
       </div>
     </section>

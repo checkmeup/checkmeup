@@ -60,7 +60,7 @@ describe('OwnStatusStrip', () => {
           url === '/api/v1/stats'
             ? {
                 ok: true,
-                json: async () => ({ monitors: 9, pings30d: 0, checks30d: 28396, incidents30d: 7 }),
+                json: async () => ({ monitors: 9, pings30d: 0, checks30d: 2_100_000, incidents30d: 7 }),
               }
             : { ok: true, json: async () => summary },
         ),
@@ -69,7 +69,7 @@ describe('OwnStatusStrip', () => {
     const wrapper = mountStrip()
     await flushPromises()
 
-    expect(wrapper.text()).toContain('28,396 checks across Checkmeup in the last 30 days')
+    expect(wrapper.text()).toContain('2,100,000 checks across Checkmeup in the last 30 days')
     // 90 days for wide screens, the last 30 for phones; the response time
     // stays in the day tooltips, not this line.
     const numbers = wrapper.find('p.min-h-5').text().replace(/\s+/g, ' ')

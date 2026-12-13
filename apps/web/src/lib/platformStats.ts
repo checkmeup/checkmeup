@@ -7,12 +7,14 @@ export interface PlatformStats {
 }
 
 // Below these a number undersells the service more than it proves it, so
-// it's left out rather than shown small.
+// it's left out rather than shown small. For a monitoring service a count
+// reads against a check a minute per site: 59,884 checks in 30 days came to
+// about one a minute for all of Checkmeup and looked like no one used it.
 const thresholds = {
-  checks30d: 10_000,
-  pings30d: 10_000,
-  incidents30d: 100,
-  monitors: 100,
+  checks30d: 1_000_000,
+  pings30d: 100_000,
+  incidents30d: 1_000,
+  monitors: 1_000,
 }
 
 // The line under checkmeup.net's live strip, between its date labels: only the totals big enough to show,

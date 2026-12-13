@@ -336,12 +336,12 @@ describe('HomeView', () => {
     expect(channel('Email')).toContain('Reason: HTTP 503')
     expect(channel('SMS')).toContain('Checkmeup: acme-shop.com is DOWN (HTTP 503)')
 
-    const webhook = channel('Signed Webhook')
+    const webhook = channel('Signed webhook')
     expect(webhook).toContain('POST /hooks/checkmeup HTTP/1.1')
     expect(webhook).toContain('X-Checkmeup-Signature: 7c1e9a…f03b')
-    expect(webhook).toContain('"eventType": "down",')
-    expect(webhook).toContain('"monitorType": "uptime",')
-    expect(webhook).toContain('"timestamp": "2026-10-15T14:32:30Z"\n}')
+    expect(webhook).toContain('"eventType":"down",')
+    expect(webhook).toContain('"monitorType":"uptime",')
+    expect(webhook).toContain('"timestamp":"2026-10-15T14:32:30Z"}')
   })
 
   it('copies the badge snippet in the chosen format', async () => {
@@ -386,7 +386,8 @@ describe('HomeView', () => {
     wrapper.unmount()
   })
 
-  it("keeps the checks counter off the founder's card, under the live strip only", async () => {
+  // ~1 check a minute for all of Checkmeup read as no one using it.
+  it("puts checkmeup.net's live strip on the founder's card, without a small checks counter", async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) =>
@@ -403,8 +404,9 @@ describe('HomeView', () => {
     const wrapper = mountHome()
     await flushPromises()
 
-    expect(wrapper.text()).toContain('28,396 checks across Checkmeup in the last 30 days')
-    expect(wrapper.find('[aria-label="Key facts"]').text()).not.toContain('28,396')
-    expect(wrapper.text()).toContain('one Go service, PostgreSQL and one server.')
+    expect(wrapper.text()).not.toContain('28,396')
+    const card = wrapper.find('[aria-label="Key facts"]').element.closest('article')!
+    expect(card.textContent).toContain('one Go service, PostgreSQL and one server.')
+    expect(card.textContent).toContain('days ago')
   })
 })
