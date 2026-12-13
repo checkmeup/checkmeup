@@ -127,7 +127,7 @@ useHead({
             key: 'article-schema',
             type: 'application/ld+json',
             // JSON, not markup, written by this file from the post's own metadata;
-            // `<` escaped so no title can close the tag with `</script>`.
+            // `<` escaped so no title can close the script tag early.
             // eslint-disable-next-line xss/no-mixed-html
             innerHTML: JSON.stringify(articleSchema.value).replace(/</g, '\\u003c'),
           },
