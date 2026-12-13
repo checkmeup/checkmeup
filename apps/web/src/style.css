@@ -202,6 +202,7 @@
   --shadow-sm: 0 1px 2px rgb(10 37 64 / 8%);
   --shadow-card: 0 2px 5px -1px rgb(10 37 64 / 5%), 0 1px 3px -1px rgb(10 37 64 / 4%);
   --shadow-card-hover: 0 10px 25px -5px rgb(10 37 64 / 8%), 0 4px 10px -3px rgb(10 37 64 / 4%);
+
   /* A faint green tint across the whole hero, so it reads as its own stage;
      over it two washes anchored to the page's 1200px column, not the window,
      so on any width the main one sits behind the sandbox and a fainter one
@@ -221,6 +222,7 @@
       transparent 70%
     ),
     linear-gradient(to bottom, rgb(29 158 117 / 7%), rgb(29 158 117 / 3%));
+
   /* The closing banner's panel: the brand's deep green, not the terminal's
      navy, which read as a black slab at the page's foot; a glow behind the
      form, as the hero's behind its sandbox. */
