@@ -18,6 +18,9 @@
      height, tracking and, for headings, weight. text-xs, text-sm and
      text-base are Tailwind's; the rest are ours. The three largest are fluid
      from a 390px to a 1200px viewport. */
+  /* stylelint-disable custom-property-pattern -- Tailwind reads a size's
+     line height, tracking and weight from --text-<size>--<property>, the
+     double dash its own syntax. */
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1.45;
   --text-ui: 0.8125rem;
@@ -47,6 +50,7 @@
   --text-display--line-height: 1.04;
   --text-display--letter-spacing: -0.04em;
   --text-display--font-weight: 600;
+  /* stylelint-enable custom-property-pattern */
 
   /* Radius scale (§4): xs, sm and md are Tailwind's; lg, xl and 2xl are
      ours — controls 10px, cards 14px, showcase frames 18px. */

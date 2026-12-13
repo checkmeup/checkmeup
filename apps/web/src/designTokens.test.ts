@@ -30,10 +30,19 @@ function sourceFiles(dir: string): string[] {
 // Only the template and class strings matter: drop comments and
 // <style>/<script> blocks' URLs so a "#fff" in prose or an anchor like
 // "#pricing" isn't read as a color.
+// Removes every match, again until none is left, so a comment nested in
+// another's leftovers ("<!-<!-- -->-") goes too.
+function stripAll(text: string, pattern: RegExp): string {
+  let previous: string
+  do {
+    previous = text
+    text = text.replace(pattern, '')
+  } while (text !== previous)
+  return text
+}
+
 function classText(source: string): string {
-  return source
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
+  return stripAll(stripAll(source, /<!--[\s\S]*?-->/g), /\/\*[\s\S]*?\*\//g)
     .replace(/^\s*\/\/.*$/gm, '')
     .replace(/(href|to|id)="#?[^"]*"/g, '')
     .replace(/['"`]#[a-z][\w-]*['"`]/g, '')
