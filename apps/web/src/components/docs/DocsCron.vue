@@ -1,20 +1,20 @@
 <template>
   <section id="cron" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">
       Cron job monitoring
     </h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       Create a cron monitor and you'll get a unique ping URL. Call it at the end of your job —
       if the ping doesn't arrive on schedule, you get alerted.
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-xl bg-[var(--surface-subtle)] p-5 font-mono text-ui leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-xl bg-[var(--terminal-bg)] p-5 font-mono text-ui text-[var(--terminal-text)]"
     ><code># Chain the ping onto the job with &amp;&amp;, so it is sent only when the job exits 0
 your-job.sh &amp;&amp; curl -fsS -m 10 --retry 3 https://checkmeup.net/ping/&lt;your-monitor-token&gt;
 
 # Optional: also ping /start when the job begins, to detect a stuck run
 curl -fsS -m 10 https://checkmeup.net/ping/&lt;your-monitor-token&gt;/start; your-job.sh &amp;&amp; curl -fsS -m 10 --retry 3 https://checkmeup.net/ping/&lt;your-monitor-token&gt;</code></pre>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       <code class="inline-code"
         >&amp;&amp;</code
       >
@@ -28,10 +28,10 @@ curl -fsS -m 10 https://checkmeup.net/ping/&lt;your-monitor-token&gt;/start; you
       >
       timeout keeps a slow network from holding the job open into its next run.
     </p>
-    <ul class="space-y-2 text-sm text-[var(--text-dim)]">
-      <li class="flex items-start gap-2">
+    <ul class="space-y-2 text-base text-[var(--text)]">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Schedule presets</strong> — every hour,
@@ -39,9 +39,9 @@ curl -fsS -m 10 https://checkmeup.net/ping/&lt;your-monitor-token&gt;/start; you
           also work.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Grace period</strong> — how late a ping
@@ -49,9 +49,9 @@ curl -fsS -m 10 https://checkmeup.net/ping/&lt;your-monitor-token&gt;/start; you
           on how tight your job's timing is.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Execution history</strong> — every ping
@@ -60,9 +60,9 @@ curl -fsS -m 10 https://checkmeup.net/ping/&lt;your-monitor-token&gt;/start; you
           took.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Stuck run detection</strong> — send a
@@ -72,9 +72,9 @@ curl -fsS -m 10 https://checkmeup.net/ping/&lt;your-monitor-token&gt;/start; you
           monitors that only send the completion ping are unaffected.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Attach custom data to a ping</strong> —

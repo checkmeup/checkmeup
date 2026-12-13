@@ -1,12 +1,12 @@
 <template>
   <section id="webhook" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">Webhook alerts</h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">Webhook alerts</h2>
+    <p class="text-base mb-4 text-[var(--text)]">
       A generic alert channel for wiring monitor events into your own automation — PagerDuty,
       a custom script, or anything else that isn't a first-class integration. Set it up in
       <strong class="text-[var(--text-strong)]">Settings → Notification channels</strong>:
     </p>
-    <ol class="space-y-2 text-sm list-decimal list-inside text-[var(--text-dim)]">
+    <ol class="space-y-2 text-base list-decimal list-inside text-[var(--text)]">
       <li>
         Click <strong class="text-[var(--text-strong)]">Add channel</strong>, choose Webhook,
         and enter a URL that starts with
@@ -24,7 +24,7 @@
         the channel's edit view.
       </li>
     </ol>
-    <p class="text-sm leading-relaxed mt-4 mb-4 text-[var(--text-dim)]">
+    <p class="text-base mt-4 mb-4 text-[var(--text)]">
       On every down/recovery event (and for the test button), Checkmeup sends a single
       unretried
       <code class="inline-code"
@@ -33,7 +33,7 @@
       with a JSON body:
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-xl bg-[var(--surface-subtle)] p-5 font-mono text-ui leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-xl bg-[var(--terminal-bg)] p-5 font-mono text-ui text-[var(--terminal-text)]"
     ><code>{
   "eventType": "down",
   "monitorName": "api.example.com",
@@ -41,7 +41,7 @@
   "reason": "HTTP 503",
   "timestamp": "2026-07-10T14:32:00Z"
 }</code></pre>
-    <p class="mb-4 text-sm leading-relaxed text-[var(--text-dim)]">
+    <p class="mb-4 text-base text-[var(--text)]">
       For a monitor in a project, the body also carries
       <code class="inline-code"
         >projectId</code
@@ -51,7 +51,7 @@
         >projectName</code
       >; for a monitor without one, they are left out.
     </p>
-    <p class="text-sm leading-relaxed text-[var(--text-dim)]">
+    <p class="text-base text-[var(--text)]">
       The request carries an
       <code class="inline-code"
         >X-Checkmeup-Signature</code

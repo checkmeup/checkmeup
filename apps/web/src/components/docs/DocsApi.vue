@@ -1,7 +1,7 @@
 <template>
   <section id="api" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">Public API</h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">Public API</h2>
+    <p class="text-base mb-4 text-[var(--text)]">
       Read a monitor's current status from scripts, CI pipelines, or your own dashboard —
       useful for a build step that should surface its result somewhere else, or a status
       display that isn't Checkmeup itself (think a physical LED, an internal ops dashboard).
@@ -14,10 +14,10 @@
       header. Keys are rate-limited to 60 requests/minute.
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-xl bg-[var(--surface-subtle)] p-5 font-mono text-ui leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-xl bg-[var(--terminal-bg)] p-5 font-mono text-ui text-[var(--terminal-text)]"
     ><code>curl -H "X-API-Key: cmu_live_..." \
 https://checkmeup.net/api/v1/public/monitors/cron/&lt;monitor-id&gt;/status</code></pre>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       The monitor ID is the UUID in its detail page URL. Swap
       <code class="inline-code"
         >cron</code
@@ -41,7 +41,7 @@ https://checkmeup.net/api/v1/public/monitors/cron/&lt;monitor-id&gt;/status</cod
       to match the monitor type. A cron monitor's response looks like:
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-xl bg-[var(--surface-subtle)] p-5 font-mono text-ui leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-xl bg-[var(--terminal-bg)] p-5 font-mono text-ui text-[var(--terminal-text)]"
     ><code>{
 "id": "5e2b...",
 "name": "Nightly export",
@@ -50,7 +50,7 @@ https://checkmeup.net/api/v1/public/monitors/cron/&lt;monitor-id&gt;/status</cod
 "lastCheckedAt": "2026-07-03T20:33:47Z",
 "lastPingMetadata": { "build": "142", "state": "success" }
 }</code></pre>
-    <p class="text-sm leading-relaxed text-[var(--text-dim)]">
+    <p class="text-base text-[var(--text)]">
       <code class="inline-code"
         >lastPingMetadata</code
       >
@@ -72,7 +72,7 @@ https://checkmeup.net/api/v1/public/monitors/cron/&lt;monitor-id&gt;/status</cod
         >daysUntilExpiry</code
       >.
     </p>
-    <p class="text-sm leading-relaxed mt-4 text-[var(--text-dim)]">
+    <p class="text-base mt-4 text-[var(--text)]">
       Up to 100 active keys per org, on every plan — revoke an old one to free up room for a
       new one.
     </p>

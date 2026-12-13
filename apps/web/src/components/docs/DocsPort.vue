@@ -1,16 +1,16 @@
 <template>
   <section id="port" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">
       Port (TCP) monitoring
     </h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       For anything that doesn't speak HTTP — a mail server, a database, a custom daemon — give
       us a host and a port and we open a raw TCP connection on your chosen interval, no data
       sent or received. Host and port are editable after creation, unlike SSL and domain
       monitors' hostname field. A failed connection is tried again about 30 seconds later,
       and only a failed retry counts.
     </p>
-    <p class="text-sm leading-relaxed text-[var(--text-dim)]">
+    <p class="text-base text-[var(--text)]">
       Each monitor has an expected state. The default,
       <strong class="text-[var(--text-strong)]">open</strong>, alerts if the port stops
       accepting connections — the familiar uptime check. The other option,

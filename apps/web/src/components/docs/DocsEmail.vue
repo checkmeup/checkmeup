@@ -1,12 +1,12 @@
 <template>
   <section id="email" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">Email alerts</h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">Email alerts</h2>
+    <p class="text-base mb-4 text-[var(--text)]">
       Send alerts to any email address — use alongside Telegram and Slack, or on its own. Set
       it up in
       <strong class="text-[var(--text-strong)]">Settings → Notification channels</strong>:
     </p>
-    <ol class="space-y-2 text-sm list-decimal list-inside text-[var(--text-dim)]">
+    <ol class="space-y-2 text-base list-decimal list-inside text-[var(--text)]">
       <li>
         Click <strong class="text-[var(--text-strong)]">Add channel</strong> and choose Email.
       </li>
@@ -22,7 +22,7 @@
         it's deliverable, then <strong class="text-[var(--text-strong)]">Save</strong>.
       </li>
     </ol>
-    <p class="text-sm leading-relaxed mt-4 text-[var(--text-dim)]">
+    <p class="text-base mt-4 text-[var(--text)]">
       Down and recovery alerts include monitor name, reason, and timestamp, with a subject
       line containing the monitor name and "DOWN" for inbox filtering. A single alert event
       fires on each assigned channel independently; the per-incident alert cap counts it as

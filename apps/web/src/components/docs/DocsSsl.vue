@@ -1,9 +1,9 @@
 <template>
   <section id="ssl" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">
       SSL expiry monitoring
     </h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       Give us a hostname — no
       <code class="inline-code"
         >https://</code
@@ -12,7 +12,7 @@
       you three times before it expires, plus immediately if a check fails or the cert is
       already invalid.
     </p>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       The three warnings come at 14, 7 and 3 days before expiry by default. A certificate that
       renews itself, as Let's Encrypt's do, renews about 30 days ahead, so it goes through a
       renewal with no warning at all, and one whose renewal failed still leaves you two weeks.
@@ -20,7 +20,7 @@
       <strong class="text-[var(--text-strong)]">Expiry warnings</strong> setting; 7, 3 and 1
       days are there too. The monitor reads as expiring soon from the first of them.
     </p>
-    <p class="text-sm leading-relaxed text-[var(--text-dim)]">
+    <p class="text-base text-[var(--text)]">
       The dashboard shows the current issuer and exact expiry date for every monitored
       certificate, so renewal is never a surprise.
     </p>

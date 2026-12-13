@@ -1,19 +1,19 @@
 <template>
   <section id="incidents" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">
       Incident management
     </h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       Declare an incident from the
       <strong class="text-[var(--text-strong)]">Incidents</strong> page for anything affecting
       visitors that isn't a plain monitor-down — degraded performance, a partial outage, or
       something you want to narrate before a monitor even trips. Pick a title, an initial
       message, a severity (Minor / Major / Critical), and any combination of affected monitors.
     </p>
-    <ul class="space-y-2 text-sm text-[var(--text-dim)]">
-      <li class="flex items-start gap-2">
+    <ul class="space-y-2 text-base text-[var(--text)]">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Progress updates</strong> — post
@@ -21,9 +21,9 @@
           Investigating → Identified → Monitoring → Resolved with each one.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Shown on the public status page</strong> —
@@ -32,9 +32,9 @@
           history.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Independent of monitor status</strong> —
@@ -42,9 +42,9 @@
           state, and doesn't trigger alerts on any channel.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Maintenance-aware</strong> — declaring an
@@ -52,9 +52,9 @@
           first, so the two don't collide by accident.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">90-day history</strong> — resolved
@@ -63,9 +63,9 @@
           old.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Up to 100 open at once</strong> — every
@@ -74,9 +74,9 @@
           allowance.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Up to 100 updates per incident</strong> —

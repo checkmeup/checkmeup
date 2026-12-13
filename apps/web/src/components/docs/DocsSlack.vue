@@ -1,11 +1,11 @@
 <template>
   <section id="slack" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">Slack alerts</h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">Slack alerts</h2>
+    <p class="text-base mb-4 text-[var(--text)]">
       Post alerts to any Slack channel via an Incoming Webhook. Set it up in
       <strong class="text-[var(--text-strong)]">Settings → Notification channels</strong>:
     </p>
-    <ol class="space-y-2 text-sm list-decimal list-inside text-[var(--text-dim)]">
+    <ol class="space-y-2 text-base list-decimal list-inside text-[var(--text)]">
       <li>
         In Slack, go to
         <strong class="text-[var(--text-strong)]">Apps → Incoming Webhooks</strong> and create
@@ -25,7 +25,7 @@
         to verify, then Save.
       </li>
     </ol>
-    <p class="text-sm leading-relaxed mt-4 text-[var(--text-dim)]">
+    <p class="text-base mt-4 text-[var(--text)]">
       You can add multiple Slack channels — name each after the workspace or channel it posts
       to — and assign them to specific monitors rather than all of them.
     </p>

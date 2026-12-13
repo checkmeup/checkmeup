@@ -1,19 +1,19 @@
 <template>
   <section id="maintenance" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">
       Maintenance windows
     </h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       Schedule a maintenance window from the
       <strong class="text-[var(--text-strong)]">Maintenance</strong> page and pick any
       combination of cron, uptime, SSL, domain, port, and DNS monitors to cover. While a window is
       active, those monitors aren't checked at all — no alerts, no incidents, and your uptime
       stats stay untouched.
     </p>
-    <ul class="space-y-2 text-sm text-[var(--text-dim)]">
-      <li class="flex items-start gap-2">
+    <ul class="space-y-2 text-base text-[var(--text)]">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Planned or unplanned</strong> — set a
@@ -23,9 +23,9 @@
           resolved.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Multiple monitors per window</strong> —
@@ -33,9 +33,9 @@
           task.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Visible on status pages</strong> — any
@@ -43,9 +43,9 @@
           up/down, and doesn't trigger an outage banner.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Up to 100 per org</strong> — on every

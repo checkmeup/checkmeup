@@ -1,9 +1,9 @@
 <template>
   <section id="uptime" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">
       Uptime monitoring
     </h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       Point an uptime monitor at any URL on your chosen interval — 5, 10, or 30 minutes on
       Hobby, plus 1 minute on paid plans. By default we send a GET request with a 10-second
       timeout and expect an HTTP 200 back, but all three are configurable per monitor under
@@ -11,19 +11,19 @@
       code, a timeout, a connection error) is checked again about 30 seconds later, and only a
       failed recheck opens an incident, so a single dropped request doesn't alert you.
     </p>
-    <ul class="space-y-2 text-sm text-[var(--text-dim)]">
-      <li class="flex items-start gap-2">
+    <ul class="space-y-2 text-base text-[var(--text)]">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Request method</strong> — GET, HEAD, or
           POST; GET by default.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Accepted status codes</strong> — choose
@@ -31,9 +31,9 @@
           instead of a plain 200.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Request timeout</strong> — 1 to 30
@@ -41,18 +41,18 @@
           down.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Response time tracking</strong> — every
           check records how long your server took to respond.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Incident history</strong> — start time,
@@ -60,18 +60,18 @@
           time.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span
           ><strong class="text-[var(--text-strong)]">Uptime percentage</strong> — rolling
           24-hour, 7-day, and 30-day uptime shown on the monitor detail page.</span
         >
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span>
           <strong class="text-[var(--text-strong)]">Keyword monitoring</strong> (every plan,
@@ -88,9 +88,9 @@
           pass/fail reason.
         </span>
       </li>
-      <li class="flex items-start gap-2">
+      <li class="flex items-start gap-3">
         <span
-          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5 bg-[var(--accent)]"
+          class="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2.5 bg-[var(--accent)]"
         ></span>
         <span>
           <strong class="text-[var(--text-strong)]">JSON assertions</strong> — assert on one or

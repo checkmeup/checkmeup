@@ -1,13 +1,13 @@
 <template>
   <section id="sms" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">SMS alerts</h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">SMS alerts</h2>
+    <p class="text-base mb-4 text-[var(--text)]">
       Text alerts to a phone number — available on Solo, Startup, and Enterprise (not Hobby),
       since carrier fees give SMS a real per-message cost the other channels don't have. Set
       it up in
       <strong class="text-[var(--text-strong)]">Settings → Notification channels</strong>:
     </p>
-    <ol class="space-y-2 text-sm list-decimal list-inside text-[var(--text-dim)]">
+    <ol class="space-y-2 text-base list-decimal list-inside text-[var(--text)]">
       <li>
         Click <strong class="text-[var(--text-strong)]">Add channel</strong> and choose SMS.
       </li>
@@ -23,7 +23,7 @@
         delivery, then <strong class="text-[var(--text-strong)]">Save</strong>.
       </li>
     </ol>
-    <p class="text-sm leading-relaxed mt-4 text-[var(--text-dim)]">
+    <p class="text-base mt-4 text-[var(--text)]">
       Down and recovery texts are kept to a single message segment. Each plan includes a
       monthly SMS credit allowance (Solo 10 / Startup 30 / Enterprise 100 — one credit per
       message sent) that resets on the 1st of each calendar month and doesn't roll over; if a

@@ -1,7 +1,7 @@
 <template>
   <section id="appearance" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">Appearance</h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">Appearance</h2>
+    <p class="text-base mb-4 text-[var(--text)]">
       Checkmeup supports light and dark themes. Switch anytime from the toggle in the app
       shell or
       <strong class="text-[var(--text-strong)]">Settings → Appearance</strong> — it applies

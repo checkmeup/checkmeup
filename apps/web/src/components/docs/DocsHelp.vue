@@ -4,15 +4,15 @@ import { RouterLink } from 'vue-router'
 
 <template>
   <section id="help" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">Need help?</h2>
-    <p class="text-sm leading-relaxed mb-6 text-[var(--text-dim)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">Need help?</h2>
+    <p class="text-base mb-6 text-[var(--text)]">
       There's no support ticket queue — questions, bug reports, and feature requests all reach
       an engineer directly.
     </p>
     <div class="flex flex-wrap gap-4">
       <RouterLink
         to="/settings"
-        class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border transition-colors text-[var(--text-dim)] border-[var(--border)] bg-[var(--surface-subtle)]"
+        class="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] px-4 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
       >
         <svg
           width="14"
@@ -31,7 +31,7 @@ import { RouterLink } from 'vue-router'
       </RouterLink>
       <a
         href="mailto:andrew@checkmeup.net"
-        class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border transition-colors text-[var(--text-dim)] border-[var(--border)] bg-[var(--surface-subtle)]"
+        class="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] px-4 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
       >
         <svg
           width="14"
@@ -52,7 +52,7 @@ import { RouterLink } from 'vue-router'
         href="https://github.com/checkmeup/checkmeup/issues"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border transition-colors text-[var(--text-dim)] border-[var(--border)] bg-[var(--surface-subtle)]"
+        class="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] px-4 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
           <path

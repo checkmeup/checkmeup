@@ -1,9 +1,9 @@
 <template>
   <section id="domain" class="scroll-mt-24">
-    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">
+    <h2 class="mb-4 text-title font-semibold text-[var(--text-strong)]">
       Domain expiry monitoring
     </h2>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       Separate from your SSL certificate — this tracks the domain
       <em>registration</em> itself, which is rarer to lapse but far more catastrophic when it does
       (your site disappears entirely, and the domain can get squatted before you notice). Give us an
@@ -12,10 +12,10 @@
       expired. The monitor's <strong class="text-[var(--text-strong)]">Expiry warnings</strong>
       setting can move those to 14, 7 and 3 days, or 7, 3 and 1.
     </p>
-    <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
+    <p class="text-base mb-4 text-[var(--text)]">
       The dashboard shows the current registrar and exact expiry date for every monitored domain.
     </p>
-    <p class="text-sm leading-relaxed text-[var(--text-dim)]">
+    <p class="text-base text-[var(--text)]">
       Registration data comes from the registry over RDAP, which covers .com, .net, .org and most
       other domains. A few registries don't run RDAP, so for .il, .io, .co, .me, .us, .it, .ru, .jp,
       .cn and .se domains we read their WHOIS instead. The .de, .eu and .at registries don't publish expiry dates, and the .ch, .li and .es registries only
