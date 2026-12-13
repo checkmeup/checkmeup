@@ -6,8 +6,7 @@ import CheckStrip from '@/components/CheckStrip.vue'
 // The hero's sandbox: one monitor and what happens when the thing it watches
 // stops. A tab picks the story. A website comes first, since the URL field
 // beside it starts one; a cron job second, for the curl line. An example, not
-// live data: the live strip of checkmeup.net's own status page sits under
-// the hero.
+// live data: checkmeup.net's own live strip sits in the status pages section.
 //
 // The server and the prerendered page render the check still running, the
 // alert's text in the HTML but hidden, so the browser never shows the alert

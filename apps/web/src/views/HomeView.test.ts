@@ -380,7 +380,7 @@ describe('HomeView', () => {
     wrapper.unmount()
   })
 
-  it("keeps the checks counter off the founder's card, under the hero's strip only", async () => {
+  it("keeps the checks counter off the founder's card, under the live strip only", async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) =>

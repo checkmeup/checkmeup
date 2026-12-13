@@ -8,7 +8,7 @@ TypeScript pin; they apply here too.
 
 - One test file: `bunx vitest run src/lib/funnel.test.ts`; all of the web app: `bun run test`.
 - Types: `bunx vue-tsc -b`; lint: `bun run lint` (oxlint).
-- `mise run dev` from the root runs this app on :5173 with the API on :8080. The landing hero's
+- `mise run dev` from the root runs this app on :5173 with the API on :8080. The landing page's live
   status strip and stats come from production in dev; `LANDING_DATA=local` sends them to the
   local API. Open a status page at `localhost:5173/status/<slug>`, not on :8080.
 

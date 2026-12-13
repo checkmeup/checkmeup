@@ -8,6 +8,7 @@ import HeroSection from '@/components/HeroSection.vue'
 import CheckStrip from '@/components/CheckStrip.vue'
 import MonitorBento from '@/components/MonitorBento.vue'
 import AlertChannels from '@/components/AlertChannels.vue'
+import OwnStatusStrip from '@/components/OwnStatusStrip.vue'
 import { useSeo } from '@/composables/useSeo'
 import { statusRows, plans, everyPlan, ownStatusSlug } from '@/content/home'
 
@@ -151,29 +152,78 @@ useHead({
 
     <!-- Status pages highlight -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
-      <div
-        class="mx-auto max-w-page px-4 sm:px-6 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
-      >
-        <div class="flex min-w-0 flex-col gap-5">
-          <p class="font-mono text-xs text-[var(--accent)]">Status pages</p>
-          <h2
-            class="text-page font-semibold text-[var(--text-strong)]"
-          >
-            Give your clients a page they can bookmark.
-          </h2>
-          <p class="text-lead text-[var(--text)]">
-            Create a branded status page for every client site. They see uptime, incidents, and
-            maintenance windows — you stay in control, and it looks like your work.
-          </p>
-          <RouterLink
-            to="/sign-up"
-            class="self-start rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--on-accent)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--accent-hover)]"
-          >
-            Create a status page →
-          </RouterLink>
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+          <div class="flex min-w-0 flex-col gap-5">
+            <p class="font-mono text-xs text-[var(--accent)]">Status pages</p>
+            <h2
+              class="text-page font-semibold text-[var(--text-strong)]"
+            >
+              Give your clients a page they can bookmark.
+            </h2>
+            <p class="text-lead text-[var(--text)]">
+              Create a branded status page for every client site. They see uptime, incidents, and
+              maintenance windows — you stay in control, and it looks like your work.
+            </p>
+            <RouterLink
+              to="/sign-up"
+              class="self-start rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--on-accent)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              Create a status page →
+            </RouterLink>
+          </div>
 
+          <!-- Status page mockup: mirrors the real public page's layout, with
+               the kind of client brand and monitors a freelancer would show. -->
+          <div
+            class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card-hover)] sm:p-8"
+          >
+            <span class="text-lead font-semibold text-[var(--text-strong)]"
+              >Acme Shop <span class="font-normal text-[var(--text-muted)]">status</span></span
+            >
+            <div class="flex items-center gap-3">
+              <span
+                class="h-3 w-3 rounded-full bg-[var(--status-up)] ring-4 ring-[var(--accent-wash)]"
+              ></span>
+              <span class="text-title font-semibold text-[var(--text-strong)]"
+                >All systems operational</span
+              >
+            </div>
+            <div class="flex flex-col">
+              <div
+                v-for="row in statusRows"
+                :key="row.name"
+                class="flex flex-col gap-2.5 border-t border-[var(--border)] py-4"
+              >
+                <div class="flex items-baseline justify-between gap-3">
+                  <span class="font-mono text-sm font-medium text-[var(--text-strong)]">{{
+                    row.name
+                  }}</span>
+                  <span class="inline-flex items-center gap-3 text-ui text-[var(--text)]">
+                    <span
+                      data-testid="mockup-uptime"
+                      class="font-mono text-[var(--text-muted)] tabular-nums"
+                      >{{ row.pct }}</span
+                    >
+                    <span class="inline-flex items-center gap-2">
+                      <span class="h-2 w-2 rounded-full bg-[var(--status-up)]"></span>
+                      Operational
+                    </span>
+                  </span>
+                </div>
+                <CheckStrip size="sm" :checks="ticksFor(row.down)" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- checkmeup.net's own page: its badge and embed snippet beside its
+             live 90-day strip, the proof that the page above is a real one. -->
+        <div
+          class="mt-12 grid items-start gap-8 border-t border-[var(--border)] pt-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
+        >
           <!-- The live badge of checkmeup.net's own page, and its embed snippet. -->
-          <div class="mt-2 flex min-w-0 flex-col gap-3 border-t border-[var(--border)] pt-5">
+          <div class="flex min-w-0 flex-col gap-3">
             <p class="text-sm text-[var(--text)]">
               Every page has a live badge for a README or a client's footer. This one is ours:
             </p>
@@ -218,49 +268,7 @@ useHead({
               >
             </div>
           </div>
-        </div>
-
-        <!-- Status page mockup: mirrors the real public page's layout, with
-             the kind of client brand and monitors a freelancer would show. -->
-        <div
-          class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card-hover)] sm:p-8"
-        >
-          <span class="text-lead font-semibold text-[var(--text-strong)]"
-            >Acme Shop <span class="font-normal text-[var(--text-muted)]">status</span></span
-          >
-          <div class="flex items-center gap-3">
-            <span
-              class="h-3 w-3 rounded-full bg-[var(--status-up)] ring-4 ring-[var(--accent-wash)]"
-            ></span>
-            <span class="text-title font-semibold text-[var(--text-strong)]"
-              >All systems operational</span
-            >
-          </div>
-          <div class="flex flex-col">
-            <div
-              v-for="row in statusRows"
-              :key="row.name"
-              class="flex flex-col gap-2.5 border-t border-[var(--border)] py-4"
-            >
-              <div class="flex items-baseline justify-between gap-3">
-                <span class="font-mono text-sm font-medium text-[var(--text-strong)]">{{
-                  row.name
-                }}</span>
-                <span class="inline-flex items-center gap-3 text-ui text-[var(--text)]">
-                  <span
-                    data-testid="mockup-uptime"
-                    class="font-mono text-[var(--text-muted)] tabular-nums"
-                    >{{ row.pct }}</span
-                  >
-                  <span class="inline-flex items-center gap-2">
-                    <span class="h-2 w-2 rounded-full bg-[var(--status-up)]"></span>
-                    Operational
-                  </span>
-                </span>
-              </div>
-              <CheckStrip size="sm" :checks="ticksFor(row.down)" />
-            </div>
-          </div>
+          <OwnStatusStrip />
         </div>
       </div>
     </section>
@@ -298,7 +306,7 @@ useHead({
          with a track record earns more of it than another feature list.
          An editorial card, its key facts beside it, each said once: the
          story holds what the column doesn't. The checks counter stays
-         under the hero's live strip: beside 23B events a day it looked small. -->
+         under checkmeup.net's live strip: beside 23B events a day it looked small. -->
     <section class="py-16 sm:py-20">
       <div class="mx-auto max-w-page px-4 sm:px-6">
         <!-- From lg two columns: the story beside its key facts and links, so

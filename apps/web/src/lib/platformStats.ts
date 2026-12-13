@@ -15,7 +15,7 @@ const thresholds = {
   monitors: 100,
 }
 
-// The line under the hero's live strip, between its date labels: only the totals big enough to show,
+// The line under checkmeup.net's live strip, between its date labels: only the totals big enough to show,
 // or null when none are and the line should stay empty.
 export function statsLine(stats: PlatformStats): string | null {
   const fmt = (n: number) => n.toLocaleString('en-US')
