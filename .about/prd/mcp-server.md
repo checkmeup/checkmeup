@@ -76,3 +76,5 @@ Orgs other than the founder's that created a monitor through the MCP server: fro
   → test: apps/api/internal/middleware/apikey_test.go "TestRequireAPIKey_PutsTheKeysScopeInTheContext"
 - The docs show the endpoint URL and a config snippet for Claude Code and one for Cursor, each with the `X-API-Key` header.
   → test: apps/web/src/views/DocsView.test.ts "documents the MCP server with Claude Code and Cursor config snippets using X-API-Key"
+- The homepage shows the MCP server in a section of its own after the monitor types, not in the hero, with a link to its setup in the docs.
+  → test: apps/web/src/views/HomeView.test.ts "shows the MCP server after the monitor types, linking its setup"

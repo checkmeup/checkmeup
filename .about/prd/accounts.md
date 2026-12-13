@@ -49,12 +49,15 @@ created per week have not fallen.
 - A password under 8 characters is refused on sign-up and on reset.
   → test: apps/web/src/views/SignUpView.test.ts "shows a validation error when the password is shorter than 8 characters"
   → test: apps/api/internal/handler/auth_test.go "TestResetPassword/short password rejected"
-- Signing up is impossible until the terms are accepted.
-  → test: apps/web/src/views/SignUpView.test.ts "disables the submit button until terms are accepted"
+- Signing up is impossible until the terms are accepted; the submit button stays enabled, and submitting without them says what is missing.
+  → test: apps/web/src/views/SignUpView.test.ts "keeps the submit button enabled before terms are accepted, so a submit says what is missing"
+  → test: apps/web/src/views/SignUpView.test.ts "shows a validation error when terms are not accepted"
 - A wrong password and an unknown email get the same "incorrect email or password" answer.
   → test: apps/api/internal/handler/auth_test.go "TestSignIn/wrong password"
   → test: apps/api/internal/handler/auth_test.go "TestSignIn/unknown email"
   → test: apps/web/src/views/SignInView.test.ts "shows an incorrect credentials message on a 401 error"
+- A wrong password leaves the visitor on the page they were on, with its monitor or plan hand-off; it doesn't try to renew a session.
+  → test: apps/web/src/api/client.test.ts "does not refresh on a wrong password, so the page and its hand-off stay"
 - A correct sign-in sets the session cookies and opens the dashboard.
   → test: apps/api/internal/handler/auth_test.go "TestSignIn/success"
   → test: apps/web/src/views/SignInView.test.ts "submits credentials, sets the user, and navigates to the dashboard on success"
@@ -81,6 +84,9 @@ created per week have not fallen.
   → test: apps/api/internal/handler/oauth_test.go "TestOAuthProviders/lists only the providers with a client ID and secret"
   → test: apps/web/src/components/ProviderButtons.test.ts "shows a button for each provider that is on, carrying the hand-off"
   → test: apps/web/src/components/ProviderButtons.test.ts "shows nothing when no provider is on"
+- On the sign-in and sign-up pages, the provider this browser last signed in with comes first and is marked "Last used"; the others keep their order.
+  → test: apps/web/src/components/ProviderButtons.test.ts "puts the provider this browser last used first, marked"
+  → test: apps/web/src/lib/lastSignIn.test.ts "puts the last used provider first and keeps the rest in order"
 - A visitor with no account continues with a provider that returns a verified email: a user with that email and no password, and its org, are created; they land on the terms page, and after accepting it on the dashboard.
   → test: apps/api/internal/handler/oauth_test.go "TestOAuthCallback/a new visitor gets an account with no password and goes past the terms page"
   → test: apps/web/src/lib/providerSignIn.test.ts "goes on to an app path"

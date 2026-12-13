@@ -78,7 +78,7 @@ The homepage shows no sign that anyone else uses Checkmeup: no quotes, no counts
 
 2026-12-13 · homepage review
 
-The six monitor cards on the homepage (`apps/web/src/components/MonitorBento.vue`) don't match: Uptime and Port have no link at their foot, since they have no free checker, and end on empty space beside their row-mates; Port's preview is a dark terminal panel where the other five are light; Cron's corner chip, "Schedule + grace", is sans-serif text where the others are monospace values ("1 min", "daily"). The review of 2026-12-13 suggests the same three slots on every card, a link to the type's page or docs where there is no checker, and one chip style. Settled when the cards match, or when the differences are kept on purpose.
+The six monitor cards on the homepage (`apps/web/src/components/MonitorBento.vue`) don't match: Uptime and Port have no link at their foot, since they have no free checker, and end on empty space beside their row-mates; Cron's corner chip, "Schedule + grace", is sans-serif text where the others are monospace values ("1 min", "daily"). The review of 2026-12-13 suggests the same three slots on every card, a link to the type's page or docs where there is no checker, and one chip style. Settled when the cards match, or when the differences are kept on purpose.
 
 ## Sign-in drops the plan picked on a public page
 
