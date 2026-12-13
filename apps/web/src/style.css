@@ -1,3 +1,5 @@
+/* stylelint-disable color-no-hex -- This file is where the design tokens get
+   their values, so it alone writes hex colors; pages use the tokens. */
 @import 'tailwindcss';
 
 @theme {
@@ -130,7 +132,6 @@
      every theme's terminal, where the light theme's would not. A literal,
      as every token here is: var(--status-down) would take the light
      theme's red wherever that theme overrides it. */
-  /* stylelint-disable-next-line color-no-hex */
   --terminal-down: #f0605a;
   --terminal-accent: var(--color-green-300);
 
