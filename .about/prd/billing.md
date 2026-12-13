@@ -45,6 +45,9 @@ A user upgrades from the billing page in one checkout, and their new limits appl
   → test: apps/web/src/views/StatusPageCreateView.test.ts "offers Solo instead of a bare error when a Hobby create is refused with a 402"
   → test: apps/web/src/views/StatusPageEditView.test.ts "disables the hide-branding checkbox on Hobby and offers Solo beside it"
   → test: apps/web/src/views/BillingView.test.ts "opens Solo checkout straight away when an in-app offer links with ?upgrade=solo"
+- A paid plan chosen on a public pricing table ("Choose Solo") goes to `/sign-up?plan=<plan>`; sign-up says it starts free with no card and that the plan's checkout comes next, and after sign-up opens it (`/billing?upgrade=<plan>`). A visitor who came with a URL to monitor gets that monitor created instead, and the plan is dropped.
+  → test: apps/web/src/views/SignUpView.test.ts "names the paid plan picked and opens its checkout after sign-up"
+  → test: apps/web/src/views/SignUpView.test.ts "lets a monitor hand-off win over a plan picked on the way"
 - On Hobby, choosing a plan opens Paddle's checkout overlay for that plan; with billing not configured, the page says so.
   → test: apps/web/src/views/BillingView.test.ts "starts checkout and opens the Paddle overlay with the returned transaction"
   → test: apps/web/src/views/BillingView.test.ts "shows a not-configured message when billing has not been activated"
