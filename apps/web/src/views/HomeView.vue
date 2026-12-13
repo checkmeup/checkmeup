@@ -9,7 +9,14 @@ import MonitorBento from '@/components/MonitorBento.vue'
 import AlertChannels from '@/components/AlertChannels.vue'
 import OwnStatusStrip from '@/components/OwnStatusStrip.vue'
 import { useSeo } from '@/composables/useSeo'
-import { statusRows, statusPageFeatures, plans, everyPlan, ownStatusSlug } from '@/content/home'
+import {
+  statusRows,
+  statusPageFeatures,
+  plans,
+  everyPlan,
+  ownStatusSlug,
+  vsUptimeRobot,
+} from '@/content/home'
 
 // The live badge of checkmeup.net's own status page, shown as one of the
 // things a client sees; its embed snippet lives in the app, on a status page's
@@ -71,27 +78,10 @@ useHead({
 <template>
   <LandingLayout>
     <!-- The structure (Design System v4): every section runs the full width,
-         divided from the next by a hairline, its content in one 1140px
-         column. No vertical rails, so the page breathes. -->
+         its content in one column, set apart by space, not hairlines. The
+         order follows the hero's outage (ADR product): what it sends, what
+         the client sees, then every monitor type, pricing and who runs it. -->
     <HeroSection />
-
-    <!-- Monitor types: a card each, with a miniature of what it shows. -->
-    <section class="py-12 sm:py-14">
-      <div class="mx-auto max-w-page px-4 sm:px-6">
-        <div class="mb-10 max-w-reading">
-          <h2
-            class="mb-3 text-page font-semibold text-[var(--text-strong)]"
-          >
-            Six monitor types, one dashboard.
-          </h2>
-          <p class="text-lead text-[var(--text)]">
-            What each one watches, how often it looks, and when it wakes you up.
-          </p>
-        </div>
-
-        <MonitorBento />
-      </div>
-    </section>
 
     <!-- What an outage actually sends: the real message and payload,
          not a description of them, every channel side by side under a
@@ -112,7 +102,7 @@ useHead({
           </div>
           <RouterLink
             to="/docs"
-            class="text-sm font-semibold text-[var(--accent)] hover:underline"
+            class="text-sm font-semibold text-[var(--accent)] hover:underline hit-area"
           >
             How each channel works →
           </RouterLink>
@@ -214,7 +204,7 @@ useHead({
                     </span>
                   </span>
                 </div>
-                <CheckStrip size="sm" :checks="ticksFor(row.down)" />
+                <CheckStrip size="sm" unit="days" :checks="ticksFor(row.down)" />
                 <!-- The red day's incident, as the page lists it once resolved. -->
                 <p
                   v-if="row.incident"
@@ -231,6 +221,27 @@ useHead({
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Monitor types: a card each, with a miniature of what it shows. The
+         hero's eyebrow scrolls here. -->
+    <section id="monitor-types" class="scroll-mt-16 py-12 sm:py-14">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <div class="mb-10 max-w-reading">
+          <h2
+            class="mb-3 text-page font-semibold text-[var(--text-strong)]"
+          >
+            Six monitor types, one dashboard.
+          </h2>
+          <p class="text-lead text-[var(--text)]">
+            What each one watches, how often it looks, and when it wakes you up. Group them by
+            client: a project holds one client's site, certificate, domain and cron jobs, and every
+            alert from it starts with the client's name, [Acme Shop].
+          </p>
+        </div>
+
+        <MonitorBento />
       </div>
     </section>
 
@@ -253,14 +264,46 @@ useHead({
           </div>
           <RouterLink
             to="/pricing"
-            class="text-sm font-semibold text-[var(--accent)] hover:underline"
+            class="text-sm font-semibold text-[var(--accent)] hover:underline hit-area"
           >
             See full pricing details →
           </RouterLink>
         </div>
 
         <PlanSlider />
-        <p class="mt-4 text-ui text-[var(--text-muted)]">{{ everyPlan }}</p>
+        <p class="mt-4 text-ui text-[var(--text-muted)]">
+          {{ everyPlan }} Paying yearly gets two months free.
+        </p>
+
+        <!-- The comparison every freelancer makes: UptimeRobot's free plan
+             has more monitors, so say what ours has that theirs doesn't. -->
+        <div
+          data-testid="vs-uptimerobot"
+          class="mt-10 grid items-center gap-5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] lg:grid-cols-[200px_minmax(0,1fr)_auto] lg:gap-8"
+        >
+          <h3 class="text-md font-semibold text-[var(--text-strong)]">Coming from UptimeRobot?</h3>
+          <ul class="grid gap-3 text-sm text-[var(--text)] sm:grid-cols-3 sm:gap-6">
+            <li v-for="r in vsUptimeRobot" :key="r" class="flex items-start gap-2.5">
+              <svg
+                class="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--accent)]"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M3 8.5l3 3 7-7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>{{ r }}</span>
+            </li>
+          </ul>
+          <RouterLink
+            to="/alternatives/uptimerobot"
+            class="text-sm font-semibold whitespace-nowrap text-[var(--accent)] hover:underline hit-area"
+          >
+            Full comparison →
+          </RouterLink>
+        </div>
       </div>
     </section>
 
@@ -292,8 +335,9 @@ useHead({
                 Run by an engineer who has kept systems up since 1991.
               </h2>
               <p class="text-lead text-[var(--text)]">
-                I'm Andrew Molyuk. Checkmeup is the small, boring tool I wanted for my own cron
-                jobs and sites: one Go service, PostgreSQL and one server.
+                I'm Andrew Molyuk. Checkmeup is the simple, reliable tool I wanted for my own cron
+                jobs and sites. A failed check runs again 30 seconds later before it alerts you, so
+                a network blip doesn't wake you at night.
               </p>
               <p class="text-lead text-[var(--text)]">
                 The code is public on GitHub, with every architecture decision written down next
@@ -321,14 +365,14 @@ useHead({
               </div>
             </dl>
             <div class="flex flex-col gap-2 font-semibold">
-              <RouterLink to="/about" class="text-[var(--accent)] hover:underline"
+              <RouterLink to="/about" class="text-[var(--accent)] hover:underline hit-area"
                 >More about me →</RouterLink
               >
               <a
                 href="https://github.com/checkmeup/checkmeup"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[var(--accent)] hover:underline"
+                class="text-[var(--accent)] hover:underline hit-area"
                 >Source on GitHub →</a
               >
             </div>
@@ -343,7 +387,7 @@ useHead({
 
     <CtaBanner
       title="Know before your client does."
-      subtitle="Paste a client's URL and it's watched a minute later."
+      subtitle="Paste a client's URL and we start checking it the moment you sign up."
       url-form
     />
   </LandingLayout>

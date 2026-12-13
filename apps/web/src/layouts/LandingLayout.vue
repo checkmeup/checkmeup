@@ -127,6 +127,8 @@ const footerColumns = [
         <button
           class="md:hidden p-2 rounded-lg ml-auto text-[var(--text-muted)]"
           aria-label="Toggle menu"
+          aria-controls="mobile-menu"
+          :aria-expanded="mobileMenuOpen"
           @click="mobileMenuOpen = !mobileMenuOpen"
         >
           <svg
@@ -159,6 +161,7 @@ const footerColumns = [
 
       <div
         v-if="mobileMenuOpen"
+        id="mobile-menu"
         class="md:hidden border-t px-4 py-4 space-y-3 border-[var(--border)] bg-[var(--bg)]"
       >
         <RouterLink

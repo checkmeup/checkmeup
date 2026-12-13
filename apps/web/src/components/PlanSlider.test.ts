@@ -22,6 +22,13 @@ describe('PlanSlider', () => {
     expect(html).toMatch(/data-testid="plan-slider-still" aria-hidden="true"/)
   })
 
+  it("prices the plan that fits beside its name", async () => {
+    const wrapper = mount(PlanSlider, { global: { plugins: [router()] } })
+    await nextTick()
+
+    expect(wrapper.find('[data-testid="plan-slider-price"]').text()).toBe('· $9/mo')
+  })
+
   it('becomes a working slider once mounted', async () => {
     const wrapper = mount(PlanSlider, { global: { plugins: [router()] } })
     await nextTick()
@@ -46,7 +53,7 @@ describe('PlanSlider', () => {
     const cta = wrapper.find('[data-testid="plan-phone-cta"]')
     expect(cta.classes()).toContain('sm:hidden')
     expect(cta.text()).toContain('Solo:')
-    expect(cta.find('a').text()).toBe('Start Solo')
+    expect(cta.find('a').text()).toBe('Choose Solo')
     const thumb = wrapper.find('[role="slider"]')
     expect(thumb.attributes('aria-label')).toBe('Monitors you need')
     expect(thumb.classes()).toContain('h-6')

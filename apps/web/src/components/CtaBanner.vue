@@ -37,7 +37,7 @@ withDefaults(
         />
         <RouterLink
           to="/sign-up"
-          class="self-start text-sm font-semibold text-[var(--color-green-100)] hover:underline"
+          class="self-start text-sm font-semibold text-[var(--color-green-100)] hover:underline hit-area"
           >Cron job? Get its ping URL →</RouterLink
         >
       </div>

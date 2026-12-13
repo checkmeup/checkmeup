@@ -6,7 +6,7 @@ import PingSimulator from './PingSimulator.vue'
 
 function strip(wrapper: ReturnType<typeof mount>) {
   return wrapper.find(
-    '[role="img"][aria-label$="checks failed"], [role="img"][aria-label$="all passed"]',
+    '[role="img"][aria-label$="had an outage"], [role="img"][aria-label^="No outage"]',
   )
 }
 
@@ -138,10 +138,10 @@ describe('PingSimulator', () => {
     await toggle(wrapper, '200 OK')
 
     expect(wrapper.find('[data-testid="ping-status"]').text()).toContain('200 OK · 151ms')
-    expect(strip(wrapper).attributes('aria-label')).toBe('Last 90 checks all passed')
+    expect(strip(wrapper).attributes('aria-label')).toBe('No outage in the last 90 days')
     const standby = wrapper.find('[data-testid="standby"]')
     expect(standby.attributes('aria-hidden')).toBe('false')
-    expect(standby.text()).toContain('No alert fired · checking every minute')
+    expect(standby.text()).toContain('No alert fired · checking every 5 minutes')
     expect(wrapper.find('[data-testid="alert"]').attributes('aria-hidden')).toBe('true')
   })
 
@@ -153,7 +153,7 @@ describe('PingSimulator', () => {
 
     const status = wrapper.find('[data-testid="ping-status"]')
     expect(status.text()).toContain('HTTP 503, again at 14:32:30 · down')
-    expect(strip(wrapper).attributes('aria-label')).toBe('1 of the last 90 checks failed')
+    expect(strip(wrapper).attributes('aria-label')).toBe('1 of the last 90 days had an outage')
     expect(strip(wrapper).findAll('span')[89].attributes('aria-label')).toBe(
       'Today · down since 14:32',
     )
@@ -172,15 +172,15 @@ describe('PingSimulator', () => {
 
     expect(wrapper.attributes('aria-label')).toBe('Example: a cron job and its missed-ping alert')
     const status = wrapper.find('[data-testid="ping-status"]')
-    expect(status.text()).toContain('03:00 + 5 min grace, no ping · down')
+    expect(status.text()).toContain('03:05:00 no ping in the 5 min grace · down')
     expect(status.attributes('class')).toContain('var(--terminal-down)')
     expect(strip(wrapper).findAll('span')[89].attributes('aria-label')).toBe(
-      'Tonight · missed by 18s',
+      'Tonight · no ping by 03:05',
     )
     const alert = wrapper.find('[data-testid="alert"]')
     expect(alert.attributes('aria-hidden')).toBe('false')
     expect(alert.text()).toContain('nightly-backup missed its ping')
-    expect(alert.text()).toContain('Expected at 03:05 UTC · missed by 18s')
+    expect(alert.text()).toContain('Due at 03:00 UTC · no ping by the end of its 5 min grace')
 
     await toggle(wrapper, 'Ping OK')
     expect(status.text()).toContain('03:00:04 ping received · up')

@@ -83,7 +83,7 @@ describe('HomeView', () => {
     expect(card('domain')).toContain('Domain expiry monitoring')
     expect(card('domain')).toContain('Expires in 30d')
     expect(card('port')).toContain('Port (TCP) monitoring')
-    expect(card('port')).toContain('tcp://db.internal:5432')
+    expect(card('port')).toContain('mail.acme-shop.com:587')
     expect(card('port')).toContain('OPEN (4ms)')
     expect(card('port')).toContain('Connects to host:port')
     expect(card('dns')).toContain('DNS record monitoring')
@@ -251,7 +251,7 @@ describe('HomeView', () => {
     const wrapper = mountHome()
     await flushPromises()
 
-    const strip = wrapper.find('[aria-label="1 of the last 90 checks failed"]')
+    const strip = wrapper.find('[aria-label="1 of the last 90 days had an outage"]')
     const ticks = strip.findAll('span')
     expect(ticks[89].attributes('style')).toContain('var(--status-down)')
     expect(ticks[88].attributes('style')).not.toContain('var(--status-down)')
@@ -271,7 +271,7 @@ describe('HomeView', () => {
       '99.86%',
       '100%',
     ])
-    expect(wrapper.find('[aria-label="1 of the last 40 checks failed"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-label="1 of the last 40 days had an outage"]').exists()).toBe(true)
   })
 
   // The status pages block sells what a client sees; the badge's embed
@@ -291,6 +291,25 @@ describe('HomeView', () => {
     expect(wrapper.find('[data-testid="mockup-incident"]').text()).toContain('Resolved')
   })
 
+  it('answers the UptimeRobot comparison under pricing, linking the full one', () => {
+    const wrapper = mountHome()
+
+    const block = wrapper.find('[data-testid="vs-uptimerobot"]')
+    expect(block.text()).toContain('Coming from UptimeRobot?')
+    expect(block.findAll('li')).toHaveLength(3)
+    expect(block.findComponent({ name: 'RouterLink' }).props('to')).toBe('/alternatives/uptimerobot')
+  })
+
+  it('follows the hero with the outage, then what the client sees, then the monitor types', () => {
+    const wrapper = mountHome()
+
+    const headings = wrapper.findAll('h2').map((h) => h.text())
+    const at = (t: string) => headings.findIndex((h) => h.includes(t))
+    expect(at('goes down')).toBeLessThan(at('bookmark'))
+    expect(at('bookmark')).toBeLessThan(at('Six monitor types'))
+    expect(at('Six monitor types')).toBeLessThan(at('not seats'))
+  })
+
   it('marks an included feature in the plan comparison with an icon labelled Included', () => {
     const wrapper = mountHome()
 
@@ -306,20 +325,19 @@ describe('HomeView', () => {
     expect(wrapper.text()).not.toContain('Loved by')
   })
 
-  it('links each monitor type in the hero eyebrow to its row, without a hash in the URL', async () => {
+  it('links the hero eyebrow to the monitor types, without a hash in the URL', async () => {
     const wrapper = mountHome({ attachTo: document.body })
 
-    for (const id of ['cron', 'uptime', 'ssl', 'domain', 'port', 'dns']) {
-      const row = wrapper.find(`article#${id}`)
-      expect(row.exists()).toBe(true)
-      const scrollIntoView = vi.fn()
-      row.element.scrollIntoView = scrollIntoView
+    const section = wrapper.find('section#monitor-types')
+    expect(section.find('article#cron').exists()).toBe(true)
+    const scrollIntoView = vi.fn()
+    section.element.scrollIntoView = scrollIntoView
 
-      const link = wrapper.findAll('a').find((a) => a.text() === id)!
-      expect(link.attributes('href')).toBe(`#${id}`)
-      await link.trigger('click')
-      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' })
-    }
+    const link = wrapper.find('[data-testid="hero-eyebrow"]')
+    expect(link.text()).toBe('6 monitor types · free for 10 →')
+    expect(link.attributes('href')).toBe('#monitor-types')
+    await link.trigger('click')
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' })
     expect(window.location.hash).toBe('')
     wrapper.unmount()
   })
@@ -360,7 +378,7 @@ describe('HomeView', () => {
     expect(fitting()).toContain('Solo')
 
     await thumb.trigger('keydown', { key: 'End' })
-    expect(thumb.attributes('aria-valuetext')).toBe('1000 monitors')
+    expect(thumb.attributes('aria-valuetext')).toBe('1,000 monitors')
     expect(fitting()).toContain('Enterprise')
 
     await thumb.trigger('keydown', { key: 'Home' })
@@ -389,7 +407,7 @@ describe('HomeView', () => {
 
     expect(wrapper.text()).not.toContain('28,396')
     const card = wrapper.find('[aria-label="Key facts"]').element.closest('article')!
-    expect(card.textContent).toContain('one Go service, PostgreSQL and one server.')
+    expect(card.textContent).toContain('A failed check runs again 30 seconds later before it alerts you')
     expect(card.textContent).toContain('days ago')
   })
 })

@@ -106,9 +106,9 @@ onMounted(async () => {
       :aria-label="`${summary?.title} status page`"
       class="block rounded-sm transition-opacity hover:opacity-85"
     >
-      <CheckStrip :checks="live.checks" :narrow-last="30" />
+      <CheckStrip :checks="live.checks" :narrow-last="30" unit="days" />
     </a>
-    <CheckStrip v-else-if="failed" :checks="example" :narrow-last="30" />
+    <CheckStrip v-else-if="failed" :checks="example" :narrow-last="30" unit="days" />
     <CheckStrip
       v-else
       aria-hidden="true"

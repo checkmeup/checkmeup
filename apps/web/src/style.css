@@ -235,6 +235,18 @@
   --terminal-text: #e2e8f0;
 }
 
+/* A text link's hit area grown to about 40px tall, for a thumb (WCAG 2.5.8),
+   without moving anything: an invisible box 10px above and below the text. */
+@utility hit-area {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    inset: -10px -4px;
+    content: '';
+  }
+}
+
 /* Inline code in prose (§7). */
 @utility inline-code {
   border-radius: var(--radius-sm);

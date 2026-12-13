@@ -10,11 +10,20 @@ import { planRows, plans } from '@/content/home'
 const STOPS = [10, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1000]
 const stop = ref([STOPS.indexOf(30)])
 const monitors = computed(() => STOPS[stop.value[0]])
+// "1,000", as the table and the copy write it.
+const monitorsLabel = computed(() => monitors.value.toLocaleString('en-US'))
 
 // Each plan's monitor limit, from the comparison's Monitors row. Without that
 // row nothing fits, and the table keeps the plans' own highlight.
-const limits = planRows.find((r) => r.label === 'Monitors')?.values.map(Number) ?? []
-const fits = computed(() => plans[limits.findIndex((limit) => limit >= monitors.value)]?.name)
+const limits =
+  planRows.find((r) => r.label === 'Monitors')?.values.map((v) => Number(v.replace(/,/g, ''))) ?? []
+const fitting = computed(() => plans[limits.findIndex((limit) => limit >= monitors.value)])
+const fits = computed(() => fitting.value?.name)
+// What the fitting plan costs, beside its name, so the label answers "how much".
+const fitsPrice = computed(() => {
+  const price = fitting.value?.price
+  return price === undefined ? '' : price === 0 ? 'free' : `$${price}/mo`
+})
 
 // Radix's slider only once mounted. Rendered without an element, as in the
 // prerender, it adds a hidden number input holding the stop's index, a stray
@@ -34,10 +43,13 @@ const filled = computed(() => (stop.value[0] / (STOPS.length - 1)) * 100)
     >
       <label id="plan-slider-label" class="text-sm whitespace-nowrap text-[var(--text)]">
         <span class="font-mono font-semibold text-[var(--text-strong)] tabular-nums">{{
-          monitors
+          monitorsLabel
         }}</span>
         monitors →
-        <span class="font-semibold text-[var(--accent)]">{{ fits }}</span>
+        <span class="font-semibold text-[var(--accent)]">{{ fits }}</span
+        ><span v-if="fitsPrice" data-testid="plan-slider-price" class="text-[var(--text-dim)]">
+          · {{ fitsPrice }}</span
+        >
       </label>
       <SliderRoot
         v-if="mounted"
@@ -53,8 +65,8 @@ const filled = computed(() => (stop.value[0] / (STOPS.length - 1)) * 100)
         </SliderTrack>
         <SliderThumb
           aria-label="Monitors you need"
-          :aria-valuetext="`${monitors} monitors`"
-          class="block h-6 w-6 rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] shadow-[var(--shadow-card)] hover:cursor-grab focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
+          :aria-valuetext="`${monitorsLabel} monitors`"
+          class="hit-area block h-6 w-6 rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] shadow-[var(--shadow-card)] hover:cursor-grab focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
         />
       </SliderRoot>
       <div

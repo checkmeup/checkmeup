@@ -38,21 +38,21 @@ export const plans: PricingPlan[] = [
     price: 9,
     description: 'A freelancer with a few clients',
     highlight: false,
-    cta: 'Start Solo',
+    cta: 'Choose Solo',
   },
   {
     name: 'Startup',
     price: 29,
     description: 'A small agency',
     highlight: true,
-    cta: 'Start Startup',
+    cta: 'Choose Startup',
   },
   {
     name: 'Enterprise',
     price: 99,
     description: 'An agency with a page per client',
     highlight: false,
-    cta: 'Start Enterprise',
+    cta: 'Choose Enterprise',
   },
 ]
 
@@ -60,7 +60,7 @@ export const plans: PricingPlan[] = [
 // value per plan in `plans` order. Values match PricingView's featureRows —
 // keep the two in sync.
 export const planRows = [
-  { label: 'Monitors', values: ['10', '30', '100', '1000'] },
+  { label: 'Monitors', values: ['10', '30', '100', '1,000'] },
   { label: 'Fastest check', values: ['5 min', '1 min', '1 min', '1 min'] },
   { label: 'Status pages', values: ['1', '3', '10', '100'] },
   { label: 'White-label status pages', values: ['—', '✓', '✓', '✓'] },
@@ -71,6 +71,16 @@ export const planRows = [
 // What every plan gets, so the comparison above doesn't repeat it per column.
 export const everyPlan =
   'Every plan: all six monitor types, projects, execution logs, incidents, maintenance windows, and Telegram, email, Slack and webhook alerts.'
+
+// The three reasons a freelancer would leave UptimeRobot for Checkmeup, under
+// the pricing table: the `reasons` of its page in content/alternatives.ts,
+// checked on that page's `asOf`. Keep the two in sync; copied rather than
+// imported, so the homepage doesn't pull in every comparison.
+export const vsUptimeRobot = [
+  'Cron jobs, certificates and domains watched on the free plan, next to your sites.',
+  'Webhook, Telegram and Slack alerts on every plan, not from $41 a month.',
+  'Status pages without our branding from $9 a month, for pages you give clients.',
+]
 
 // The monitor types, as the landing page's cards and the monitor type pages
 // show them. Intervals and thresholds match DocsView — keep the two in sync.

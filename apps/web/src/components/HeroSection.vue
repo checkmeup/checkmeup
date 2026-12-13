@@ -4,8 +4,8 @@ import UrlStartForm from '@/components/UrlStartForm.vue'
 import PingSimulator from '@/components/PingSimulator.vue'
 import { monitorTypes } from '@/content/home'
 
-function scrollToRow(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+function scrollToTypes() {
+  document.getElementById('monitor-types')?.scrollIntoView({ behavior: 'smooth' })
 }
 </script>
 
@@ -19,22 +19,17 @@ function scrollToRow(id: string) {
       <div class="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
         <div class="flex min-w-0 flex-col gap-6">
           <div class="flex flex-col gap-4">
-            <!-- Each monitor type links to its card below. A click scrolls
-                 there without putting the hash in the URL, so a reload starts
-                 back at the top rather than at that card. -->
-            <p
-              class="self-start rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-xs text-[var(--text-muted)]"
+            <!-- What the lead doesn't say: how many types, and the free
+                 plan's size. It links to the monitor types below; a click
+                 scrolls there without putting the hash in the URL, so a
+                 reload starts back at the top. -->
+            <a
+              href="#monitor-types"
+              data-testid="hero-eyebrow"
+              class="hit-area self-start rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+              @click.prevent="scrollToTypes"
+              >{{ monitorTypes.length }} monitor types · free for 10 →</a
             >
-              <template v-for="(m, i) in monitorTypes" :key="m.id"
-                ><span v-if="i > 0" aria-hidden="true"> · </span
-                ><a
-                  :href="`#${m.id}`"
-                  class="-my-2 inline-block py-2 transition-colors hover:text-[var(--accent)]"
-                  @click.prevent="scrollToRow(m.id)"
-                  >{{ m.id }}</a
-                ></template
-              >
-            </p>
             <h1
               class="text-display font-semibold text-[var(--text-strong)]"
             >
@@ -51,7 +46,7 @@ function scrollToRow(id: string) {
                not small print beside the price. -->
           <RouterLink
             to="/sign-up"
-            class="-mt-2 self-start text-sm font-semibold text-[var(--accent)] hover:underline"
+            class="-mt-2 self-start text-sm font-semibold text-[var(--accent)] hover:underline hit-area"
             >Cron job? Get its ping URL →</RouterLink
           >
         </div>

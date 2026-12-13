@@ -17,23 +17,30 @@ interface Check {
 // One tick per check, oldest on the left: the run of recent results at a
 // glance. `ok: null` is an empty slot (no check there), and a `label` becomes
 // the tick's tooltip. `narrowLast` keeps only the newest that many ticks on
-// phone-width screens, where 90 ticks would be hairlines.
+// phone-width screens, where 90 ticks would be hairlines. `unit` names what a
+// tick stands for in the summary: a check, or a day, as on a status page's strip.
 const props = withDefaults(
   defineProps<{
     checks: Check[]
     size?: 'sm' | 'lg'
     narrowLast?: number
+    unit?: 'checks' | 'days'
   }>(),
-  { size: 'lg', narrowLast: undefined },
+  { size: 'lg', narrowLast: undefined, unit: 'checks' },
 )
 
 const failed = computed(() => props.checks.filter((c) => c.ok === false).length)
 const total = computed(() => props.checks.filter((c) => c.ok !== null).length)
-const summary = computed(() =>
-  failed.value === 0
+const summary = computed(() => {
+  if (props.unit === 'days') {
+    return failed.value === 0
+      ? `No outage in the last ${total.value} days`
+      : `${failed.value} of the last ${total.value} days had an outage`
+  }
+  return failed.value === 0
     ? `Last ${total.value} checks all passed`
-    : `${failed.value} of the last ${total.value} checks failed`,
-)
+    : `${failed.value} of the last ${total.value} checks failed`
+})
 
 function color(c: Check) {
   if (c.ok === null) return 'var(--tick-empty)'

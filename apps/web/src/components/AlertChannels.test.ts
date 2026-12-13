@@ -1,6 +1,19 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AlertChannels from './AlertChannels.vue'
+
+// The viewport the panels see: below lg they're tabs, from lg side by side.
+function viewport(wide: boolean) {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: wide,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 describe('AlertChannels', () => {
   it('shows every channel under its name, three to a row, the webhook two columns wide', () => {
@@ -32,7 +45,17 @@ describe('AlertChannels', () => {
 
   // Below lg a tab per channel, Telegram first; every panel stays in the
   // HTML, the others only hidden below lg, so from lg all show at once.
+  it('drops the tabpanel role from lg, where no tabs are shown', async () => {
+    viewport(true)
+    const wrapper = mount(AlertChannels)
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.findAll('[role="tabpanel"]')).toHaveLength(0)
+    expect(wrapper.find('#channel-slack').attributes('aria-labelledby')).toBeUndefined()
+  })
+
   it('puts the channels behind tabs below lg, Telegram chosen first', async () => {
+    viewport(false)
     const wrapper = mount(AlertChannels, { attachTo: document.body })
     const tabs = wrapper.findAll('[role="tab"]')
     const hiddenBelowLg = () =>

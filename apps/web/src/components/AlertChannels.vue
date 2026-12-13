@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { sampleEmail, sampleSlack, sampleSms, sampleTelegram, sampleWebhook } from '@/content/home'
 
 // What a missed ping actually sends: the real message and payload
@@ -33,6 +33,21 @@ async function onTabKey(e: KeyboardEvent, i: number) {
   await nextTick()
   tabs.value.at(next)?.focus()
 }
+
+// From lg every channel shows side by side and the tablist is hidden, so the
+// panels drop their tabpanel role: a screen reader would announce tab panels
+// with no tabs. Below lg, and in the prerender, they're tabs.
+const wide = ref(false)
+let wideQuery: MediaQueryList | undefined
+function onWide(e: { matches: boolean }) {
+  wide.value = e.matches
+}
+onMounted(() => {
+  wideQuery = window.matchMedia('(min-width: 1024px)')
+  onWide(wideQuery)
+  wideQuery.addEventListener('change', onWide)
+})
+onUnmounted(() => wideQuery?.removeEventListener('change', onWide))
 
 // Hidden below lg unless it's the chosen tab.
 function panel(key: Channel) {
@@ -77,8 +92,8 @@ const bodyEntries = Object.entries(sampleWebhook.body)
       <!-- Telegram: drawn as the message itself, like the hero's alert. -->
       <div
         id="channel-telegram"
-        role="tabpanel"
-        aria-labelledby="channel-tab-telegram"
+        :role="wide ? undefined : 'tabpanel'"
+        :aria-labelledby="wide ? undefined : 'channel-tab-telegram'"
         class="flex min-w-0 flex-col gap-2"
         :class="panel('telegram')"
       >
@@ -120,8 +135,8 @@ const bodyEntries = Object.entries(sampleWebhook.body)
       <!-- Slack: the header block and the fields section under it. -->
       <div
         id="channel-slack"
-        role="tabpanel"
-        aria-labelledby="channel-tab-slack"
+        :role="wide ? undefined : 'tabpanel'"
+        :aria-labelledby="wide ? undefined : 'channel-tab-slack'"
         class="flex min-w-0 flex-col gap-2"
         :class="panel('slack')"
       >
@@ -150,8 +165,8 @@ const bodyEntries = Object.entries(sampleWebhook.body)
       <!-- Email: the subject line, then the body. -->
       <div
         id="channel-email"
-        role="tabpanel"
-        aria-labelledby="channel-tab-email"
+        :role="wide ? undefined : 'tabpanel'"
+        :aria-labelledby="wide ? undefined : 'channel-tab-email'"
         class="flex min-w-0 flex-col gap-2"
         :class="panel('email')"
       >
@@ -180,8 +195,8 @@ const bodyEntries = Object.entries(sampleWebhook.body)
            credits, one a send (ADR billing), so the card says both. -->
       <div
         id="channel-sms"
-        role="tabpanel"
-        aria-labelledby="channel-tab-sms"
+        :role="wide ? undefined : 'tabpanel'"
+        :aria-labelledby="wide ? undefined : 'channel-tab-sms'"
         data-testid="sms"
         class="flex min-w-0 flex-col gap-2"
         :class="panel('sms')"
@@ -214,8 +229,8 @@ const bodyEntries = Object.entries(sampleWebhook.body)
            out. How it's signed rides in the label. -->
       <div
         id="channel-webhook"
-        role="tabpanel"
-        aria-labelledby="channel-tab-webhook"
+        :role="wide ? undefined : 'tabpanel'"
+        :aria-labelledby="wide ? undefined : 'channel-tab-webhook'"
         class="flex min-w-0 flex-col gap-2 lg:col-span-2"
         :class="panel('webhook')"
       >

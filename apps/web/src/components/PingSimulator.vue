@@ -23,7 +23,8 @@ const SCENARIOS = {
     groupLabel: 'Example: a website and its downtime alert',
     terminalTitle: 'acme-shop.com · uptime',
     comment: '# GET https://acme-shop.com',
-    lines: ['14:30:00  200 OK · 142ms', '14:31:00  200 OK · 138ms'],
+    // Five minutes apart, as Hobby checks, the plan a sign-up starts on.
+    lines: ['14:22:00  200 OK · 142ms', '14:27:00  200 OK · 138ms'],
     waiting: '14:32:00  checking...',
     up: '✓ 14:32:00  200 OK · 151ms · up',
     down: '✗ 14:32:00  HTTP 503, again at 14:32:30 · down',
@@ -34,7 +35,7 @@ const SCENARIOS = {
     todayWaiting: 'checking now',
     todayDown: 'down since 14:32',
     todayUp: 'up, 151ms',
-    standby: 'No alert fired · checking every minute',
+    standby: 'No alert fired · checking every 5 minutes',
     alertTitle: 'acme-shop.com is down',
     alertDetail: 'HTTP 503 · https://acme-shop.com',
     alertTime: '14:32',
@@ -45,19 +46,19 @@ const SCENARIOS = {
     terminalTitle: 'crontab -e · server-01',
     comment: '# nightly database backup',
     lines: [],
-    waiting: '03:05:00 UTC · waiting for ping...',
+    waiting: '03:00:00 UTC · waiting for ping...',
     up: '✓ 03:00:04 ping received · up',
-    down: '✗ 03:00 + 5 min grace, no ping · down',
+    down: '✗ 03:05:00 no ping in the 5 min grace · down',
     okLabel: 'Ping OK 03:00:04',
-    downLabel: 'Missed +18s',
+    downLabel: 'No ping',
     today: 'Tonight',
     dayOk: 'pinged at 03:00:0',
     todayWaiting: 'waiting for ping',
-    todayDown: 'missed by 18s',
+    todayDown: 'no ping by 03:05',
     todayUp: 'pinged at 03:00:04',
     standby: 'No alert fired · standing by for 03:00 UTC',
     alertTitle: 'nightly-backup missed its ping',
-    alertDetail: 'Expected at 03:05 UTC · missed by 18s',
+    alertDetail: 'Due at 03:00 UTC · no ping by the end of its 5 min grace',
     alertTime: '03:05',
   },
 } as const
@@ -159,7 +160,7 @@ const checks = computed(() =>
 )
 
 const segment =
-  'rounded-md px-2.5 py-1.5 text-xs transition-colors hover:cursor-pointer hover:text-[var(--text)] data-[state=on]:bg-[var(--surface)] data-[state=on]:shadow-[var(--shadow-card)]'
+  'min-h-10 rounded-md px-2.5 py-1.5 text-xs transition-colors sm:min-h-0 hover:cursor-pointer hover:text-[var(--text)] data-[state=on]:bg-[var(--surface)] data-[state=on]:shadow-[var(--shadow-card)]'
 </script>
 
 <template>
@@ -228,7 +229,7 @@ const segment =
         class="flex min-h-8 items-center justify-between gap-3 bg-[var(--terminal-header)] px-4 py-1.5 text-xs text-[var(--terminal-dim)]"
       >
         <span>{{ s.terminalTitle }}</span>
-        <span v-if="scenario === 'site'">every minute</span>
+        <span v-if="scenario === 'site'">every 5 min</span>
         <button
           v-else
           type="button"
@@ -262,12 +263,16 @@ const segment =
         >
           $ tail checkmeup/pings
         </div>
+        <!-- The check playing out, under a rule as the cron story's pings
+             are, so from sm up both stories are one height and switching
+             never moves the page below; on phones the crontab line wraps. -->
         <div
           data-testid="ping-status"
           class="whitespace-pre-wrap"
-          :class="
-            outcome === 'down' ? 'text-[var(--terminal-down)]' : 'text-[var(--terminal-accent)]'
-          "
+          :class="[
+            outcome === 'down' ? 'text-[var(--terminal-down)]' : 'text-[var(--terminal-accent)]',
+            scenario === 'site' ? 'mt-2 border-t border-[rgb(255_255_255/10%)] pt-2' : '',
+          ]"
         >
           <span v-if="outcome === 'waiting'" class="inline-flex items-center gap-2">
             <span
@@ -282,7 +287,7 @@ const segment =
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <CheckStrip :checks="checks" :narrow-last="30" />
+      <CheckStrip :checks="checks" :narrow-last="30" unit="days" />
       <div class="flex justify-between text-xs text-[var(--text-muted)]">
         <span><span class="sm:hidden">30</span><span class="max-sm:hidden">90</span> days ago</span>
         <span>{{ s.today }}</span>

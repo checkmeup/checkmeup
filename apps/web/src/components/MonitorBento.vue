@@ -6,8 +6,8 @@ import { monitorTypes } from '@/content/home'
 // with how often it looks in the corner, a miniature of what that monitor
 // shows, and two lines on what it watches and when it alerts; at its foot,
 // where one exists, the free checker that does the same check once, no
-// sign-up. The previews are drawings of example data, not live checks. `id` is the anchor the
-// hero's eyebrow scrolls to.
+// sign-up. The previews are drawings of example data, not live checks. `id`
+// anchors each card, so a link can open the page at one type.
 
 // The uptime sparkline: response times in ms, oldest first, drawn into a
 // 120×32 box.
@@ -140,10 +140,10 @@ const sparkline = latencies
           <div
             class="-mx-3.5 flex h-[104px] flex-col justify-center gap-0.5 rounded-lg bg-[var(--terminal-bg)] px-3.5 text-2xs text-[var(--terminal-text)]"
           >
-            <div class="text-[var(--terminal-dim)]">tcp://db.internal:5432 -> OPEN (5ms)</div>
-            <div class="text-[var(--terminal-dim)]">tcp://db.internal:5432 -> OPEN (3ms)</div>
+            <div class="text-[var(--terminal-dim)]">mail.acme-shop.com:587 -> OPEN (5ms)</div>
+            <div class="text-[var(--terminal-dim)]">mail.acme-shop.com:587 -> OPEN (3ms)</div>
             <div>
-              tcp://db.internal:5432 -> <span class="text-[var(--terminal-accent)]">OPEN (4ms)</span>
+              mail.acme-shop.com:587 -> <span class="text-[var(--terminal-accent)]">OPEN (4ms)</span>
             </div>
           </div>
         </template>
@@ -167,7 +167,7 @@ const sparkline = latencies
       <RouterLink
         v-if="m.tool"
         :to="m.tool.to"
-        class="mt-auto self-start text-sm font-semibold text-[var(--accent)] hover:underline"
+        class="mt-auto self-start text-sm font-semibold text-[var(--accent)] hover:underline hit-area"
         >{{ m.tool.label }} →</RouterLink
       >
     </article>
