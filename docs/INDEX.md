@@ -28,6 +28,7 @@ Do not move files — lifecycle is metadata, not filesystem position.
 | Doc | Status | Hook |
 | --- | --- | --- |
 | [billing-setup.md](reference/billing-setup.md) | active | Paddle dashboard checklist to activate billing |
+| [oauth-setup.md](reference/oauth-setup.md) | active | Google and GitHub OAuth apps to turn provider sign-in on |
 | [deploy.md](reference/deploy.md) | active | Kamal deployment guide, cost breakdown, gotchas |
 | [design.md](reference/design.md) | active | Design system: color, type, radius and elevation tokens, components, logo |
 | [limits.md](reference/limits.md) | active | DoS / overload vulnerability audit (all findings resolved) |
