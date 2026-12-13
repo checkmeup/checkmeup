@@ -29,7 +29,7 @@ Do not move files — lifecycle is metadata, not filesystem position.
 | --- | --- | --- |
 | [billing-setup.md](reference/billing-setup.md) | active | Paddle dashboard checklist to activate billing |
 | [deploy.md](reference/deploy.md) | active | Kamal deployment guide, cost breakdown, gotchas |
-| [design.md](reference/design.md) | active | Color tokens, logo assets, theme conventions |
+| [design.md](reference/design.md) | active | Design system: color, type, radius and elevation tokens, components, logo |
 | [limits.md](reference/limits.md) | active | DoS / overload vulnerability audit (all findings resolved) |
 | [twilio-setup.md](reference/twilio-setup.md) | active | Twilio account setup checklist for SMS alerts |
 

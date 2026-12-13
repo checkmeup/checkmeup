@@ -1,88 +1,202 @@
 ---
-title: Design System v4 (Stripe-inspired Hybrid)
+title: Design System v5
 type: reference
 status: active
-updated: 2026-12-12
-tags: [design, tokens, colors, logo, stripe-ux]
+updated: 2026-12-13
+tags: [design, tokens, colors, typography, components, logo]
 ---
 
-# Design System v4 — Checkmeup
+# Design System v5 — Checkmeup
 
-## 1. Core Philosophy: Showcase vs. Workspace
+The single source for how Checkmeup looks. Every value here is a token in
+[`apps/web/src/style.css`](../../apps/web/src/style.css), and every token there is here. A page uses tokens
+and the components in §7, never a literal: no hex, no `text-[13px]`, no `rounded-[10px]`,
+no `tracking-[…]` (CLAUDE.md, Don't). A value the scale lacks is a change to this file first.
 
-We separate the **Marketing Showcase** (landing, pricing, about) from the **Application Workspace** (dashboard, incidents, public status pages):
+## 1. Two surfaces
 
-- **Marketing Showcase:** Light-first (`data-theme="light"` by default). Uses architectural grid lines, subtle surface elevation, and interactive mini-UI product previews inside cards.
-- **Application Workspace:** Dense, high-contrast operational UI (supports both light and dark themes), sorting problems first with flat bordered tables.
+- **Showcase**: the public pages, every page in `LandingLayout`. Always light ([PRD theme](../../.about/prd/theme.md)):
+  `<html>` carries `data-theme="light"` and `data-showcase`, set in the prerendered HTML by
+  `scripts/prerender.mts` and on mount by `lib/theme.ts`. A cool slate palette, elevated white cards
+  with soft shadows, the product shown in mini-UIs.
+- **Workspace**: the app and the public status page. Light and dark themes. Dense, flat: cards and
+  tables are bordered, not shadowed; problems sort first.
 
-The showcase palette applies only to the public pages (every page in `LandingLayout`): `<html>` carries `data-showcase` beside `data-theme="light"`, set in the prerendered HTML by `scripts/prerender.mts` and on mount by `lib/theme.ts`, and `style.css`'s `:root[data-showcase]` block overrides the light theme's neutrals with the values below. The app and the public status page keep their own light and dark palettes ([PRD theme](../../.about/prd/theme.md)). In those, `--surface` and `--surface-subtle` share one value.
+Both share one type scale, one radius scale, one spacing scale and the same components. Only the
+color tokens differ, by palette.
 
-## 2. Logo Assets (Unchanged)
+## 2. Color
 
-All logo files remain untouched in `apps/web/src/assets/` and `apps/web/public/img/`:
+Write a token as `bg-[var(--token)]`, never `bg-[--token]` (it compiles to invalid CSS here).
 
-- `public/img/logo-light.svg` — Default for Marketing Showcase & light surfaces (`#333333` wordmark).
-- `public/img/logo-dark.svg` — For dark surfaces & dark terminal islands (`#DDDDDD` wordmark).
-- `assets/logo-icon.svg` — Favicon and square placements (`#1D9E75` checkmark + `#0F6E56` bracket).
+### Neutrals
 
-## 3. Color Palette & Elevation Tokens
+| Token | Role | Dark | Light | Showcase |
+|---|---|---|---|---|
+| `--bg` | Page canvas | `#0e1211` | `#ffffff` | `#f6f9fc` |
+| `--surface` | Cards, tables, panels | `#131816` | `#f7f9f7` | `#ffffff` |
+| `--surface-subtle` | Table headers, inset panels | `#131816` | `#f7f9f7` | `#eff3f7` |
+| `--surface-raised` | Hover, selected tab, inline code, chips | `#1a201e` | `#f1f4f1` | `#e9eef4` |
+| `--border` | Dividers, card outlines | `#232a27` | `#e4e8e4` | `#e3e8ee` |
+| `--border-strong` | Input and secondary-button outlines | `#323b37` | `#d6dcd7` | `#cbd5e1` |
+| `--text-strong` | Headings, key figures | `#ecf0ee` | `#111714` | `#0a2540` |
+| `--text` | Body copy, table cells | `#ecf0ee` | `#111714` | `#425466` |
+| `--text-dim` | Secondary copy: descriptions, labels, leads | `#9aa39e` | `#59625d` | `#56657a` |
+| `--text-muted` | Tertiary: metadata, timestamps, placeholders | `#7a847f` | `#6f7873` | `#697386` |
 
-### Brand Greens (`@theme` in `style.css`)
+In the workspace `--text` equals `--text-strong`; the showcase sets body copy a step softer. Every
+text token meets AA (4.5:1) on `--bg` and `--surface` of its palette.
 
-- `--color-green-100`: `#D3F5E9`
-- `--color-green-300`: `#4DC9A0`
-- `--color-green-500`: `#1D9E75` (Brand pulse, active indicators)
-- `--color-green-700`: `#0F6E56` (Primary buttons, links, active borders)
-- `--color-green-900`: `#08392E`
+### Accent
 
-### Light Theme Neutrals (Default for Public Pages)
+The brand scale (`--color-green-100` … `-900`: `#d3f5e9`, `#4dc9a0`, `#1d9e75`, `#0f6e56`, `#08392e`)
+never changes; pages use the semantic tokens, which pick a step per theme.
 
-- `--bg`: `#F6F9FC` (Stripe-style cool off-white canvas so pure white cards pop naturally)
-- `--surface`: `#FFFFFF` (Elevated cards, interactive UI previews, pricing tiers)
-- `--surface-subtle`: `#EFF3F7` (Table headers, secondary pills, hover states)
-- `--border`: `#E3E8EE` (Crisp `1px` architectural grid rules and card outlines)
-- `--border-strong`: `#CBD5E1` (Input borders and secondary button outlines)
-- `--text-strong`: `#0A2540` (Deep slate ink for headings — softer and richer than pure black)
-- `--text`: `#425466` (Readable slate body copy)
-- `--text-muted`: `#697386` (Captions, metadata, timestamps — WCAG AA compliant)
+| Token | Role | Dark | Light and showcase |
+|---|---|---|---|
+| `--accent` | Primary buttons, links, focus rings | green-300 | green-700 |
+| `--accent-hover` | Hover of the above | `#6ee7b7` | `#0c5e49` |
+| `--on-accent` | Text and icons on `--accent` | `#06201a` | `#ffffff` |
+| `--accent-wash` | Icon badges, pills, progress tracks | green-300 at 12% | green-700 at 10% |
+| `--accent-wash-dim` | A fainter wash | green-300 at 6% | green-700 at 5% |
+| `--cta-border` | The CTA banner's tinted border | green-500 at 25% | same |
 
-### Dark Theme & Terminal Islands
+### Status
 
-- Keep existing dark tokens (`--bg: #0E1211`, `--surface: #131816`, `--border: #232A27`, `--text: #ECF0EE`) for the authenticated dashboard toggle.
-- **Terminal & Code Islands (`--terminal-*`):** Always dark (`#0A2540` background, `#1E293B` header bar, `#E2E8F0` code text) even on light marketing pages to create high-contrast focal points.
+| Token | Dark | Light and showcase |
+|---|---|---|
+| `--status-up` | `#3fbf8f` | `#12805f` |
+| `--status-degraded` | `#ebae4a` | `#a86200` |
+| `--status-down` | `#f0605a` | `#c93a2e` |
+| `--status-down-wash` | `#3a1a18` | `#fbe6e4` |
+| `--status-paused` | `#7a847f` | `#6f7873` |
+| `--on-status-down` | `#1a0807` | `#ffffff` |
+| `--tick-up` | `#2f6e58` | `#a9dcc7` |
+| `--tick-empty` | `#1c2220` | `#ebeeeb` (showcase `#e6ebf1`) |
 
-### Semantic Status Colors (WCAG AA)
+Each status color reads as text on `--bg` at AA. A minor incident uses `--status-paused`, a major
+one `--status-degraded`, a critical one `--status-down`. The public status page
+(`status_public.go`) and the SVG badges (`status_public_badges.go`) are rendered by Go and copy the
+light values; change them there in the same commit.
 
-- `--status-up`: `#12805F` (Light) / `#3FBF8F` (Dark)
-- `--status-degraded`: `#A86200` (Light) / `#EBAE4A` (Dark)
-- `--status-down`: `#C93A2E` (Light) / `#F0605A` (Dark)
-- `--status-down-wash`: `#FBE6E4` (Light) / `#3A1A18` (Dark)
-- `--status-paused`: `#6F7873` (Light) / `#7A847F` (Dark)
+### Terminal and chrome
 
-### Elevation & Atmosphere (New in v4)
+| Token | Role | Dark | Light | Showcase |
+|---|---|---|---|---|
+| `--terminal-bg` | Code and terminal panels, dark in every theme | `#1a201e` | `#111714` | `#0a2540` |
+| `--terminal-header` | The panel's title bar | `#232a27` | `#1c2220` | `#1e293b` |
+| `--terminal-text` | Code | `#ecf0ee` | same | `#e2e8f0` |
+| `--terminal-dim` | Comments, prompts | `#7a847f` | same | same |
+| `--terminal-accent` | Commands, success | green-300 | same | same |
+| `--nav-bg` | Header under `backdrop-blur` | `--bg` at 88% | same | same |
 
-- `--shadow-card`: `0 2px 5px -1px rgba(10, 37, 64, 0.05), 0 1px 3px -1px rgba(10, 37, 64, 0.04)`
-- `--shadow-card-hover`: `0 10px 25px -5px rgba(10, 37, 64, 0.08), 0 4px 10px -3px rgba(10, 37, 64, 0.04)`
-- `--hero-mesh`: Subtle top-right radial wash (`radial-gradient(circle at 85% 15%, rgba(29, 158, 117, 0.10), rgba(15, 110, 86, 0.03) 45%, transparent 70%)`) — strictly subtle, never neon.
+## 3. Typography
 
-## 4. Typography (`Geist` + `Geist Mono`)
+**Geist** for everything, **Geist Mono** for machine values: cron schedules (`0 3 * * *`),
+timestamps, latency (`142ms`), HTTP codes, URLs, tokens and signatures. Counters, prices and table
+figures add `tabular-nums`.
 
-- **Sans (`Geist`):**
-  - Hero H1: `clamp(2.5rem, 4.5vw, 3.75rem)`, weight `600`, line-height `1.08`, tracking `-0.035em`, color `--text-strong`.
-  - Section H2: `clamp(1.75rem, 3vw, 2.25rem)`, weight `600`, tracking `-0.025em`.
-  - Body: `1rem`–`1.0625rem`, line-height `1.6`, color `--text`.
-- **Mono (`Geist Mono`):**
-  - Mandatory for cron schedules (`0 3 * * *`), UTC timestamps, latency (`142ms`), HTTP codes (`200 OK`), and HMAC signatures. Use `tabular-nums` on all counters and pricing tables.
+### Scale
 
-## 5. Layout & Component Rules
+One class sets size, line height, tracking and, for headings, weight. Never add a `leading-[…]` or
+`tracking-[…]` beside it.
 
-1. **Architectural Grid:** Wrap marketing sections in a `max-w-[1140px] mx-auto` container with subtle `1px solid var(--border)` vertical guide rails and clean horizontal section dividers.
-2. **Interactive Mini-UIs over Static Icons:**
-   - Replace static feature tables on the landing page with a **Bento Grid (3×2)** of elevated `--surface` cards (`rounded-xl border border-[var(--border)] shadow-[var(--shadow-card)]`).
-   - Every card must embed a miniature, realistic UI preview (e.g., cron grace timeline, latency sparkline, SSL countdown bar, TCP port console log, DNS record diff).
-3. **Interactive Hero Sandbox:**
-   - Two-column Hero: Left side holds value proposition, primary CTA (`#0F6E56`), and copyable `crontab` snippet; Right side holds a live interactive ping simulator (`Ping OK` vs `Missed Ping` toggle) connected to the 90-day `CheckStrip.vue` with `radix-vue` tooltips.
-4. **SSR / Prerender Safety:**
-   - All public marketing pages prerender to static HTML during `vite build`. Default to light theme in static HTML and guard any browser-only timers/observers inside `onMounted()`.
-5. **Go Server-Rendered Compatibility:**
-   - Keep `status_public.go` and `status_public_badges.go` hex values synced with the Light Status tokens above.
+| Class | Size | Line height | Tracking | Weight | Use |
+|---|---|---|---|---|---|
+| `text-2xs` | 11px | 1.45 | — | — | Chart axes, micro metadata |
+| `text-xs` | 12px | 16px | — | — | Captions, badges, table metadata |
+| `text-ui` | 13px | 1.5 | — | — | Dense UI: table cells' second line, tabs, footnotes |
+| `text-sm` | 14px | 20px | — | — | Workspace body, buttons, inputs, table cells |
+| `text-md` | 15px | 1.6 | — | — | Showcase body copy |
+| `text-base` | 16px | 1.6 | — | — | Long-form prose (blog, docs, legal) |
+| `text-lead` | 17px | 1.6 | — | — | Showcase lead paragraph under a hero |
+| `text-title` | 22px | 1.25 | -0.02em | 600 | Section and card headings |
+| `text-heading` | 26px | 1.2 | -0.025em | 600 | Docs, auth and FAQ page titles |
+| `text-page` | 30 → 34px | 1.1 | -0.03em | 600 | Workspace page titles, showcase section headings, plan prices |
+| `text-hero` | 34 → 44px | 1.08 | -0.035em | 600 | Workspace detail-page titles and the dashboard headline, blog post titles, the CTA banner |
+| `text-display` | 44 → 60px | 1.04 | -0.04em | 600 | Showcase page heroes: home, pricing, and every `PageHero` (docs, FAQ, tools) |
+
+`text-page`, `text-hero` and `text-display` are fluid (`clamp()` between the two sizes, over 390 →
+1200px viewport), so a heading needs no breakpoint variant. `text-lg` (18px), `text-xl` (20px) and
+Tailwind's larger steps are not part of the scale; the 404 page's numeral (`text-8xl`) is the one
+exception. A heading's measure is `max-w-4xl`.
+
+### Weights
+
+`font-medium` (500) for UI labels, buttons, table names, nav; `font-semibold` (600) for headings and
+emphasis; `font-normal` otherwise. No `font-bold`, no `font-light`.
+
+## 4. Radius
+
+| Class | Value | Use |
+|---|---|---|
+| `rounded-xs` | 2px | Check-strip ticks |
+| `rounded-sm` | 4px | Inline code, keyboard keys, tiny badges |
+| `rounded-md` | 6px | Segments inside a segmented control, chips, nav items |
+| `rounded-lg` | 10px | Buttons (every size), inputs, selects, menus, segmented controls, popovers |
+| `rounded-xl` | 14px | Cards, tables, panels, dialogs |
+| `rounded-2xl` | 18px | Showcase frames that hold a whole mini-UI (the hero panel, pricing tiers) |
+| `rounded-full` | — | Pills, status dots, avatars, toggles |
+
+A nested element's radius is smaller than its container's.
+
+## 5. Elevation
+
+| Token | Value (showcase) | Use |
+|---|---|---|
+| `--shadow-sm` | `0 1px 2px rgb(10 37 64 / 8%)` | A control lifted off its track: the selected segment, a toggle knob |
+| `--shadow-card` | `0 2px 5px -1px rgb(10 37 64 / 5%), 0 1px 3px -1px rgb(10 37 64 / 4%)` | Showcase cards at rest |
+| `--shadow-card-hover` | `0 10px 25px -5px rgb(10 37 64 / 8%), 0 4px 10px -3px rgb(10 37 64 / 4%)` | Showcase cards on hover |
+| `--shadow-pop` | `0 16px 40px rgb(0 0 0 / 18%)` | Menus, popovers, dialogs, the cookie banner |
+| `--hero-mesh` | radial green wash at 85% 15% | The home hero's background only |
+
+In the workspace `--shadow-card` and `--shadow-card-hover` are `none`: workspace cards are flat with
+a border. `--shadow-sm` and `--shadow-pop` exist in every theme (dark values use black at a higher
+alpha).
+
+## 6. Layout
+
+- **Containers**: `max-w-page` (1200px) for every page's outer frame, showcase and workspace;
+  `max-w-reading` (680px) for reading columns, leads and forms; `max-w-narrow` (560px) for auth
+  cards and dialogs. Tailwind's `max-w-prose` (65ch) is not used.
+- **Spacing** is Tailwind's 4px scale; a card's padding is `p-5`, `p-6` for a showcase feature card.
+- **Showcase grid**: sections sit inside `max-w-page` with horizontal dividers; the feature section
+  is a grid of elevated cards, each holding a small real UI (cron grace timeline, latency sparkline,
+  SSL countdown, port log, DNS diff), never an icon.
+- **Prerender safety**: public pages prerender to static HTML at `vite build`; browser-only timers
+  and observers start in `onMounted()`.
+
+## 7. Components and recipes
+
+`apps/web/src/components/ui/`. Use these instead of rebuilding them from classes.
+
+| Component | Variants | Notes |
+|---|---|---|
+| `Button` | `default`, `secondary`, `ghost`, `destructive`, `link` × `sm`, `default`, `lg`, `icon` | Every clickable that looks like a button. A raw `<button>` only for a custom control: a segment, a toggle, a menu row, a disclosure |
+| `Input`, `Label` | — | A bare `<select>` or `<textarea>` gets the same look from `style.css`'s base layer |
+| `StatusLabel` | per monitor tone | Dot plus word in the status colors; an "up" label stays quiet |
+
+Patterns too varied in layout for a component are recipes, written out in full:
+
+- **Card**: `rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5`, plus
+  `shadow-[var(--shadow-card)]` on the showcase (the token is `none` in the workspace, so a shared
+  component can always carry it), and `hover:shadow-[var(--shadow-card-hover)]` when it links.
+- **Pill**: `rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs`,
+  mono for machine values; on an accent, `bg-[var(--accent-wash)] text-[var(--accent)]`, no border.
+- **Segmented control**: a `rounded-lg bg-[var(--surface-subtle)] p-1` track; segments
+  `rounded-md text-ui`, the selected one `bg-[var(--bg)] shadow-[var(--shadow-sm)]`.
+- **Inline code**: the `inline-code` utility in `style.css`.
+
+## 8. Logo
+
+Files in `apps/web/public/img/` and `apps/web/src/assets/`, never redrawn:
+
+- `public/img/logo-light.svg`: light surfaces (wordmark `#333333`).
+- `public/img/logo-dark.svg`: dark surfaces and terminal panels (wordmark `#DDDDDD`).
+- `assets/logo-icon.svg`: favicon and square placements (`#1D9E75` check, `#0F6E56` bracket).
+
+## 9. Checking
+
+- `apps/web/src/designTokens.test.ts` (part of `bun run test`) fails on a literal font size,
+  tracking, radius, shadow or hex color in a `.vue` or `.ts` file, or a token missing its `var()`.
+- A visual change is checked in a browser at 390 and 1440px, the workspace in both themes.
