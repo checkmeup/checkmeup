@@ -15,7 +15,8 @@ const props = withDefaults(
     inputId: string
     // The funnel step a sent URL counts as: the hero's and the banner's apart.
     step: Extract<FunnelStep, 'hero-sign-up' | 'banner-sign-up'>
-    // On the closing banner's dark panel: a light button and error text.
+    // On the closing banner's deep green panel: a translucent field, a white
+    // button, the one bright thing on it, and light note and error text.
     dark?: boolean
     // The line under the field, if any.
     note?: string
@@ -57,7 +58,11 @@ const noteId = `${props.inputId}-note`
         type="url"
         placeholder="yourclient.com"
         autocomplete="url"
-        class="h-11 bg-[var(--surface)] text-base shadow-[var(--shadow-card)] aria-invalid:border-[var(--status-down)] sm:flex-1"
+        :class="
+          dark
+            ? 'h-11 border-[var(--color-green-100)]/25 bg-[var(--color-green-100)]/10 text-base text-[var(--color-green-100)] placeholder:text-[var(--color-green-100)]/60 focus:ring-[var(--color-green-300)] aria-invalid:border-[var(--terminal-down)] sm:flex-1'
+            : 'h-11 bg-[var(--surface)] text-base shadow-[var(--shadow-card)] aria-invalid:border-[var(--status-down)] sm:flex-1'
+        "
         :aria-invalid="urlError ? 'true' : undefined"
         :aria-describedby="note ? noteId : undefined"
       />
@@ -66,7 +71,7 @@ const noteId = `${props.inputId}-note`
         size="lg"
         :class="
           dark
-            ? 'px-6 text-md bg-[var(--color-green-300)] text-[var(--terminal-bg)] hover:bg-[var(--color-green-100)] focus-visible:ring-[var(--color-green-300)] focus-visible:ring-offset-[var(--terminal-bg)]'
+            ? 'px-6 text-md bg-[var(--surface)] text-[var(--color-green-900)] shadow-[var(--shadow-card)] hover:bg-[var(--surface)]/88 focus-visible:ring-[var(--color-green-300)] focus-visible:ring-offset-[var(--color-green-900)]'
             : 'px-6 text-md'
         "
         >Start monitoring</Button
@@ -85,7 +90,7 @@ const noteId = `${props.inputId}-note`
       v-if="note"
       :id="noteId"
       class="text-ui"
-      :class="dark ? 'text-[var(--terminal-dim)]' : 'text-[var(--text-dim)]'"
+      :class="dark ? 'text-[var(--color-green-100)]/80' : 'text-[var(--text-dim)]'"
     >
       {{ note }}
     </p>

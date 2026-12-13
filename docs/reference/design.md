@@ -84,7 +84,7 @@ light values; change them there in the same commit.
 
 | Token | Role | Dark | Light | Showcase |
 |---|---|---|---|---|
-| `--terminal-bg` | Code and terminal panels, and the closing CTA banner's panel; dark in every theme | `#1a201e` | `#111714` | `#0a2540` |
+| `--terminal-bg` | Code and terminal panels; dark in every theme | `#1a201e` | `#111714` | `#0a2540` |
 | `--terminal-header` | The panel's title bar | `#232a27` | `#1c2220` | `#1e293b` |
 | `--terminal-text` | Code | `#ecf0ee` | same | `#e2e8f0` |
 | `--terminal-dim` | Comments, prompts | `#9aa39e` | same | same |
@@ -153,6 +153,7 @@ A nested element's radius is smaller than its container's.
 | `--shadow-card-hover` | `0 10px 25px -5px rgb(10 37 64 / 8%), 0 4px 10px -3px rgb(10 37 64 / 4%)` | Showcase cards on hover |
 | `--shadow-pop` | `0 16px 40px rgb(0 0 0 / 18%)` | Menus, popovers, dialogs, the cookie banner |
 | `--hero-mesh` | a faint green tint, a wash behind the sandbox and a fainter one under the headline (anchored to the 1200px column, not the window), fading into `--bg` at the bottom | The home hero's background only |
+| `--cta-panel` | the brand's deep green (green-900 to a shade lighter, 135°), a glow behind the form and a fainter one at the bottom left | The closing `CtaBanner`'s panel only |
 
 In the workspace `--shadow-card` and `--shadow-card-hover` are `none`: workspace cards are flat with
 a border. `--shadow-sm` and `--shadow-pop` exist in every theme (dark values use black at a higher
@@ -170,8 +171,11 @@ alpha).
   stay where they group content inside a block (table rows, a card's header, the rows of an
   editorial list such as About or Terms), under the sticky header and over the footer, which sits
   on `--surface` to end the page. On the homepage the gap between two sections' content is 112px
-  (`py-12 sm:py-14` each). The page closes on `CtaBanner`, a `--terminal-bg` panel with a
-  `--color-green-300` button. The feature section is a grid of elevated cards, each holding a
+  (`py-12 sm:py-14` each). The page closes on `CtaBanner`, a `--cta-panel` panel: the brand's
+  green, not the terminal's navy, which read as a black slab at the page's foot. Its one bright
+  thing is a white button with `--color-green-900` text, dimmed on hover; on the homepage the
+  hero's URL field again, translucent (`--color-green-100` at 10%, its border at 25%), with the
+  hero's note and cron link under it, text in `--color-green-100`. The feature section is a grid of elevated cards, each holding a
   small real UI (cron grace timeline, latency sparkline, SSL countdown, port log, DNS diff),
   never an icon.
 - **Prerender safety**: public pages prerender to static HTML at `vite build`; browser-only timers

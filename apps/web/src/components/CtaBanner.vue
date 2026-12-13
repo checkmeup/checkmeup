@@ -2,10 +2,10 @@
 import { RouterLink } from 'vue-router'
 import UrlStartForm from '@/components/UrlStartForm.vue'
 
-// The closing call to action on marketing pages: a dark panel, the page's
-// last stop before the footer, its headline beside the way in. On the
-// homepage that's the hero's URL field again, since the subtitle asks for a
-// URL; elsewhere the sign-up button. No top padding: the section above ends
+// The closing call to action on marketing pages: a deep green panel, the
+// page's last stop before the footer, its headline beside the way in. On the
+// homepage that's the hero's URL field again, with its note and its line for
+// a cron job, as the hero has them; elsewhere the sign-up button. No top padding: the section above ends
 // on its own, and both together left a blank band twice the usual gap.
 withDefaults(
   defineProps<{
@@ -20,25 +20,31 @@ withDefaults(
 <template>
   <section class="mx-auto max-w-page px-4 pb-16 sm:px-6 sm:pb-20">
     <div
-      class="grid items-center gap-8 rounded-2xl lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12 bg-[var(--terminal-bg)] px-6 py-12 sm:px-12 sm:py-14"
+      class="grid items-center gap-8 rounded-2xl lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12 bg-[image:var(--cta-panel)] px-6 py-10 sm:px-12 sm:py-12"
     >
       <div class="flex max-w-reading flex-col gap-3">
         <h2 class="text-hero font-semibold text-[var(--terminal-text)]">
           {{ title }}
         </h2>
-        <p class="text-lead text-[var(--terminal-dim)]">{{ subtitle }}</p>
+        <p class="text-lead text-[var(--color-green-100)]/80">{{ subtitle }}</p>
       </div>
-      <UrlStartForm
-        v-if="urlForm"
-        input-id="cta-url"
-        step="banner-sign-up"
-        dark
-        class="lg:w-[440px]"
-      />
+      <div v-if="urlForm" class="flex flex-col gap-3 lg:w-[440px]">
+        <UrlStartForm
+          input-id="cta-url"
+          step="banner-sign-up"
+          note="Free for 10 monitors, no card."
+          dark
+        />
+        <RouterLink
+          to="/sign-up"
+          class="self-start text-sm font-semibold text-[var(--color-green-100)] hover:underline"
+          >Cron job? Get its ping URL →</RouterLink
+        >
+      </div>
       <RouterLink
         v-else
         to="/sign-up"
-        class="justify-self-start rounded-lg bg-[var(--color-green-300)] px-7 py-3 text-md font-semibold text-[var(--terminal-bg)] transition-colors hover:bg-[var(--color-green-100)]"
+        class="justify-self-start rounded-lg bg-[var(--surface)] px-7 py-3 text-md font-semibold text-[var(--color-green-900)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--surface)]/88"
       >
         Start free
       </RouterLink>
