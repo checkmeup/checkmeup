@@ -42,10 +42,11 @@ Write a token as `bg-[var(--token)]`, never `bg-[--token]` (it compiles to inval
 | `--text-strong` | Headings, key figures | `#ecf0ee` | `#111714` | `#0a2540` |
 | `--text` | Body copy, table cells | `#ecf0ee` | `#111714` | `#425466` |
 | `--text-dim` | Secondary copy: descriptions, labels, leads | `#9aa39e` | `#59625d` | `#56657a` |
-| `--text-muted` | Tertiary: metadata, timestamps, placeholders | `#7a847f` | `#6f7873` | `#697386` |
+| `--text-muted` | Tertiary: metadata, timestamps, placeholders | `#7a847f` | `#656e69` | `#5f6b7e` |
 
 In the workspace `--text` equals `--text-strong`; the showcase sets body copy a step softer. Every
-text token meets AA (4.5:1) on `--bg` and `--surface` of its palette.
+text token meets AA (4.5:1) on `--bg`, `--surface` and `--surface-subtle` of its palette; green text on
+`--accent-wash` is `--accent`, which keeps AA there, not `--status-up`, which does not.
 
 ### Accent
 
@@ -66,8 +67,8 @@ never changes; pages use the semantic tokens, which pick a step per theme.
 | Token | Dark | Light and showcase |
 |---|---|---|
 | `--status-up` | `#3fbf8f` | `#12805f` |
-| `--status-degraded` | `#ebae4a` | `#a86200` |
-| `--status-down` | `#f0605a` | `#c93a2e` |
+| `--status-degraded` | `#ebae4a` | `#8f5300` |
+| `--status-down` | `#f0605a` | `#b8322a` |
 | `--status-down-wash` | `#3a1a18` | `#fbe6e4` |
 | `--status-paused` | `#7a847f` | `#6f7873` |
 | `--on-status-down` | `#1a0807` | `#ffffff` |
@@ -86,7 +87,8 @@ light values; change them there in the same commit.
 | `--terminal-bg` | Code and terminal panels, dark in every theme | `#1a201e` | `#111714` | `#0a2540` |
 | `--terminal-header` | The panel's title bar | `#232a27` | `#1c2220` | `#1e293b` |
 | `--terminal-text` | Code | `#ecf0ee` | same | `#e2e8f0` |
-| `--terminal-dim` | Comments, prompts | `#7a847f` | same | same |
+| `--terminal-dim` | Comments, prompts | `#9aa39e` | same | same |
+| `--terminal-down` | A failure in a terminal | `#f0605a` | same | same |
 | `--terminal-accent` | Commands, success | green-300 | same | same |
 | `--nav-bg` | Header under `backdrop-blur` | `--bg` at 88% | same | same |
 

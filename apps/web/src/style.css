@@ -124,7 +124,10 @@
   --terminal-bg: #1a201e;
   --terminal-header: #232a27;
   --terminal-text: #ecf0ee;
-  --terminal-dim: #7a847f;
+  --terminal-dim: #9aa39e;
+  /* A failure in a terminal: the dark theme's red, which keeps 4.5:1 on
+     every theme's terminal, where the light theme's would not. */
+  --terminal-down: #f0605a;
   --terminal-accent: var(--color-green-300);
 
   /* CTA banner (HomeView, PricingView, AboutView) — flat accent wash with a
@@ -151,13 +154,13 @@
   --surface-raised: #f1f4f1;
   --border: #e4e8e4;
   --border-strong: #d6dcd7;
-  --text-muted: #6f7873;
+  --text-muted: #656e69;
   --text-dim: #59625d;
   --text: #111714;
   --text-strong: #111714;
   --status-up: #12805f;
-  --status-degraded: #a86200;
-  --status-down: #c93a2e;
+  --status-degraded: #8f5300;
+  --status-down: #b8322a;
   --status-down-wash: #fbe6e4;
   --status-paused: #6f7873;
   --on-status-down: #fff;
@@ -189,7 +192,7 @@
   --text-strong: #0a2540;
   --text: #425466;
   --text-dim: #56657a;
-  --text-muted: #697386;
+  --text-muted: #5f6b7e;
   --tick-empty: #e6ebf1;
   --shadow-sm: 0 1px 2px rgb(10 37 64 / 8%);
   --shadow-card: 0 2px 5px -1px rgb(10 37 64 / 5%), 0 1px 3px -1px rgb(10 37 64 / 4%);

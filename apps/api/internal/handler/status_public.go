@@ -428,8 +428,8 @@ const statusPageHTML = `<!DOCTYPE html>
 :root[data-theme='light']{
   color-scheme:light;
   --bg:#fff;--surface:#f7f9f7;--surface-raised:#f1f4f1;--border:#e4e8e4;--border-strong:#d6dcd7;
-  --text-muted:#6f7873;--text-dim:#59625d;--text:#111714;--text-strong:#111714;
-  --status-up:#12805f;--status-degraded:#a86200;--status-down:#c93a2e;--status-paused:#6f7873;
+  --text-muted:#656e69;--text-dim:#59625d;--text:#111714;--text-strong:#111714;
+  --status-up:#12805f;--status-degraded:#8f5300;--status-down:#b8322a;--status-paused:#6f7873;
   --tick-up:#a9dcc7;--tick-empty:#ebeeeb;--accent:#0f6e56;--on-accent:#fff;--accent-wash:rgb(15 110 86 / 10%);--nav-bg:rgb(255 255 255 / 88%);
 }
 .tone-up{--tone:var(--status-up);--tick:var(--tick-up)}

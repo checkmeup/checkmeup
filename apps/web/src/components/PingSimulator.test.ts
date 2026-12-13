@@ -95,7 +95,7 @@ describe('PingSimulator', () => {
     await vi.advanceTimersByTimeAsync(1)
 
     expect(status().text()).toContain('03:00 + 5 min grace, no ping')
-    expect(status().attributes('class')).toContain('var(--status-down)')
+    expect(status().attributes('class')).toContain('var(--terminal-down)')
     expect(tonight().attributes('style')).toContain('var(--status-down)')
     expect(alert().attributes('aria-hidden')).toBe('false')
     expect(alert().classes()).toEqual(expect.arrayContaining(['opacity-100', 'translate-y-0']))
@@ -152,7 +152,7 @@ describe('PingSimulator', () => {
 
     const status = wrapper.find('[data-testid="ping-status"]')
     expect(status.text()).toContain('03:00 + 5 min grace, no ping')
-    expect(status.attributes('class')).toContain('var(--status-down)')
+    expect(status.attributes('class')).toContain('var(--terminal-down)')
     expect(strip(wrapper).attributes('aria-label')).toBe('1 of the last 90 checks failed')
     const ticks = strip(wrapper).findAll('span')
     expect(ticks[89].attributes('style')).toContain('var(--status-down)')

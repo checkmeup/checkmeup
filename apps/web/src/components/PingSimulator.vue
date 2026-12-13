@@ -170,7 +170,7 @@ const checks = computed(() =>
         <div
           data-testid="ping-status"
           :class="
-            outcome === 'missed' ? 'text-[var(--status-down)]' : 'text-[var(--terminal-accent)]'
+            outcome === 'missed' ? 'text-[var(--terminal-down)]' : 'text-[var(--terminal-accent)]'
           "
         >
           <span v-if="outcome === 'waiting'" class="inline-flex items-center gap-2">

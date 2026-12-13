@@ -76,7 +76,7 @@ const sparkline = latencies
           <div class="mb-2 flex items-center justify-between">
             <span class="text-[var(--text-strong)]">142ms</span>
             <span
-              class="rounded-full bg-[var(--accent-wash)] px-2 py-0.5 text-2xs text-[var(--status-up)]"
+              class="rounded-full bg-[var(--accent-wash)] px-2 py-0.5 text-2xs text-[var(--accent)]"
               >200 OK</span
             >
           </div>
@@ -151,7 +151,7 @@ const sparkline = latencies
           <div class="rounded-sm bg-[var(--status-down-wash)] px-2 py-0.5 text-[var(--status-down)]">
             - 203.0.113.10
           </div>
-          <div class="mt-1 rounded-sm bg-[var(--accent-wash)] px-2 py-0.5 text-[var(--status-up)]">
+          <div class="mt-1 rounded-sm bg-[var(--accent-wash)] px-2 py-0.5 text-[var(--accent)]">
             + 198.51.100.7
           </div>
         </template>

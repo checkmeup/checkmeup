@@ -31,8 +31,8 @@ func badgeStatusWord(color string) string {
 const (
 	badgeLabelFill    = "#59625d"
 	badgeFillUp       = "#12805f"
-	badgeFillDegraded = "#a86200"
-	badgeFillDown     = "#c93a2e"
+	badgeFillDegraded = "#8f5300"
+	badgeFillDown     = "#b8322a"
 	badgeFillUnknown  = "#6f7873"
 )
 
