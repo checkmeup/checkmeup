@@ -21,6 +21,13 @@
       href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <!-- Google's latin subset of Geist has ↑ and ↓ but not →, which the site
+         puts after every "Read more"-style link: without this the arrow falls
+         back to a system font, thinner than the semibold text beside it. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&text=%E2%86%92&display=swap"
+      rel="stylesheet"
+    />
     <script src="/theme-init.js"></script>
   </head>
   <body>
