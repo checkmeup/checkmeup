@@ -130,23 +130,6 @@ export const monitorTypes = [
   },
 ]
 
-// What people use Checkmeup for, as the landing page shows it before the
-// pricing.
-export const useCases = [
-  {
-    title: 'Nightly backups & workers',
-    body: 'Catch silent failures when pg_dump, queue workers, or billing syncs stall at 3 AM.',
-  },
-  {
-    title: 'Client retainer sites',
-    body: 'Give clients a branded status page so they check uptime there before pinging you.',
-  },
-  {
-    title: 'Preventable expirations',
-    body: 'Get warned 14 days before an SSL cert or client domain expires and takes checkout down.',
-  },
-]
-
 // What a missed ping actually sends, as the landing page shows it under the
 // spec table. The text mirrors buildOverdueAlert and buildAlert in
 // apps/api/internal/worker — keep them in sync. The expected time already

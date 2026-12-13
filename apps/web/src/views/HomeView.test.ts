@@ -407,21 +407,4 @@ describe('HomeView', () => {
       '28,396 checks in the last 30 days',
     )
   })
-
-  it('shows three use cases before the pricing', () => {
-    const wrapper = mountHome()
-
-    const cases = wrapper.findAll('[data-testid="use-case"]').map((c) => c.text())
-    expect(cases).toHaveLength(3)
-    expect(cases[0]).toContain('Nightly backups & workers')
-    expect(cases[0]).toContain('when pg_dump, queue workers, or billing syncs stall at 3 AM')
-    expect(cases[1]).toContain('Client retainer sites')
-    expect(cases[2]).toContain('Preventable expirations')
-    expect(cases[2]).toContain('14 days before an SSL cert or client domain expires')
-
-    const html = wrapper.html()
-    expect(html.indexOf('Preventable expirations')).toBeLessThan(
-      html.indexOf('Pay for monitors, not seats.'),
-    )
-  })
 })
