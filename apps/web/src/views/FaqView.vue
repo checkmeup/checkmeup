@@ -2,6 +2,8 @@
 import { useHead } from '@unhead/vue'
 import LandingLayout from '@/layouts/LandingLayout.vue'
 import { faqCategories } from '@/faq/faqs'
+import PageHero from '@/components/PageHero.vue'
+import SectionNav from '@/components/SectionNav.vue'
 import { useSeo } from '@/composables/useSeo'
 
 useSeo({
@@ -30,43 +32,27 @@ const faqSchema = {
 useHead({
   script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(faqSchema) }],
 })
+
+const sections = faqCategories.map((c) => ({ id: c.id, label: c.label }))
 </script>
 
 <template>
   <LandingLayout>
-    <!-- Hero -->
-    <section class="max-w-page mx-auto px-4 sm:px-6 pt-16 pb-10 sm:pt-24 sm:pb-12">
-      <h1 class="text-display font-semibold mb-4 text-[var(--text-strong)]">
-        Frequently asked questions
-      </h1>
-      <p class="text-lead max-w-reading text-[var(--text-dim)]">
-        Everything in one place — getting started, billing, monitors and alerts, status pages, and privacy.
-      </p>
-    </section>
+    <PageHero title="Frequently asked questions">
+      Everything in one place — getting started, billing, monitors and alerts, status pages, and
+      privacy.
+    </PageHero>
 
-    <div class="max-w-page mx-auto px-4 sm:px-6 pb-24 flex flex-col lg:flex-row gap-12">
-      <!-- Sidebar nav -->
-      <nav class="lg:w-56 flex-shrink-0">
-        <div class="lg:sticky lg:top-24 flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0 -mx-1 px-1">
-          <a
-            v-for="c in faqCategories"
-            :key="c.id"
-            :href="`#${c.id}`"
-            class="text-sm px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors hover:underline text-[var(--text-dim)]"
-          >
-            {{ c.label }}
-          </a>
-        </div>
-      </nav>
+    <div class="mx-auto flex max-w-page flex-col gap-12 px-4 pb-24 sm:px-6 lg:flex-row">
+      <SectionNav :sections="sections" />
 
-      <!-- Content -->
-      <div class="flex-1 min-w-0 space-y-16">
-        <section v-for="c in faqCategories" :key="c.id" :id="c.id" class="scroll-mt-24">
-          <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">{{ c.label }}</h2>
-          <div class="space-y-0 divide-y border-[var(--border)]">
-            <div v-for="faq in c.entries" :key="faq.q" class="py-5 border-[var(--border)]">
-              <h3 class="text-sm font-semibold mb-2 text-[var(--text-strong)]">{{ faq.q }}</h3>
-              <p class="text-sm leading-relaxed text-[var(--text-dim)]">{{ faq.a }}</p>
+      <div class="min-w-0 max-w-reading flex-1 space-y-16">
+        <section v-for="c in faqCategories" :id="c.id" :key="c.id" class="scroll-mt-24">
+          <h2 class="mb-2 text-title font-semibold text-[var(--text-strong)]">{{ c.label }}</h2>
+          <div class="divide-y divide-[var(--border)]">
+            <div v-for="faq in c.entries" :key="faq.q" class="py-5">
+              <h3 class="mb-2 text-base font-semibold text-[var(--text-strong)]">{{ faq.q }}</h3>
+              <p class="text-base text-[var(--text)]">{{ faq.a }}</p>
             </div>
           </div>
         </section>

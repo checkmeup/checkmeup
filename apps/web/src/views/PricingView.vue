@@ -137,10 +137,10 @@ const featureRows: TableRow[] = [
         branding, and SMS alerts, billed monthly or yearly.
       </p>
 
-      <div class="inline-flex gap-0.5 rounded-lg bg-[var(--surface-raised)] p-[3px]">
+      <div class="inline-flex gap-0.5 rounded-lg bg-[var(--surface-subtle)] p-1">
         <button
           type="button"
-          class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
+          class="min-h-10 rounded-md px-4 text-ui font-medium transition-colors hover:cursor-pointer sm:min-h-8"
           :class="
             cycle === 'monthly'
               ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
@@ -152,7 +152,7 @@ const featureRows: TableRow[] = [
         </button>
         <button
           type="button"
-          class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
+          class="min-h-10 rounded-md px-4 text-ui font-medium transition-colors hover:cursor-pointer sm:min-h-8"
           :class="
             cycle === 'annual'
               ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
@@ -169,21 +169,21 @@ const featureRows: TableRow[] = [
     <!-- Plan cards -->
     <section class="mx-auto max-w-page px-4 pb-16 sm:px-6 sm:pb-24">
       <div
-        class="grid gap-px overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--border)] sm:grid-cols-2 lg:grid-cols-4"
+        class="grid gap-px overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--border)] shadow-[var(--shadow-card)] sm:grid-cols-2 lg:grid-cols-4"
       >
         <div
           v-for="plan in plans"
           :key="plan.name"
           class="flex flex-col p-7"
           :class="
-            plan.highlight ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--bg))]' : 'bg-[var(--bg)]'
+            plan.highlight ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))]' : 'bg-[var(--surface)]'
           "
         >
           <div class="mb-5">
             <div class="mb-1 flex items-center justify-between gap-2">
               <span class="text-base font-semibold text-[var(--text-strong)]">{{ plan.name }}</span>
             </div>
-            <p class="text-xs leading-relaxed text-[var(--text-muted)]">
+            <p class="text-xs text-[var(--text-muted)]">
               {{ plan.description }}
             </p>
           </div>
@@ -352,11 +352,13 @@ const featureRows: TableRow[] = [
 
     <!-- Feature comparison table -->
     <section class="mx-auto max-w-page px-4 pb-20 sm:px-6 sm:pb-28">
-      <h2 class="mb-6 text-title font-semibold text-[var(--text-strong)]">
+      <h2 class="mb-6 text-page font-semibold text-[var(--text-strong)]">
         Full feature comparison
       </h2>
 
-      <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+      <div
+        class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]"
+      >
         <!-- Table header -->
         <div class="grid min-w-[640px] grid-cols-5 bg-[var(--surface-subtle)]">
           <div class="col-span-1 px-4 py-2.5 text-ui font-medium text-[var(--text-dim)]">
@@ -396,19 +398,19 @@ const featureRows: TableRow[] = [
 
     <!-- FAQ -->
     <section id="billing" class="mx-auto max-w-page px-4 pb-20 sm:px-6 sm:pb-28">
-      <h2 class="mb-6 text-title font-semibold text-[var(--text-strong)]">
+      <h2 class="mb-6 text-page font-semibold text-[var(--text-strong)]">
         Frequently asked questions
       </h2>
 
       <div class="max-w-reading">
         <div v-for="faq in billingFaqs" :key="faq.q" class="border-t border-[var(--border)] py-5">
           <h3 class="mb-2 font-semibold text-[var(--text-strong)]">{{ faq.q }}</h3>
-          <p class="text-md text-[var(--text-dim)]">{{ faq.a }}</p>
+          <p class="text-md text-[var(--text)]">{{ faq.a }}</p>
         </div>
       </div>
 
       <p class="mt-6">
-        <RouterLink to="/faq" class="text-sm font-semibold text-[var(--accent)] hover:underline">
+        <RouterLink to="/faq" class="hit-area text-sm font-semibold text-[var(--accent)] hover:underline">
           See all FAQs →
         </RouterLink>
       </p>

@@ -195,7 +195,7 @@ useHead({
 
               <pre
                 v-else-if="block.type === 'code'"
-                class="overflow-x-auto rounded-xl bg-[var(--surface-subtle)] p-5 font-mono text-ui leading-relaxed text-[var(--text)]"
+                class="overflow-x-auto rounded-xl bg-[var(--terminal-bg)] p-5 font-mono text-ui text-[var(--terminal-text)]"
               ><code>{{ block.text }}</code></pre>
 
               <ul v-else-if="block.type === 'ul'" class="space-y-2 pl-1">

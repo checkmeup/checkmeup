@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import LandingLayout from '@/layouts/LandingLayout.vue'
 import DocsGettingStarted from '@/components/docs/DocsGettingStarted.vue'
 import DocsCron from '@/components/docs/DocsCron.vue'
@@ -23,6 +22,7 @@ import DocsApi from '@/components/docs/DocsApi.vue'
 import DocsMcp from '@/components/docs/DocsMcp.vue'
 import DocsHelp from '@/components/docs/DocsHelp.vue'
 import PageHero from '@/components/PageHero.vue'
+import SectionNav from '@/components/SectionNav.vue'
 import { useSeo } from '@/composables/useSeo'
 
 useSeo({
@@ -55,59 +55,6 @@ const sections = [
   { id: 'mcp', label: 'MCP server' },
   { id: 'help', label: 'Need help?' },
 ]
-
-// The section being read, marked in the sidebar: the last one whose heading
-// has reached the band under the sticky header (where a sidebar link scrolls
-// it, scroll-mt-24), or the last section once the page can't scroll further.
-// Browser-only, so it starts on mount (prerender safety, design.md §6).
-const HEADER_BAND = 120
-const active = ref(sections[0].id)
-const nav = ref<HTMLElement>()
-let frame = 0
-
-function findActive() {
-  frame = 0
-  const doc = document.documentElement
-  if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {
-    active.value = sections[sections.length - 1].id
-    return
-  }
-  let id = sections[0].id
-  for (const s of sections) {
-    const el = document.getElementById(s.id)
-    if (!el || el.getBoundingClientRect().top > HEADER_BAND) break
-    id = s.id
-  }
-  active.value = id
-}
-
-function onScroll() {
-  if (!frame) frame = requestAnimationFrame(findActive)
-}
-
-// Keep the marked link in view inside the sidebar, which scrolls on its own:
-// down the column on a wide screen, across the strip on a phone.
-watch(active, (id) => {
-  const box = nav.value
-  const link = box?.querySelector<HTMLElement>(`a[href="#${id}"]`)
-  if (!box || !link) return
-  if (link.offsetTop < box.scrollTop) box.scrollTop = link.offsetTop
-  else if (link.offsetTop + link.offsetHeight > box.scrollTop + box.clientHeight)
-    box.scrollTop = link.offsetTop + link.offsetHeight - box.clientHeight
-  if (link.offsetLeft < box.scrollLeft) box.scrollLeft = link.offsetLeft
-  else if (link.offsetLeft + link.offsetWidth > box.scrollLeft + box.clientWidth)
-    box.scrollLeft = link.offsetLeft + link.offsetWidth - box.clientWidth
-})
-
-onMounted(() => {
-  findActive()
-  window.addEventListener('scroll', onScroll, { passive: true })
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onScroll)
-  cancelAnimationFrame(frame)
-})
 </script>
 
 <template>
@@ -118,28 +65,7 @@ onBeforeUnmount(() => {
     </PageHero>
 
     <div class="mx-auto flex max-w-page flex-col gap-12 px-4 pb-24 sm:px-6 lg:flex-row">
-      <!-- Sidebar nav -->
-      <nav class="lg:w-56 flex-shrink-0">
-        <div
-          ref="nav"
-          class="relative lg:sticky lg:top-24 flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0 -mx-1 px-1 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto"
-        >
-          <a
-            v-for="s in sections"
-            :key="s.id"
-            :href="`#${s.id}`"
-            :aria-current="active === s.id ? 'location' : undefined"
-            class="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors"
-            :class="
-              active === s.id
-                ? 'bg-[var(--surface-raised)] text-[var(--text-strong)]'
-                : 'text-[var(--text-dim)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)]'
-            "
-          >
-            {{ s.label }}
-          </a>
-        </div>
-      </nav>
+      <SectionNav :sections="sections" />
 
       <!-- Content -->
       <div class="min-w-0 max-w-reading flex-1 space-y-16">

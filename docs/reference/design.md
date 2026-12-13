@@ -208,6 +208,9 @@ Patterns too varied in layout for a component are recipes, written out in full:
 - **Segmented control**: a `rounded-lg bg-[var(--surface-subtle)] p-1` track; segments
   `rounded-md text-ui`, the selected one `bg-[var(--bg)] shadow-[var(--shadow-sm)]`.
 - **Inline code**: the `inline-code` utility in `style.css`.
+- **Long page** (docs, FAQ): `PageHero`, then `SectionNav` (`components/SectionNav.vue`) beside a
+  `max-w-reading` column of `scroll-mt-24` sections headed `text-title`, prose `text-base` in
+  `--text`, code in a `--terminal-bg` panel. The nav marks the section being read.
 - **Hit area**: the `hit-area` utility in `style.css` grows a text link's tap target to about 40px
   tall (WCAG 2.5.8) with an invisible box 10px above and below, without moving anything; put it
   on every standalone "… →" link and on small controls such as a slider thumb. A segment in a

@@ -57,7 +57,7 @@ const values = [
     </PageHero>
 
     <div
-      class="mx-auto max-w-page px-4 pb-16 text-md text-[var(--text-dim)] sm:px-6"
+      class="mx-auto max-w-page px-4 pb-16 text-md text-[var(--text)] sm:px-6"
     >
       <LabeledSection title="Who's building this">
         <div class="max-w-reading space-y-3">
@@ -77,7 +77,7 @@ const values = [
                 href="https://github.com/andrewmolyuk"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
+                class="hit-area text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
                 aria-label="GitHub"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -90,7 +90,7 @@ const values = [
                 href="https://linkedin.com/in/andrewmolyuk"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
+                class="hit-area text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
                 aria-label="LinkedIn"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -103,7 +103,7 @@ const values = [
                 href="https://andrew.molyuk.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
+                class="hit-area text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
                 aria-label="Personal site"
               >
                 <svg
@@ -243,7 +243,7 @@ const values = [
         <div class="flex flex-wrap gap-4">
           <a
             href="mailto:andrew@checkmeup.net"
-            class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border border-[var(--border-strong)] text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
+            class="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] px-4 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
           >
             <svg
               width="14"
@@ -264,7 +264,7 @@ const values = [
             href="https://github.com/checkmeup/checkmeup/issues"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border border-[var(--border-strong)] text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
+            class="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] px-4 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
               <path
