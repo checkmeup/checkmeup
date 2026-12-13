@@ -102,7 +102,7 @@ async function submit() {
     </div>
 
     <div class="flex items-center gap-3">
-      <input id="alerts" v-model="alertsEnabled" type="checkbox" class="rounded" />
+      <input id="alerts" v-model="alertsEnabled" type="checkbox" class="rounded-sm" />
       <Label for="alerts" class="cursor-pointer">Send alerts</Label>
     </div>
 

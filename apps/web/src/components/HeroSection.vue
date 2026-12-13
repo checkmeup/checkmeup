@@ -56,7 +56,7 @@ onMounted(async () => {
        cron job, and what happens when that job stops. The mesh is the one
        atmosphere Design System v4 allows: a faint wash, top right. -->
   <section class="border-b border-[var(--border)] bg-[image:var(--hero-mesh)] pt-14 pb-16 md:pt-20">
-    <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
+    <div class="mx-auto max-w-page px-5 sm:px-10">
       <!-- Top-aligned, so the sandbox growing or not never moves the copy. -->
       <div class="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
         <div class="flex min-w-0 flex-col gap-6">
@@ -78,25 +78,25 @@ onMounted(async () => {
               >
             </p>
             <h1
-              class="text-[length:clamp(2.5rem,4.5vw,3.75rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-[var(--text-strong)]"
+              class="text-display font-semibold text-[var(--text-strong)]"
             >
               Know before your client does.
             </h1>
           </div>
-          <p class="max-w-[480px] text-[1.0625rem] leading-[1.6] text-[var(--text)]">
+          <p class="max-w-[480px] text-lead text-[var(--text)]">
             Add one line to the end of a cron job, or paste a URL. When something stops, you hear
             about it on Telegram, Slack or email — before the person who pays you does.
           </p>
           <div class="flex flex-col gap-3 sm:flex-row">
             <RouterLink
               to="/sign-up"
-              class="rounded-lg bg-[var(--accent)] px-5 py-2.5 text-center text-[15px] font-semibold text-[var(--on-accent)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--accent-hover)]"
+              class="rounded-lg bg-[var(--accent)] px-5 py-2.5 text-center text-md font-semibold text-[var(--on-accent)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               Start free — no credit card
             </RouterLink>
             <RouterLink
               to="/docs"
-              class="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-center text-[15px] font-medium text-[var(--text-strong)] transition-colors hover:bg-[var(--surface-subtle)]"
+              class="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-center text-md font-medium text-[var(--text-strong)] transition-colors hover:bg-[var(--surface-subtle)]"
             >
               Read the docs
             </RouterLink>
@@ -156,7 +156,7 @@ onMounted(async () => {
             >
             <span
               v-else
-              class="block h-5 w-72 max-w-full rounded bg-[var(--tick-empty)] motion-safe:animate-pulse"
+              class="block h-5 w-72 max-w-full rounded-sm bg-[var(--tick-empty)] motion-safe:animate-pulse"
             ></span>
           </p>
         </div>
@@ -164,7 +164,7 @@ onMounted(async () => {
           v-if="live"
           :href="`/status/${ownStatusSlug}`"
           :aria-label="`${summary?.title} status page`"
-          class="block rounded-[4px] transition-opacity hover:opacity-85"
+          class="block rounded-sm transition-opacity hover:opacity-85"
         >
           <CheckStrip :checks="live.checks" :narrow-last="30" />
         </a>

@@ -106,14 +106,14 @@ useHead({
 
     <!-- Monitor types: a card each, with a miniature of what it shows. -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
-      <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
-        <div class="mb-10 max-w-[640px]">
+      <div class="mx-auto max-w-page px-5 sm:px-10">
+        <div class="mb-10 max-w-reading">
           <h2
-            class="mb-3 text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
+            class="mb-3 text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold text-[var(--text-strong)]"
           >
             Six monitor types, one dashboard.
           </h2>
-          <p class="text-base leading-[1.6] text-[var(--text)]">
+          <p class="text-base text-[var(--text)]">
             What each one watches, how often it looks, and when it wakes you up.
           </p>
         </div>
@@ -144,14 +144,14 @@ useHead({
          not a description of them, every channel side by side under a
          heading that runs the column's width, as over the monitor types. -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
-      <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
-        <div class="mb-10 max-w-[640px]">
+      <div class="mx-auto max-w-page px-5 sm:px-10">
+        <div class="mb-10 max-w-reading">
           <h2
-            class="mb-3 text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
+            class="mb-3 text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold text-[var(--text-strong)]"
           >
             What the 03:00 backup's alert looks like.
           </h2>
-          <p class="text-base leading-[1.6] text-[var(--text)]">
+          <p class="text-base text-[var(--text)]">
             The same miss, as it reaches each channel.
             <RouterLink to="/docs" class="text-[var(--accent)] hover:underline"
               >How each channel works →</RouterLink
@@ -165,16 +165,16 @@ useHead({
     <!-- Status pages highlight -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
       <div
-        class="mx-auto max-w-[1140px] px-5 sm:px-10 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
+        class="mx-auto max-w-page px-5 sm:px-10 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
       >
         <div class="flex min-w-0 flex-col gap-5">
           <p class="font-mono text-xs text-[var(--accent)]">Status pages</p>
           <h2
-            class="text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
+            class="text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold text-[var(--text-strong)]"
           >
             Give your clients a page they can bookmark.
           </h2>
-          <p class="text-[1.0625rem] leading-[1.6] text-[var(--text)]">
+          <p class="text-lead text-[var(--text)]">
             Create a branded status page for every client site. They see uptime, incidents, and
             maintenance windows — you stay in control, and it looks like your work.
           </p>
@@ -238,14 +238,14 @@ useHead({
         <div
           class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card-hover)] sm:p-8"
         >
-          <span class="text-[17px] font-semibold tracking-[-0.03em] text-[var(--text-strong)]"
+          <span class="text-lead font-semibold text-[var(--text-strong)]"
             >Acme Shop <span class="font-normal text-[var(--text-muted)]">status</span></span
           >
           <div class="flex items-center gap-3">
             <span
-              class="h-3 w-3 rounded-full bg-[var(--status-up)] shadow-[0_0_0_5px_var(--accent-wash)]"
+              class="h-3 w-3 rounded-full bg-[var(--status-up)] ring-4 ring-[var(--accent-wash)]"
             ></span>
-            <span class="text-[24px] font-semibold tracking-[-0.03em] text-[var(--text-strong)]"
+            <span class="text-title font-semibold text-[var(--text-strong)]"
               >All systems operational</span
             >
           </div>
@@ -259,7 +259,7 @@ useHead({
                 <span class="font-mono text-sm font-medium text-[var(--text-strong)]">{{
                   row.name
                 }}</span>
-                <span class="inline-flex items-center gap-2 text-[13px] text-[var(--text)]">
+                <span class="inline-flex items-center gap-2 text-ui text-[var(--text)]">
                   <span class="h-2 w-2 rounded-full bg-[var(--status-up)]"></span>
                   Operational
                 </span>
@@ -273,7 +273,7 @@ useHead({
 
     <!-- Use cases: the jobs people hire it for, before what it costs. -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
-      <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
+      <div class="mx-auto max-w-page px-5 sm:px-10">
         <h2 class="sr-only">Use cases</h2>
         <div class="grid gap-4 md:grid-cols-3">
           <article
@@ -282,7 +282,7 @@ useHead({
             data-testid="use-case"
             class="flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
           >
-            <h3 class="text-[15px] font-semibold text-[var(--text-strong)]">{{ c.title }}</h3>
+            <h3 class="text-md font-semibold text-[var(--text-strong)]">{{ c.title }}</h3>
             <p class="text-sm leading-[1.6] text-[var(--text)]">{{ c.body }}</p>
           </article>
         </div>
@@ -292,15 +292,15 @@ useHead({
     <!-- Pricing: one table of what differs between plans; what doesn't is
          one line under it. The slider tints the plan that fits. -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
-      <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
+      <div class="mx-auto max-w-page px-5 sm:px-10">
         <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div class="flex max-w-[640px] flex-col gap-3">
+          <div class="flex max-w-reading flex-col gap-3">
             <h2
-              class="text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
+              class="text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold text-[var(--text-strong)]"
             >
               Pay for monitors, not seats.
             </h2>
-            <p class="text-[1.0625rem] leading-[1.6] text-[var(--text)]">
+            <p class="text-lead text-[var(--text)]">
               Hobby is free for 10 monitors, no card. Paid plans check every minute and add status
               pages, channels and SMS.
             </p>
@@ -314,7 +314,7 @@ useHead({
         </div>
 
         <PlanSlider />
-        <p class="mt-4 text-[13px] text-[var(--text-muted)]">{{ everyPlan }}</p>
+        <p class="mt-4 text-ui text-[var(--text-muted)]">{{ everyPlan }}</p>
       </div>
     </section>
 
@@ -322,7 +322,7 @@ useHead({
          with a track record earns more of it than another feature list.
          An editorial card, its counter the checks the service ran. -->
     <section class="py-16 sm:py-20">
-      <div class="mx-auto max-w-[1140px] px-5 sm:px-10">
+      <div class="mx-auto max-w-page px-5 sm:px-10">
         <article
           class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-start sm:gap-10 sm:p-10"
         >
@@ -334,13 +334,13 @@ useHead({
             loading="lazy"
             class="h-20 w-20 flex-shrink-0 rounded-xl border border-[var(--border)] object-cover"
           />
-          <div class="flex max-w-[680px] flex-col gap-4">
+          <div class="flex max-w-reading flex-col gap-4">
             <h2
-              class="text-[length:clamp(1.5rem,2.6vw,2rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-[var(--text-strong)]"
+              class="text-[length:clamp(1.5rem,2.6vw,2rem)] leading-[1.15] font-semibold text-[var(--text-strong)]"
             >
               Run by an engineer who has kept systems up since 1991.
             </h2>
-            <p class="text-[1.0625rem] leading-[1.6] text-[var(--text)]">
+            <p class="text-lead text-[var(--text)]">
               I'm Andrew Molyuk. I spent eight years as CTO of Vidcrunch, where our systems
               handled about 23 billion events a day. Checkmeup is the small, boring tool I wanted
               for my own cron jobs and sites: one Go service, PostgreSQL and one server<template
@@ -348,7 +348,7 @@ useHead({
                 >, with every check it runs counted on this page</template
               >.
             </p>
-            <p class="text-[1.0625rem] leading-[1.6] text-[var(--text)]">
+            <p class="text-lead text-[var(--text)]">
               The code is public on GitHub and licensed for self-hosting, with every architecture
               decision written down next to it. If Checkmeup ever shuts down, you get 90 days'
               notice and can keep your monitors running on your own server. If something breaks,
@@ -360,7 +360,7 @@ useHead({
               <span
                 v-if="checks"
                 data-testid="founder-checks"
-                class="rounded-md bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-[13px] font-normal text-[var(--text-strong)] tabular-nums"
+                class="rounded-md bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-ui font-normal text-[var(--text-strong)] tabular-nums"
                 >{{ checks }}</span
               >
               <RouterLink to="/about" class="text-[var(--accent)] hover:underline"

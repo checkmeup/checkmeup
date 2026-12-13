@@ -41,9 +41,9 @@ function formatDate(iso: string) {
 
 <template>
   <AppLayout>
-    <div class="mx-auto max-w-[1200px] px-4 pt-8 pb-20 md:px-6">
+    <div class="mx-auto max-w-page px-4 pt-8 pb-20 md:px-6">
       <div class="flex items-center justify-between mb-6">
-        <h1 class="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[34px]">Incidents</h1>
+        <h1 class="text-page font-semibold text-[var(--text-strong)]">Incidents</h1>
         <Button @click="router.push({ name: 'incidents-create' })">Declare incident</Button>
       </div>
 
@@ -66,7 +66,7 @@ function formatDate(iso: string) {
 
       <template v-else>
         <!-- Mobile cards -->
-        <div class="md:hidden divide-y divide-[var(--border)] rounded-[14px] border border-[var(--border)]">
+        <div class="md:hidden divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
           <div
             v-for="inc in incidents"
             :key="inc.id"
@@ -76,7 +76,7 @@ function formatDate(iso: string) {
             <div class="flex items-center justify-between mb-2">
               <span class="font-medium text-sm text-[var(--text-strong)]">{{ inc.title }}</span>
               <span
-                class="inline-flex items-center gap-2 text-[13px] font-medium"
+                class="inline-flex items-center gap-2 text-ui font-medium"
                 :style="{ color: severityColors[inc.severity] }"
               >
                 <span class="h-2 w-2 rounded-full" :style="{ backgroundColor: severityColors[inc.severity] }"></span>
@@ -92,15 +92,15 @@ function formatDate(iso: string) {
         </div>
 
         <!-- Desktop table -->
-        <div class="hidden overflow-hidden rounded-[14px] border border-[var(--border)] md:block">
+        <div class="hidden overflow-hidden rounded-xl border border-[var(--border)] md:block">
           <table class="w-full text-sm">
             <thead>
               <tr class="bg-[var(--surface-subtle)]">
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Title</th>
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Severity</th>
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Status</th>
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Monitors</th>
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Created</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Title</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Severity</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Status</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Monitors</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Created</th>
               </tr>
             </thead>
             <tbody>
@@ -113,7 +113,7 @@ function formatDate(iso: string) {
                 <td class="px-4 py-3 font-medium text-[var(--text-strong)]">{{ inc.title }}</td>
                 <td class="px-4 py-3">
                   <span
-                    class="inline-flex items-center gap-2 text-[13px] font-medium"
+                    class="inline-flex items-center gap-2 text-ui font-medium"
                     :style="{ color: severityColors[inc.severity] }"
                   >
                     <span class="h-2 w-2 rounded-full" :style="{ backgroundColor: severityColors[inc.severity] }"></span>

@@ -70,7 +70,7 @@ const footerColumns = [
     <header
       class="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--nav-bg)] backdrop-blur-md"
     >
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-6 flex items-center gap-8 h-16">
+      <div class="max-w-page mx-auto px-4 sm:px-6 flex items-center gap-8 h-16">
         <RouterLink to="/" class="flex-shrink-0">
           <img :src="logo" alt="Checkmeup" class="h-6" />
         </RouterLink>
@@ -118,14 +118,14 @@ const footerColumns = [
           </RouterLink>
           <RouterLink
             to="/sign-up"
-            class="text-sm font-semibold px-4 py-2 rounded-[10px] transition-colors hover:bg-[var(--accent-hover)] bg-[var(--accent)] text-[var(--on-accent)]"
+            class="text-sm font-semibold px-4 py-2 rounded-lg transition-colors hover:bg-[var(--accent-hover)] bg-[var(--accent)] text-[var(--on-accent)]"
           >
             Sign up free
           </RouterLink>
         </div>
 
         <button
-          class="md:hidden p-2 rounded-[10px] ml-auto text-[var(--text-muted)]"
+          class="md:hidden p-2 rounded-lg ml-auto text-[var(--text-muted)]"
           aria-label="Toggle menu"
           @click="mobileMenuOpen = !mobileMenuOpen"
         >
@@ -195,13 +195,13 @@ const footerColumns = [
         <div class="pt-2 flex flex-col gap-2">
           <RouterLink
             to="/sign-in"
-            class="block text-sm text-center px-4 py-2 rounded-[10px] border hover:text-[var(--text-strong)] transition-colors text-[var(--text-dim)] border-[var(--border)]"
+            class="block text-sm text-center px-4 py-2 rounded-lg border hover:text-[var(--text-strong)] transition-colors text-[var(--text-dim)] border-[var(--border)]"
           >
             Sign in
           </RouterLink>
           <RouterLink
             to="/sign-up"
-            class="block text-sm font-semibold text-center px-4 py-2.5 rounded-[10px] transition-colors hover:bg-[var(--accent-hover)] bg-[var(--accent)] text-[var(--on-accent)]"
+            class="block text-sm font-semibold text-center px-4 py-2.5 rounded-lg transition-colors hover:bg-[var(--accent-hover)] bg-[var(--accent)] text-[var(--on-accent)]"
           >
             Sign up free
           </RouterLink>
@@ -216,11 +216,11 @@ const footerColumns = [
 
     <!-- Footer -->
     <footer class="border-t border-[var(--border)]">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-12">
+      <div class="max-w-page mx-auto px-4 sm:px-6 py-12">
         <div class="mb-9 flex flex-col items-start gap-10 lg:flex-row lg:justify-between">
           <div class="max-w-[260px]">
             <img :src="logo" alt="Checkmeup" class="h-6 mb-2" />
-            <p class="text-[13px] leading-relaxed text-[var(--text-dim)]">
+            <p class="text-ui leading-relaxed text-[var(--text-dim)]">
               Cron, uptime, SSL, domain, port, and DNS monitoring for freelancers and solo devs.
             </p>
           </div>
@@ -229,7 +229,7 @@ const footerColumns = [
               v-for="column in footerColumns"
               :key="column.title"
               :aria-label="column.title"
-              class="flex flex-col gap-2.5 text-[13px] text-[var(--text-dim)]"
+              class="flex flex-col gap-2.5 text-ui text-[var(--text-dim)]"
             >
               <h2 class="mb-1 text-xs font-semibold text-[var(--text-strong)]">{{ column.title }}</h2>
               <RouterLink

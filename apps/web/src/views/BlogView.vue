@@ -24,23 +24,23 @@ const sortedPosts = [...articlesMeta].reverse()
       >.
     </PageHero>
 
-    <section class="mx-auto max-w-[1200px] px-4 pb-24 sm:px-6">
+    <section class="mx-auto max-w-page px-4 pb-24 sm:px-6">
       <RouterLink
         v-for="post in sortedPosts"
         :key="post.slug"
         :to="`/blog/${post.slug}`"
         class="group grid gap-x-12 gap-y-2 border-t border-[var(--border)] py-8 md:grid-cols-[260px_minmax(0,1fr)]"
       >
-        <div class="text-[13px] text-[var(--text-muted)]">
+        <div class="text-ui text-[var(--text-muted)]">
           {{ post.date }} · {{ post.readTime }}
         </div>
-        <div class="max-w-[680px]">
+        <div class="max-w-reading">
           <h2
-            class="mb-2 text-xl font-semibold tracking-[-0.02em] text-[var(--text-strong)] decoration-[var(--accent)] underline-offset-4 group-hover:underline"
+            class="mb-2 text-title font-semibold text-[var(--text-strong)] decoration-[var(--accent)] underline-offset-4 group-hover:underline"
           >
             {{ post.title }}
           </h2>
-          <p class="text-[15px] leading-relaxed text-[var(--text-dim)]">{{ post.excerpt }}</p>
+          <p class="text-md text-[var(--text-dim)]">{{ post.excerpt }}</p>
         </div>
       </RouterLink>
     </section>

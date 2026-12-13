@@ -36,7 +36,7 @@ useSeo({
       <div class="mt-8 flex flex-wrap items-center gap-4">
         <RouterLink
           to="/sign-up"
-          class="rounded-[10px] bg-[var(--accent)] px-6 py-2.5 text-[15px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+          class="rounded-lg bg-[var(--accent)] px-6 py-2.5 text-md font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Try Checkmeup free →
         </RouterLink>
@@ -49,13 +49,13 @@ useSeo({
       </div>
     </PageHero>
 
-    <div class="mx-auto max-w-[1200px] px-4 pb-16 sm:px-6">
+    <div class="mx-auto max-w-page px-4 pb-16 sm:px-6">
       <LabeledSection title="Side by side">
         <template #description>As of {{ asOf }}, from each product's own pages.</template>
-        <div class="overflow-x-auto rounded-[14px] border border-[var(--border)]">
+        <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
           <table class="w-full border-collapse text-left text-sm">
             <thead>
-              <tr class="bg-[var(--surface-subtle)] text-[13px] text-[var(--text-dim)]">
+              <tr class="bg-[var(--surface-subtle)] text-ui text-[var(--text-dim)]">
                 <th scope="col" class="px-4 py-3 font-medium">
                   <span class="sr-only">Feature</span>
                 </th>
@@ -84,7 +84,7 @@ useSeo({
 
       <LabeledSection title="Why switch">
         <ul
-          class="max-w-[680px] list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text-dim)]"
+          class="max-w-reading list-disc space-y-2 pl-5 text-md text-[var(--text-dim)]"
         >
           <li v-for="(reason, i) in page.reasons" :key="i">{{ reason }}</li>
         </ul>
@@ -92,7 +92,7 @@ useSeo({
 
       <LabeledSection :title="`When ${page.name} is the better choice`">
         <ul
-          class="max-w-[680px] list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text-dim)]"
+          class="max-w-reading list-disc space-y-2 pl-5 text-md text-[var(--text-dim)]"
         >
           <li v-for="(reason, i) in page.theyWin" :key="i">{{ reason }}</li>
         </ul>
@@ -100,7 +100,7 @@ useSeo({
 
       <LabeledSection title="Switching">
         <ol
-          class="max-w-[680px] list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text-dim)]"
+          class="max-w-reading list-decimal space-y-2 pl-5 text-md text-[var(--text-dim)]"
         >
           <li v-for="(step, i) in page.switching" :key="i">{{ step }}</li>
         </ol>

@@ -9,16 +9,16 @@ defineProps<{
 </script>
 
 <template>
-  <section class="mx-auto max-w-[1200px] px-4 pt-16 pb-10 sm:px-6 sm:pt-24 sm:pb-12">
-    <p v-if="eyebrow" class="mb-4 text-[13px] font-medium text-[var(--accent)]">{{ eyebrow }}</p>
+  <section class="mx-auto max-w-page px-4 pt-16 pb-10 sm:px-6 sm:pt-24 sm:pb-12">
+    <p v-if="eyebrow" class="mb-4 text-ui font-medium text-[var(--accent)]">{{ eyebrow }}</p>
     <h1
-      class="max-w-[900px] text-[44px] leading-[1.02] font-semibold tracking-[-0.045em] text-[var(--text-strong)] sm:text-[60px]"
+      class="max-w-4xl text-display font-semibold text-[var(--text-strong)]"
     >
       {{ title }}
     </h1>
     <div
       v-if="$slots.default"
-      class="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--text-dim)]"
+      class="mt-4 max-w-reading text-lead text-[var(--text-dim)]"
     >
       <slot />
     </div>

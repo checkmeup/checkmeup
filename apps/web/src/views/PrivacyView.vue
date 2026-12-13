@@ -25,14 +25,14 @@ const subprocessors = [
     <PageHero title="Privacy Policy">Effective {{ effectiveDate }}</PageHero>
 
     <div
-      class="mx-auto max-w-[1200px] px-4 pb-24 text-[15px] leading-relaxed text-[var(--text-dim)] sm:px-6"
+      class="mx-auto max-w-page px-4 pb-24 text-md text-[var(--text-dim)] sm:px-6"
     >
       <LabeledSection title="1. Scope and controller">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             This policy covers checkmeup.net and the public status pages it serves at
             <code
-              class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+              class="inline-code"
               >checkmeup.net/status/*</code
             >
             (together, "the Service"). It explains what we collect, why, and who we share it with.
@@ -43,7 +43,7 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="2. Information you provide">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             Account data: email address and password (stored as a salted hash, never in plain text).
             Billing data: handled directly by Paddle — we never see or store your card details.
@@ -55,15 +55,15 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="3. Information we collect automatically">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             Request metadata (IP address, user agent, timestamp, path) for security and abuse
             prevention. Two strictly-necessary, httpOnly session cookies (<code
-              class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+              class="inline-code"
               >access_token</code
             >,
             <code
-              class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+              class="inline-code"
               >refresh_token</code
             >) that keep you signed in — no advertising or analytics cookies, and nothing that
             tracks you across other sites.
@@ -72,7 +72,7 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="4. How and why we use it">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             To run the Service: performing checks, sending alerts, serving status pages, enforcing
             plan limits, and securing accounts against abuse. Legal bases (for visitors covered by
@@ -84,7 +84,7 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="5. Subprocessors">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             We share data with the following subprocessors, each limited to what it needs to do its
             job:
@@ -107,7 +107,7 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="6. International transfers">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             Application hosting and the database are in Germany (Hetzner, within the EU). Some
             subprocessors above may process or store data outside the EU/EEA as part of their own
@@ -117,7 +117,7 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="7. Data retention">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             Account and monitor data is kept for as long as your account is active. We don't yet
             have a self-service delete-account button — email us and we'll delete your account,
@@ -128,7 +128,7 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="8. Security">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             Passwords are hashed with bcrypt, never stored in plain text. Sessions use httpOnly,
             SameSite cookies (see
@@ -140,7 +140,7 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="9. Your rights">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             Depending on where you live, you may have rights to access, correct, delete, or export
             your data, and to object to certain processing, under GDPR or similar law. Email us and
@@ -151,7 +151,7 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="10. Children's privacy">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             The Service is not directed at children and isn't intended for anyone under the age
             stated in our
@@ -163,7 +163,7 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="11. Changes to this policy">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             We may update this policy as the Service evolves. Material changes require re-acceptance
             on your next sign-in — you'll see a blocking notice before continuing to use the
@@ -173,7 +173,7 @@ const subprocessors = [
       </LabeledSection>
 
       <LabeledSection title="12. Contact">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             Questions about this policy or your data:
             <a href="mailto:andrew@checkmeup.net" class="underline text-[var(--accent)]"

@@ -14,10 +14,10 @@ defineProps<{
   <p v-if="rows.length === 0" class="border-t border-[var(--border)] py-4 text-sm text-[var(--text-dim)]">
     {{ empty }}
   </p>
-  <div v-else class="overflow-x-auto rounded-[14px] border border-[var(--border)]">
+  <div v-else class="overflow-x-auto rounded-xl border border-[var(--border)]">
     <table class="w-full min-w-[560px] border-collapse text-sm">
       <thead>
-        <tr class="bg-[var(--surface-subtle)] text-left text-[12.5px] text-[var(--text-dim)]">
+        <tr class="bg-[var(--surface-subtle)] text-left text-ui text-[var(--text-dim)]">
           <th
             v-for="col in columns"
             :key="col.key"

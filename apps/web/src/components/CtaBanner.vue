@@ -15,19 +15,19 @@ defineProps<{
   <section class="border-t border-[var(--border)]">
     <div
       class="flex flex-wrap items-end justify-between gap-8 py-20"
-      :class="framed ? 'mx-auto max-w-[1140px] px-5 sm:px-10' : 'mx-auto max-w-[1200px] px-4 sm:px-6'"
+      :class="framed ? 'mx-auto max-w-page px-5 sm:px-10' : 'mx-auto max-w-page px-4 sm:px-6'"
     >
       <div class="flex flex-col gap-3">
         <h2
-          class="text-[34px] leading-[1.05] font-semibold tracking-[-0.04em] text-[var(--text-strong)] sm:text-[48px]"
+          class="text-hero font-semibold text-[var(--text-strong)]"
         >
           {{ title }}
         </h2>
-        <p class="text-[17px] text-[var(--text-dim)]">{{ subtitle }}</p>
+        <p class="text-lead text-[var(--text-dim)]">{{ subtitle }}</p>
       </div>
       <RouterLink
         to="/sign-up"
-        class="rounded-[10px] bg-[var(--accent)] px-7 py-3 text-[15px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+        class="rounded-lg bg-[var(--accent)] px-7 py-3 text-md font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
       >
         Create free account →
       </RouterLink>

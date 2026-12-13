@@ -54,9 +54,9 @@ function toggle(id: string) {
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-[14px] border border-[var(--border)]">
+  <div class="overflow-hidden rounded-xl border border-[var(--border)]">
     <div
-      class="border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-[13px] font-medium text-[var(--text-dim)]"
+      class="border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-ui font-medium text-[var(--text-dim)]"
     >
       Notification channels ({{ modelValue.length }} selected)
     </div>
@@ -74,7 +74,7 @@ function toggle(id: string) {
         @click="toggle(c.id)"
       >
         <div
-          class="w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center text-xs font-bold"
+          class="w-4 h-4 rounded-sm border flex-shrink-0 flex items-center justify-center text-xs font-semibold"
           :style="{
             backgroundColor: selected.has(c.id) ? 'var(--accent)' : 'transparent',
             borderColor: selected.has(c.id) ? 'var(--accent)' : 'var(--border-strong)',

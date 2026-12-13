@@ -15,13 +15,13 @@ function tinted(plan: { name: string; highlight: boolean }) {
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-[14px] border border-[var(--border)]">
+  <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
     <!-- Fixed layout so the four plan columns are equal, whatever their
          descriptions' lengths; the label column takes a set share. On
          phones the label column collapses and each label gets its own
          full-width line above its values, so the plan columns get the
          whole width ("Enterprise" overflows a quarter of what's left). -->
-    <table class="w-full table-fixed border-collapse text-left text-[13px] sm:text-sm">
+    <table class="w-full table-fixed border-collapse text-left text-ui sm:text-sm">
       <colgroup>
         <col class="w-0 sm:w-[24%]" />
         <col v-for="plan in plans" :key="plan.name" />
@@ -46,7 +46,7 @@ function tinted(plan: { name: string; highlight: boolean }) {
               plan.name
             }}</span>
             <span
-              class="block text-[18px] font-semibold tracking-[-0.035em] text-[var(--text-strong)] sm:text-[28px]"
+              class="block text-title font-semibold text-[var(--text-strong)]"
             >
               {{ plan.price === 0 ? 'Free' : `$${plan.price}`
               }}<span
@@ -93,7 +93,7 @@ function tinted(plan: { name: string; highlight: boolean }) {
           >
             <RouterLink
               to="/sign-up"
-              class="block rounded-[10px] px-3 py-2 text-center text-sm font-semibold whitespace-nowrap transition-colors"
+              class="block rounded-lg px-3 py-2 text-center text-sm font-semibold whitespace-nowrap transition-colors"
               :class="
                 tinted(plan)
                   ? 'bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)]'

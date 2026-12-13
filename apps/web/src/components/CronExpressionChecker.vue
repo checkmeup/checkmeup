@@ -102,7 +102,7 @@ function inLocal(run: string) {
 </script>
 
 <template>
-  <div class="rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] p-5 sm:p-6">
+  <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-5 sm:p-6">
     <label class="flex flex-col gap-2 text-sm font-medium text-[var(--text-strong)]">
       Cron expression
       <Input v-model="value" placeholder="*/5 * * * *" autocomplete="off" class="font-mono" />
@@ -125,7 +125,7 @@ function inLocal(run: string) {
     <p v-if="error" role="alert" class="mt-5 text-sm text-[var(--status-down)]">{{ error }}</p>
 
     <div v-if="result" class="mt-6 border-t border-[var(--border)] pt-5">
-      <p class="text-[20px] font-semibold tracking-[-0.01em] text-[var(--text-strong)]" data-test="description">
+      <p class="text-title font-semibold text-[var(--text-strong)]" data-test="description">
         {{ result.description }}
       </p>
       <table class="mt-4 w-full text-sm">
@@ -142,14 +142,14 @@ function inLocal(run: string) {
           </tr>
         </tbody>
       </table>
-      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] bg-[var(--surface-raised)] p-4">
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-[var(--surface-raised)] p-4">
         <p class="flex-1 text-sm text-[var(--text-dim)]">
           Get an alert when a job on this schedule doesn't run.
         </p>
         <RouterLink
           :to="signUpLink"
           @click="countFunnelStep('checker-sign-up', 'cron')"
-          class="rounded-[10px] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+          class="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Monitor it free →
         </RouterLink>

@@ -11,18 +11,18 @@ const tools = [
 
 <template>
   <section id="mcp" class="scroll-mt-24">
-    <h2 class="mb-4 text-[26px] font-semibold tracking-[-0.03em] text-[var(--text-strong)]">
+    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">
       MCP server
     </h2>
     <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
       Check on your monitors and create new ones without leaving your editor: Cursor, Claude Code
       and other MCP clients connect to Checkmeup's MCP server at
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >https://checkmeup.net/api/v1/mcp</code
       >
       with an API key from
       <strong class="text-[var(--text-strong)]">Settings → API keys</strong>, sent as an
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >X-API-Key</code
       >
       header. Any key can list and read monitors; creating one needs a key made
@@ -31,16 +31,16 @@ const tools = [
     </p>
     <p class="text-sm leading-relaxed mb-2 text-[var(--text-dim)]">In Claude Code:</p>
     <pre
-      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-xl bg-[var(--surface-subtle)] p-5 font-mono text-ui leading-relaxed text-[var(--text)]"
     ><code>claude mcp add --transport http checkmeup https://checkmeup.net/api/v1/mcp --header "X-API-Key: cmu_live_..."</code></pre>
     <p class="text-sm leading-relaxed mb-2 text-[var(--text-dim)]">
       In Cursor, in
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >~/.cursor/mcp.json</code
       >:
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-xl bg-[var(--surface-subtle)] p-5 font-mono text-ui leading-relaxed text-[var(--text)]"
     ><code>{
   "mcpServers": {
     "checkmeup": {
@@ -52,7 +52,7 @@ const tools = [
     <p class="text-sm leading-relaxed mb-2 text-[var(--text-dim)]">The tools:</p>
     <ul class="mb-4 space-y-1 text-sm leading-relaxed text-[var(--text-dim)]">
       <li v-for="t in tools" :key="t.name">
-        <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]">{{
+        <code class="inline-code">{{
           t.name
         }}</code>
         — {{ t.does }}

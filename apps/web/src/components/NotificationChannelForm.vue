@@ -16,7 +16,7 @@ defineProps<{
 
 <template>
   <div
-    class="space-y-4 rounded-[14px] bg-[var(--surface-subtle)] p-5"
+    class="space-y-4 rounded-xl bg-[var(--surface-subtle)] p-5"
   >
     <div>
       <Label>Type</Label>
@@ -66,7 +66,7 @@ defineProps<{
           >@checkmeupnet_bot</a
         >
         in Telegram and send
-        <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+        <code class="inline-code"
           >/start</code
         >
         — the bot will reply with your Chat ID
@@ -75,10 +75,10 @@ defineProps<{
     </ol>
     <p v-else-if="form.type === 'webhook'" class="text-sm text-[var(--text-dim)]">
       Checkmeup will POST a JSON payload to this URL on every down/recovery event, signed with
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >X-Checkmeup-Signature</code
       >. Must be
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >https://</code
       >.
     </p>
@@ -92,7 +92,7 @@ defineProps<{
       </li>
       <li>
         Copy the <strong>Webhook URL</strong> (starts with
-        <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+        <code class="inline-code"
           >https://hooks.slack.com/services/</code
         >) and paste it below
       </li>
@@ -155,14 +155,14 @@ defineProps<{
       <p class="text-xs text-[var(--text-muted)]">
         Verify a request by computing HMAC-SHA256 of the raw request body using this secret as the
         key, hex-encoding it, and comparing it to the
-        <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+        <code class="inline-code"
           >X-Checkmeup-Signature</code
         >
         header. Regenerating invalidates the signature for future sends only — already-delivered
         requests aren't affected.
       </p>
       <pre
-        class="overflow-x-auto rounded-[10px] bg-[var(--surface-raised)] p-3 font-mono text-[12px] leading-relaxed text-[var(--text)]"
+        class="overflow-x-auto rounded-lg bg-[var(--surface-raised)] p-3 font-mono text-xs leading-relaxed text-[var(--text)]"
       ><code>{{ signatureSnippet }}</code></pre>
       <p v-if="form.regenerateError" class="text-xs text-[var(--status-down)]">
         {{ form.regenerateError }}

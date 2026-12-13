@@ -260,8 +260,8 @@ function limitLabel(used: number, limit: number) {
 
 <template>
   <AppLayout>
-    <div class="mx-auto max-w-[1200px] px-4 pt-8 pb-20 md:px-6">
-      <h1 class="mb-8 text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[34px]">Billing</h1>
+    <div class="mx-auto max-w-page px-4 pt-8 pb-20 md:px-6">
+      <h1 class="mb-8 text-page font-semibold text-[var(--text-strong)]">Billing</h1>
 
       <p v-if="loading" class="text-sm text-[var(--text-dim)]">Loading…</p>
       <p v-else-if="error" class="text-sm text-[var(--status-down)]">{{ error }}</p>
@@ -279,7 +279,7 @@ function limitLabel(used: number, limit: number) {
             </template>
           </template>
           <div class="flex flex-wrap items-center justify-between gap-4">
-            <p class="text-[30px] font-semibold tracking-[-0.035em] text-[var(--text-strong)]">
+            <p class="text-page font-semibold text-[var(--text-strong)]">
               {{ planLabel[info.plan] }}
               <span class="ml-1 font-mono text-base font-normal tracking-normal text-[var(--text-dim)]">
                 {{ planPrice }}
@@ -293,7 +293,7 @@ function limitLabel(used: number, limit: number) {
               :href="info.customerPortalUrl"
               target="_blank"
               rel="noopener"
-              class="rounded-[10px] border border-[var(--border-strong)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-raised)]"
+              class="rounded-lg border border-[var(--border-strong)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-raised)]"
             >
               Manage subscription →
             </a>
@@ -306,7 +306,7 @@ function limitLabel(used: number, limit: number) {
             <div>
               <div class="mb-1.5 flex justify-between text-sm">
                 <span class="text-[var(--text)]">Monitors</span>
-                <span class="font-mono text-[13px] text-[var(--text-dim)]">{{ limitLabel(info.monitorCount, info.monitorLimit) }}</span>
+                <span class="font-mono text-ui text-[var(--text-dim)]">{{ limitLabel(info.monitorCount, info.monitorLimit) }}</span>
               </div>
               <div class="h-1.5 overflow-hidden rounded-full bg-[var(--surface-raised)]">
                 <div
@@ -321,7 +321,7 @@ function limitLabel(used: number, limit: number) {
             <div>
               <div class="mb-1.5 flex justify-between text-sm">
                 <span class="text-[var(--text)]">Status pages</span>
-                <span class="font-mono text-[13px] text-[var(--text-dim)]">{{ limitLabel(info.statusPageCount, info.statusPageLimit) }}</span>
+                <span class="font-mono text-ui text-[var(--text-dim)]">{{ limitLabel(info.statusPageCount, info.statusPageLimit) }}</span>
               </div>
               <div class="h-1.5 overflow-hidden rounded-full bg-[var(--surface-raised)]">
                 <div
@@ -336,7 +336,7 @@ function limitLabel(used: number, limit: number) {
             <div>
               <div class="mb-1.5 flex justify-between text-sm">
                 <span class="text-[var(--text)]">Notification channels</span>
-                <span class="font-mono text-[13px] text-[var(--text-dim)]">{{ limitLabel(info.notificationChannelCount, info.notificationChannelLimit) }}</span>
+                <span class="font-mono text-ui text-[var(--text-dim)]">{{ limitLabel(info.notificationChannelCount, info.notificationChannelLimit) }}</span>
               </div>
               <div class="h-1.5 overflow-hidden rounded-full bg-[var(--surface-raised)]">
                 <div
@@ -351,8 +351,8 @@ function limitLabel(used: number, limit: number) {
             <div>
               <div class="mb-1.5 flex justify-between text-sm">
                 <span class="text-[var(--text)]">SMS credits (this month)</span>
-                <span v-if="info.smsCreditsLimit <= 0" class="text-[13px] text-[var(--text-dim)]">Not available on your plan</span>
-                <span v-else class="font-mono text-[13px] text-[var(--text-dim)]">{{ limitLabel(info.smsCreditsUsed, info.smsCreditsLimit) }}</span>
+                <span v-if="info.smsCreditsLimit <= 0" class="text-ui text-[var(--text-dim)]">Not available on your plan</span>
+                <span v-else class="font-mono text-ui text-[var(--text-dim)]">{{ limitLabel(info.smsCreditsUsed, info.smsCreditsLimit) }}</span>
               </div>
               <div v-if="info.smsCreditsLimit > 0" class="h-1.5 overflow-hidden rounded-full bg-[var(--surface-raised)]">
                 <div
@@ -364,7 +364,7 @@ function limitLabel(used: number, limit: number) {
                 />
               </div>
             </div>
-            <p class="text-[13px] text-[var(--text-dim)]">
+            <p class="text-ui text-[var(--text-dim)]">
               Min uptime check interval: {{ info.minIntervalMins }} min
             </p>
           </div>
@@ -374,11 +374,11 @@ function limitLabel(used: number, limit: number) {
           <template #description>Switch plans any time; a change between paid plans is prorated.</template>
           <div class="flex flex-col gap-6">
             <!-- Cycle toggle (shared by Upgrade and paid-tier Downgrade lists) -->
-            <div v-if="showCycleToggle" class="inline-flex self-start gap-0.5 rounded-[10px] bg-[var(--surface-raised)] p-[3px]">
+            <div v-if="showCycleToggle" class="inline-flex self-start gap-0.5 rounded-lg bg-[var(--surface-raised)] p-[3px]">
               <button
                 type="button"
                 class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
-                :class="cycle === 'monthly' ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[0_1px_2px_rgb(0_0_0/12%)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'"
+                :class="cycle === 'monthly' ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'"
                 @click="cycle = 'monthly'"
               >
                 Monthly
@@ -386,7 +386,7 @@ function limitLabel(used: number, limit: number) {
               <button
                 type="button"
                 class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
-                :class="cycle === 'annual' ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[0_1px_2px_rgb(0_0_0/12%)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'"
+                :class="cycle === 'annual' ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'"
                 @click="cycle = 'annual'"
               >
                 Annual <span class="text-[var(--accent)]">— 2 months free</span>
@@ -394,8 +394,8 @@ function limitLabel(used: number, limit: number) {
             </div>
 
             <div v-if="upgradeOptions.length > 0">
-              <p class="mb-2 text-[13px] font-semibold text-[var(--text-dim)]">Upgrade</p>
-              <ul class="divide-y divide-[var(--border)] rounded-[14px] border border-[var(--border)]">
+              <p class="mb-2 text-ui font-semibold text-[var(--text-dim)]">Upgrade</p>
+              <ul class="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
               <li
                 v-for="plan in upgradeOptions"
                 :key="plan"
@@ -403,7 +403,7 @@ function limitLabel(used: number, limit: number) {
               >
                 <div>
                   <p class="font-medium text-[var(--text-strong)]">{{ planLabel[plan] }}</p>
-                  <p class="font-mono text-[13px] text-[var(--text-dim)]">
+                  <p class="font-mono text-ui text-[var(--text-dim)]">
                     {{
                       cycle === 'annual'
                         ? `$${annualPrice[plan]}/yr ($${effectiveMonthly(plan)}/mo)`
@@ -420,8 +420,8 @@ function limitLabel(used: number, limit: number) {
             </div>
 
             <div v-if="downgradeOptions.length > 0">
-              <p class="mb-2 text-[13px] font-semibold text-[var(--text-dim)]">Downgrade</p>
-              <ul class="divide-y divide-[var(--border)] rounded-[14px] border border-[var(--border)]">
+              <p class="mb-2 text-ui font-semibold text-[var(--text-dim)]">Downgrade</p>
+              <ul class="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
               <li
                 v-for="plan in downgradeOptions"
                 :key="plan"
@@ -429,7 +429,7 @@ function limitLabel(used: number, limit: number) {
               >
                 <div>
                   <p class="font-medium text-[var(--text-strong)]">{{ planLabel[plan] }}</p>
-                  <p class="font-mono text-[13px] text-[var(--text-dim)]">
+                  <p class="font-mono text-ui text-[var(--text-dim)]">
                     {{
                       plan === 'hobby'
                         ? 'Free'
@@ -456,8 +456,8 @@ function limitLabel(used: number, limit: number) {
           style="background-color: rgb(0 0 0 / 50%)"
           @click.self="planChangeTarget = null"
         >
-          <div role="dialog" aria-modal="true" class="mx-4 w-full max-w-sm rounded-[18px] border border-[var(--border)] bg-[var(--bg)] p-6 shadow-[0_24px_60px_rgb(0_0_0/18%)]">
-            <h3 class="mb-2 text-lg font-semibold tracking-[-0.015em] text-[var(--text-strong)]">
+          <div role="dialog" aria-modal="true" class="mx-4 w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-6 shadow-[var(--shadow-pop)]">
+            <h3 class="mb-2 text-title font-semibold text-[var(--text-strong)]">
               {{ planChangeTarget === 'hobby' ? 'Cancel subscription?' : `${planChangeVerb} to ${planChangeTargetLabel}?` }}
             </h3>
             <p class="mb-5 text-sm text-[var(--text-dim)]">

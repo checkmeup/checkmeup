@@ -57,10 +57,10 @@ const values = [
     </PageHero>
 
     <div
-      class="mx-auto max-w-[1200px] px-4 pb-16 text-[15px] leading-relaxed text-[var(--text-dim)] sm:px-6"
+      class="mx-auto max-w-page px-4 pb-16 text-md text-[var(--text-dim)] sm:px-6"
     >
       <LabeledSection title="Who's building this">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <div class="flex flex-wrap items-center gap-3">
             <img
               src="/img/andrew.jpg"
@@ -69,7 +69,7 @@ const values = [
               height="56"
               class="h-14 w-14 rounded-full border border-[var(--border)] object-cover"
             />
-            <span class="text-lg font-semibold tracking-[-0.02em] text-[var(--text-strong)]"
+            <span class="text-title font-semibold text-[var(--text-strong)]"
               >Andrew Molyuk</span
             >
             <div class="flex items-center gap-2">
@@ -143,7 +143,7 @@ const values = [
       </LabeledSection>
 
       <LabeledSection title="How we work">
-        <div class="max-w-[680px] space-y-6">
+        <div class="max-w-reading space-y-6">
           <div v-for="v in values" :key="v.title">
             <h3 class="mb-1.5 font-semibold text-[var(--text-strong)]">{{ v.title }}</h3>
             <p>{{ v.body }}</p>
@@ -156,7 +156,7 @@ const values = [
           Boring by design. Every choice here was made to maximize reliability and minimize
           operational complexity — not to be impressive on a conference slide.
         </template>
-        <div class="max-w-[680px]">
+        <div class="max-w-reading">
           <dl>
             <div
               v-for="item in stack"
@@ -164,7 +164,7 @@ const values = [
               class="grid grid-cols-[130px_minmax(0,1fr)] gap-4 border-b border-[var(--border)] py-2.5 first:pt-0"
             >
               <dt class="text-sm text-[var(--text-dim)]">{{ item.label }}</dt>
-              <dd class="font-mono text-[13.5px] text-[var(--text)]">{{ item.value }}</dd>
+              <dd class="font-mono text-ui text-[var(--text)]">{{ item.value }}</dd>
             </div>
           </dl>
           <p class="mt-6 text-sm">
@@ -194,7 +194,7 @@ const values = [
       </LabeledSection>
 
       <LabeledSection title="Things we won't do">
-        <div class="max-w-[680px]">
+        <div class="max-w-reading">
           <ul class="space-y-3">
             <li class="flex items-start gap-3">
               <span class="mt-2.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--accent)]"></span>
@@ -243,7 +243,7 @@ const values = [
         <div class="flex flex-wrap gap-4">
           <a
             href="mailto:andrew@checkmeup.net"
-            class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-[10px] border border-[var(--border-strong)] text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
+            class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border border-[var(--border-strong)] text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
           >
             <svg
               width="14"
@@ -264,7 +264,7 @@ const values = [
             href="https://github.com/checkmeup/checkmeup/issues"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-[10px] border border-[var(--border-strong)] text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
+            class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border border-[var(--border-strong)] text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
               <path

@@ -69,7 +69,7 @@ async function submit() {
 <template>
   <AuthLayout>
     <div class="space-y-1">
-      <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-[var(--text-strong)]">Create account</h1>
+      <h1 class="text-heading font-semibold text-[var(--text-strong)]">Create account</h1>
       <p v-if="creates" class="text-sm text-[var(--text-dim)]">
         We'll watch {{ signUpMonitorLabel(creates) }} and email you before it expires.
       </p>

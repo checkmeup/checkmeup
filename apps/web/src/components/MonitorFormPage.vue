@@ -40,7 +40,7 @@ function goBack() {
 
 <template>
   <AppLayout>
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 *:max-w-[720px] pt-8 pb-20 md:px-6">
+    <div class="mx-auto flex max-w-page flex-col gap-8 px-4 *:max-w-reading pt-8 pb-20 md:px-6">
       <div class="flex flex-col gap-4">
         <button
           type="button"
@@ -50,7 +50,7 @@ function goBack() {
           ← Back
         </button>
         <h1
-          class="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[34px]"
+          class="text-page font-semibold text-[var(--text-strong)]"
         >
           {{ title }}
         </h1>

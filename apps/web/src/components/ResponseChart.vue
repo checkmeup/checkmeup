@@ -27,7 +27,7 @@ const bars = computed(() =>
   <div class="flex gap-3">
     <div
       aria-hidden="true"
-      class="flex h-[180px] w-10 flex-col justify-between py-3 text-right font-mono text-[11px] text-[var(--text-muted)]"
+      class="flex h-[180px] w-10 flex-col justify-between py-3 text-right font-mono text-2xs text-[var(--text-muted)]"
     >
       <span>{{ maxMs }}</span>
       <span>{{ maxMs / 2 }}</span>
@@ -36,13 +36,13 @@ const bars = computed(() =>
     <div
       role="img"
       :aria-label="`Response time for the last ${points.length} checks, up to ${maxMs} ms`"
-      class="flex h-[180px] min-w-0 flex-1 items-end gap-[2px] rounded-[14px] bg-[var(--surface-subtle)] p-3"
+      class="flex h-[180px] min-w-0 flex-1 items-end gap-[2px] rounded-xl bg-[var(--surface-subtle)] p-3"
     >
       <span
         v-for="(b, i) in bars"
         :key="i"
         :title="b.label"
-        class="min-w-px flex-1 rounded-t-[2px] opacity-80"
+        class="min-w-px flex-1 rounded-t-xs opacity-80"
         :style="{ height: b.height, backgroundColor: b.color }"
       ></span>
     </div>

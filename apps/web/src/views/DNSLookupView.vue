@@ -22,14 +22,14 @@ useSeo({
       </p>
     </PageHero>
 
-    <div class="mx-auto max-w-[1200px] px-4 pb-20 sm:px-6">
-      <div class="max-w-2xl">
+    <div class="mx-auto max-w-page px-4 pb-20 sm:px-6">
+      <div class="max-w-reading">
         <DNSLookupChecker />
       </div>
 
-      <div class="mt-16 max-w-2xl space-y-10 text-[15px] leading-relaxed text-[var(--text-dim)]">
+      <div class="mt-16 max-w-reading space-y-10 text-md text-[var(--text-dim)]">
         <section>
-          <h2 class="mb-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+          <h2 class="mb-3 text-title font-semibold text-[var(--text-strong)]">
             What it checks
           </h2>
           <p>
@@ -40,7 +40,7 @@ useSeo({
           </p>
         </section>
         <section>
-          <h2 class="mb-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+          <h2 class="mb-3 text-title font-semibold text-[var(--text-strong)]">
             Why DNS records change without warning
           </h2>
           <p>
@@ -53,7 +53,7 @@ useSeo({
           </p>
         </section>
         <section>
-          <h2 class="mb-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+          <h2 class="mb-3 text-title font-semibold text-[var(--text-strong)]">
             Check it every few minutes instead
           </h2>
           <p>

@@ -31,7 +31,7 @@ useSeo({
       <div class="mt-8 flex flex-wrap items-center gap-4">
         <RouterLink
           to="/sign-up"
-          class="rounded-[10px] bg-[var(--accent)] px-6 py-2.5 text-[15px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+          class="rounded-lg bg-[var(--accent)] px-6 py-2.5 text-md font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Start monitoring free →
         </RouterLink>
@@ -41,9 +41,9 @@ useSeo({
       </div>
     </PageHero>
 
-    <div class="mx-auto max-w-[1200px] px-4 pb-16 sm:px-6">
+    <div class="mx-auto max-w-page px-4 pb-16 sm:px-6">
       <LabeledSection title="At a glance">
-        <dl class="grid gap-4 text-[15px] sm:grid-cols-3">
+        <dl class="grid gap-4 text-md sm:grid-cols-3">
           <div>
             <dt class="text-xs text-[var(--text-muted)]">Watches</dt>
             <dd class="mt-1 text-[var(--text-strong)]">{{ spec.watches }}</dd>
@@ -65,13 +65,13 @@ useSeo({
       </LabeledSection>
 
       <LabeledSection title="How it works">
-        <div class="max-w-[680px] space-y-4 text-[15px] leading-relaxed text-[var(--text-dim)]">
+        <div class="max-w-reading space-y-4 text-md text-[var(--text-dim)]">
           <p v-for="(paragraph, i) in page.how" :key="i">{{ paragraph }}</p>
         </div>
       </LabeledSection>
 
       <LabeledSection title="Alerts">
-        <p class="max-w-[680px] text-[15px] leading-relaxed text-[var(--text-dim)]">
+        <p class="max-w-reading text-md text-[var(--text-dim)]">
           Down and recovery alerts go to email, Telegram, Slack or a signed webhook on every plan,
           and by SMS on paid plans. A monitor with nowhere else to alert emails everyone in your
           account, so an alert is never lost.
@@ -79,13 +79,13 @@ useSeo({
       </LabeledSection>
 
       <LabeledSection title="What it doesn't tell you">
-        <p class="max-w-[680px] text-[15px] leading-relaxed text-[var(--text-dim)]">
+        <p class="max-w-reading text-md text-[var(--text-dim)]">
           {{ page.limits }}
         </p>
       </LabeledSection>
 
       <LabeledSection title="Read more">
-        <ul class="space-y-2 text-[15px]">
+        <ul class="space-y-2 text-md">
           <li v-for="link in page.related" :key="link.to">
             <RouterLink :to="link.to" class="text-[var(--accent)] hover:underline">{{
               link.label
@@ -96,13 +96,13 @@ useSeo({
     </div>
 
     <section class="border-t border-[var(--border)]">
-      <div class="mx-auto max-w-[1200px] px-4 py-16 sm:px-6">
+      <div class="mx-auto max-w-page px-4 py-16 sm:px-6">
         <h2
-          class="mb-3 text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)]"
+          class="mb-3 text-page font-semibold text-[var(--text-strong)]"
         >
           Plans
         </h2>
-        <p class="mb-8 max-w-[680px] text-[15px] text-[var(--text-dim)]">{{ everyPlan }}</p>
+        <p class="mb-8 max-w-reading text-md text-[var(--text-dim)]">{{ everyPlan }}</p>
         <PlanTable />
       </div>
     </section>

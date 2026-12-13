@@ -58,19 +58,19 @@ const sections = [
 <template>
   <LandingLayout>
     <!-- Hero -->
-    <section class="mx-auto max-w-[1200px] px-4 pt-16 pb-10 sm:px-6 sm:pt-24 sm:pb-12">
+    <section class="mx-auto max-w-page px-4 pt-16 pb-10 sm:px-6 sm:pt-24 sm:pb-12">
       <h1
-        class="mb-4 text-[44px] leading-[1.02] font-semibold tracking-[-0.045em] text-[var(--text-strong)] sm:text-[60px]"
+        class="mb-4 text-display font-semibold text-[var(--text-strong)]"
       >
         Documentation
       </h1>
-      <p class="text-lg max-w-2xl text-[var(--text-dim)]">
+      <p class="text-lead max-w-reading text-[var(--text-dim)]">
         Everything Checkmeup does today, in plain language — how to set up a monitor, what triggers
         an alert, and what each plan actually includes.
       </p>
     </section>
 
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-12 px-4 pb-24 sm:px-6 lg:flex-row">
+    <div class="mx-auto flex max-w-page flex-col gap-12 px-4 pb-24 sm:px-6 lg:flex-row">
       <!-- Sidebar nav -->
       <nav class="lg:w-56 flex-shrink-0">
         <div

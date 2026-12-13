@@ -44,7 +44,7 @@ function toggleStatusCode(code: number) {
       @click="open = !open"
     >
       <span
-        class="inline-block text-[10px] transition-transform duration-150"
+        class="inline-block text-2xs transition-transform duration-150"
         :style="{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }"
       >
         ▶
@@ -54,7 +54,7 @@ function toggleStatusCode(code: number) {
 
     <div
       v-if="open"
-      class="mt-2.5 space-y-4 rounded-[14px] bg-[var(--surface-subtle)] p-5"
+      class="mt-2.5 space-y-4 rounded-xl bg-[var(--surface-subtle)] p-5"
     >
       <div>
         <Label for="httpMethod">Request method</Label>

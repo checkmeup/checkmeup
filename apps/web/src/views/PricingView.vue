@@ -123,25 +123,25 @@ const featureRows: TableRow[] = [
   <LandingLayout>
     <!-- Hero -->
     <section
-      class="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-4 pt-16 pb-12 sm:px-6 sm:pt-24"
+      class="mx-auto flex max-w-page flex-col items-start gap-6 px-4 pt-16 pb-12 sm:px-6 sm:pt-24"
     >
       <h1
-        class="text-[44px] leading-[1.02] font-semibold tracking-[-0.045em] text-[var(--text-strong)] sm:text-[60px]"
+        class="text-display font-semibold text-[var(--text-strong)]"
       >
         Priced by monitors, not seats.
       </h1>
-      <p class="max-w-xl text-[17px] leading-relaxed text-[var(--text-dim)] sm:text-lg">
+      <p class="max-w-xl text-lead text-[var(--text-dim)]">
         Hobby is free for 10 monitors with 5-minute checks, no card. Paid plans check every minute
         and add status pages, channels and SMS — billed monthly or yearly.
       </p>
 
-      <div class="inline-flex gap-0.5 rounded-[10px] bg-[var(--surface-raised)] p-[3px]">
+      <div class="inline-flex gap-0.5 rounded-lg bg-[var(--surface-raised)] p-[3px]">
         <button
           type="button"
           class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
           :class="
             cycle === 'monthly'
-              ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[0_1px_2px_rgb(0_0_0/12%)]'
+              ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
               : 'text-[var(--text-dim)] hover:text-[var(--text)]'
           "
           @click="cycle = 'monthly'"
@@ -153,7 +153,7 @@ const featureRows: TableRow[] = [
           class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
           :class="
             cycle === 'annual'
-              ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[0_1px_2px_rgb(0_0_0/12%)]'
+              ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
               : 'text-[var(--text-dim)] hover:text-[var(--text)]'
           "
           @click="cycle = 'annual'"
@@ -165,9 +165,9 @@ const featureRows: TableRow[] = [
     </section>
 
     <!-- Plan cards -->
-    <section class="mx-auto max-w-[1200px] px-4 pb-16 sm:px-6 sm:pb-24">
+    <section class="mx-auto max-w-page px-4 pb-16 sm:px-6 sm:pb-24">
       <div
-        class="grid gap-px overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--border)] sm:grid-cols-2 lg:grid-cols-4"
+        class="grid gap-px overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--border)] sm:grid-cols-2 lg:grid-cols-4"
       >
         <div
           v-for="plan in plans"
@@ -188,18 +188,18 @@ const featureRows: TableRow[] = [
 
           <div class="mb-6">
             <template v-if="plan.price === 0">
-              <span class="text-4xl font-semibold tracking-[-0.035em] text-[var(--text-strong)]"
+              <span class="text-page font-semibold text-[var(--text-strong)]"
                 >Free</span
               >
             </template>
             <template v-else-if="cycle === 'monthly'">
-              <span class="text-4xl font-semibold tracking-[-0.035em] text-[var(--text-strong)]"
+              <span class="text-page font-semibold text-[var(--text-strong)]"
                 >${{ plan.price }}</span
               >
               <span class="text-sm ml-1 text-[var(--text-muted)]">/month</span>
             </template>
             <template v-else>
-              <span class="text-4xl font-semibold tracking-[-0.035em] text-[var(--text-strong)]"
+              <span class="text-page font-semibold text-[var(--text-strong)]"
                 >${{ plan.annualPrice }}</span
               >
               <span class="text-sm ml-1 text-[var(--text-muted)]">/year</span>
@@ -330,7 +330,7 @@ const featureRows: TableRow[] = [
 
           <RouterLink
             to="/sign-up"
-            class="block rounded-[10px] px-4 py-2.5 text-center text-sm font-semibold transition-colors"
+            class="block rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors"
             :class="
               plan.highlight
                 ? 'bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)]'
@@ -342,28 +342,28 @@ const featureRows: TableRow[] = [
         </div>
       </div>
 
-      <p class="mt-6 text-[13px] text-[var(--text-dim)]">
+      <p class="mt-6 text-ui text-[var(--text-dim)]">
         All prices in USD. Billing handled by Paddle — taxes calculated at checkout based on your
         location.
       </p>
     </section>
 
     <!-- Feature comparison table -->
-    <section class="mx-auto max-w-[1200px] px-4 pb-20 sm:px-6 sm:pb-28">
-      <h2 class="mb-6 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+    <section class="mx-auto max-w-page px-4 pb-20 sm:px-6 sm:pb-28">
+      <h2 class="mb-6 text-title font-semibold text-[var(--text-strong)]">
         Full feature comparison
       </h2>
 
-      <div class="overflow-x-auto rounded-[14px] border border-[var(--border)]">
+      <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
         <!-- Table header -->
         <div class="grid min-w-[640px] grid-cols-5 bg-[var(--surface-subtle)]">
-          <div class="col-span-1 px-4 py-2.5 text-[12.5px] font-medium text-[var(--text-dim)]">
+          <div class="col-span-1 px-4 py-2.5 text-ui font-medium text-[var(--text-dim)]">
             Feature
           </div>
           <div
             v-for="plan in plans"
             :key="plan.name"
-            class="px-4 py-2.5 text-center text-[12.5px] font-semibold"
+            class="px-4 py-2.5 text-center text-ui font-semibold"
             :class="plan.highlight ? 'text-[var(--accent)]' : 'text-[var(--text-dim)]'"
           >
             {{ plan.name }}
@@ -376,13 +376,13 @@ const featureRows: TableRow[] = [
           :key="row.label"
           class="grid min-w-[640px] grid-cols-5 border-t border-[var(--border)]"
         >
-          <div class="col-span-1 px-4 py-3 text-[13px] text-[var(--text)]">
+          <div class="col-span-1 px-4 py-3 text-ui text-[var(--text)]">
             {{ row.label }}
           </div>
           <div
             v-for="(val, j) in row.values"
             :key="j"
-            class="px-4 py-3 text-center font-mono text-[13px]"
+            class="px-4 py-3 text-center font-mono text-ui"
             :style="{ color: val === '—' ? 'var(--text-muted)' : 'var(--text-strong)' }"
           >
             <IncludedIcon v-if="val === '✓'" class="align-middle" />
@@ -393,15 +393,15 @@ const featureRows: TableRow[] = [
     </section>
 
     <!-- FAQ -->
-    <section id="billing" class="mx-auto max-w-[1200px] px-4 pb-20 sm:px-6 sm:pb-28">
-      <h2 class="mb-6 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+    <section id="billing" class="mx-auto max-w-page px-4 pb-20 sm:px-6 sm:pb-28">
+      <h2 class="mb-6 text-title font-semibold text-[var(--text-strong)]">
         Frequently asked questions
       </h2>
 
-      <div class="max-w-[760px]">
+      <div class="max-w-reading">
         <div v-for="faq in billingFaqs" :key="faq.q" class="border-t border-[var(--border)] py-5">
           <h3 class="mb-2 font-semibold text-[var(--text-strong)]">{{ faq.q }}</h3>
-          <p class="text-[15px] leading-relaxed text-[var(--text-dim)]">{{ faq.a }}</p>
+          <p class="text-md text-[var(--text-dim)]">{{ faq.a }}</p>
         </div>
       </div>
 

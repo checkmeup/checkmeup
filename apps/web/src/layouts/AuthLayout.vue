@@ -15,7 +15,7 @@ const { logo } = useTheme()
       </div>
 
       <!-- Card -->
-      <div class="space-y-4 rounded-[18px] border border-[var(--border)] p-7">
+      <div class="space-y-4 rounded-2xl border border-[var(--border)] p-7">
         <slot />
       </div>
     </div>

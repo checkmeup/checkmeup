@@ -99,7 +99,7 @@ async function revoke(id: string) {
     <template #description>
       Generate a key to read monitor status from scripts, CI pipelines, or third-party integrations,
       or to use Checkmeup from an AI assistant through the MCP server, via
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >X-API-Key</code
       >.
     </template>
@@ -107,7 +107,7 @@ async function revoke(id: string) {
 
     <div
       v-if="createdKey"
-      class="mb-5 space-y-3 rounded-[14px] bg-[var(--accent-wash)] p-5"
+      class="mb-5 space-y-3 rounded-xl bg-[var(--accent-wash)] p-5"
     >
       <p class="text-sm font-medium text-[var(--text-strong)]">
         Copy this key now — you won't be able to see it again.
@@ -127,7 +127,7 @@ async function revoke(id: string) {
 
     <div v-if="loading" class="text-sm text-[var(--text-muted)]">Loading…</div>
 
-    <ul v-else-if="keys.length > 0" class="mb-5 divide-y divide-[var(--border)] rounded-[14px] border border-[var(--border)]">
+    <ul v-else-if="keys.length > 0" class="mb-5 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
       <li
         v-for="k in keys"
         :key="k.id"
@@ -151,7 +151,7 @@ async function revoke(id: string) {
 
     <div
       v-else
-      class="space-y-4 rounded-[14px] bg-[var(--surface-subtle)] p-5"
+      class="space-y-4 rounded-xl bg-[var(--surface-subtle)] p-5"
     >
       <div>
         <Label for="key-label">Label (optional)</Label>

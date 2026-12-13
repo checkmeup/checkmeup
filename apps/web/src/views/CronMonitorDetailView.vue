@@ -68,7 +68,7 @@ function copyPingUrl() {
 
 <template>
   <AppLayout>
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-11 px-4 pt-8 pb-20 md:px-6">
+    <div class="mx-auto flex max-w-page flex-col gap-11 px-4 pt-8 pb-20 md:px-6">
       <p v-if="loading" class="text-sm text-[var(--text-dim)]">Loading…</p>
       <p v-else-if="error" class="text-sm text-[var(--status-down)]">{{ error }}</p>
 
@@ -85,7 +85,7 @@ function copyPingUrl() {
           @toggle-pause="togglePause"
           @delete="deleteMonitor"
         >
-          <p class="text-lg text-[var(--text-dim)]">{{ summary }}</p>
+          <p class="text-lead text-[var(--text-dim)]">{{ summary }}</p>
           <p v-if="confirmDelete" class="text-sm text-[var(--status-down)]">
             Deleting removes all ping history, and the ping URL stops working immediately.
           </p>
@@ -107,7 +107,7 @@ function copyPingUrl() {
           <template #aside>call it when the job finishes</template>
           <div class="flex flex-wrap items-center gap-2">
             <code
-              class="min-w-0 flex-1 truncate rounded-[10px] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-[13px] text-[var(--text)]"
+              class="min-w-0 flex-1 truncate rounded-lg bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-ui text-[var(--text)]"
             >
               {{ monitor.pingUrl }}
             </code>

@@ -115,7 +115,7 @@ const checks = computed(() =>
          sits on a child: cqi on the container itself would measure the next
          container up, here none, so the viewport. -->
     <div
-      class="@container overflow-hidden rounded-lg bg-[var(--terminal-bg)] font-mono text-[12.5px] leading-[1.75] text-[var(--terminal-text)]"
+      class="@container overflow-hidden rounded-lg bg-[var(--terminal-bg)] font-mono text-ui leading-[1.75] text-[var(--terminal-text)]"
     >
       <div
         class="flex items-center justify-between gap-3 bg-[var(--terminal-header)] px-4 py-1.5 text-xs text-[var(--terminal-dim)]"
@@ -124,7 +124,7 @@ const checks = computed(() =>
         <button
           type="button"
           aria-label="Copy the crontab line"
-          class="rounded px-2 py-0.5 text-[var(--terminal-text)] transition-colors hover:cursor-pointer hover:bg-[rgb(255_255_255/8%)]"
+          class="rounded-sm px-2 py-0.5 text-[var(--terminal-text)] transition-colors hover:cursor-pointer hover:bg-[rgb(255_255_255/8%)]"
           @click="copyCronLine"
         >
           {{ copied ? 'Copied' : 'Copy' }}
@@ -205,7 +205,7 @@ const checks = computed(() =>
         <img src="/favicon.svg" alt="" class="h-8 w-8 flex-shrink-0" />
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <div
-            class="flex items-center justify-between gap-3 text-[13px] text-[var(--text-muted)]"
+            class="flex items-center justify-between gap-3 text-ui text-[var(--text-muted)]"
           >
             <span class="font-semibold text-[var(--text-strong)]">Checkmeup</span>
             <span class="flex items-center gap-2">
@@ -217,12 +217,12 @@ const checks = computed(() =>
             </span>
           </div>
           <div
-            class="flex items-center gap-2 text-[15px] font-semibold text-[var(--text-strong)]"
+            class="flex items-center gap-2 text-md font-semibold text-[var(--text-strong)]"
           >
             <span class="h-2 w-2 flex-shrink-0 rounded-full bg-[var(--status-down)]"></span>
             nightly-backup missed its ping
           </div>
-          <div class="font-mono text-[13px] text-[var(--text)]">
+          <div class="font-mono text-ui text-[var(--text)]">
             Expected at 03:05 UTC · missed by 18s
           </div>
         </div>

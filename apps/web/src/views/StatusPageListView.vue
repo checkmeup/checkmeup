@@ -18,9 +18,9 @@ function load() {
 
 <template>
   <AppLayout>
-    <div class="mx-auto max-w-[1200px] px-4 pt-8 pb-20 md:px-6">
+    <div class="mx-auto max-w-page px-4 pt-8 pb-20 md:px-6">
       <div class="flex items-center justify-between mb-6">
-        <h1 class="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[34px]">Status pages</h1>
+        <h1 class="text-page font-semibold text-[var(--text-strong)]">Status pages</h1>
         <Button @click="router.push({ name: 'status-page-create' })">Create page</Button>
       </div>
 
@@ -43,7 +43,7 @@ function load() {
 
       <template v-else>
         <!-- Mobile cards -->
-        <div class="md:hidden divide-y divide-[var(--border)] rounded-[14px] border border-[var(--border)]">
+        <div class="md:hidden divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
           <div
             v-for="p in pages"
             :key="p.id"
@@ -67,13 +67,13 @@ function load() {
         </div>
 
         <!-- Desktop table -->
-        <div class="hidden overflow-hidden rounded-[14px] border border-[var(--border)] md:block">
+        <div class="hidden overflow-hidden rounded-xl border border-[var(--border)] md:block">
           <table class="w-full text-sm">
             <thead>
               <tr class="bg-[var(--surface-subtle)]">
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Title</th>
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Slug</th>
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Public URL</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Title</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Slug</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Public URL</th>
               </tr>
             </thead>
             <tbody>

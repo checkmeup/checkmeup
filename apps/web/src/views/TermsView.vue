@@ -19,10 +19,10 @@ const effectiveDate = '2026-06-17'
     <PageHero title="Terms of Service">Effective {{ effectiveDate }}</PageHero>
 
     <div
-      class="mx-auto max-w-[1200px] px-4 pb-24 text-[15px] leading-relaxed text-[var(--text-dim)] sm:px-6"
+      class="mx-auto max-w-page px-4 pb-24 text-md text-[var(--text-dim)] sm:px-6"
     >
       <LabeledSection title="1. The service">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             Checkmeup is operated by Andrew Molyuk, a sole proprietor (עוסק פטור) based in Israel.
             Checkmeup ("we", "us") provides cron, uptime, SSL certificate, domain, port, and DNS
@@ -36,7 +36,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="2. Eligibility">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             You must be at least 18 years old, or the age of legal majority in your jurisdiction,
             and have the legal capacity to enter into these Terms. If you're using the Service on
@@ -47,7 +47,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="3. Accounts">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             You're responsible for the accuracy of the information you provide and for keeping your
             credentials secure. One account is created per organization at sign-up; you're
@@ -57,7 +57,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="4. Acceptable use">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             Don't use the Service to monitor URLs or systems you don't have the right to monitor, to
             send excessive request volume intended to disrupt a third party, or to violate any
@@ -67,7 +67,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="5. Fees and billing">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             The Hobby plan is free. Paid plans renew automatically and are billed in advance by
             Paddle, our merchant of record, who handles payment processing and applicable tax. You
@@ -84,7 +84,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="6. Intellectual property">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             The Service, its branding, and its underlying software are our property or licensed to
             us. These Terms don't grant you any rights to our trademarks or branding. You retain
@@ -96,7 +96,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="7. Third-party links and services">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             The Service integrates with third parties you choose to connect (e.g. Telegram) and
             relies on subprocessors to operate (see our
@@ -109,7 +109,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="8. Availability and disclaimer">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             We aim for high availability but the Service is provided "as is" and "as available",
             without warranty that it will be uninterrupted, error-free, or fully secure, and without
@@ -120,7 +120,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="9. Limitation of liability">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             To the maximum extent permitted by law, we won't be liable for any indirect, incidental,
             special, consequential, or punitive damages arising from your use of the Service,
@@ -131,7 +131,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="10. Indemnification">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             You agree to indemnify and hold us harmless from any claim, demand, loss, or damage
             (including reasonable legal fees) arising out of your use of the Service, your violation
@@ -142,7 +142,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="11. Termination">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             You can delete your account at any time. We may suspend or terminate an account
             immediately, without prior notice, for violation of these Terms or to protect the
@@ -162,7 +162,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="12. Governing law and disputes">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             These Terms are governed by the laws of the State of Israel, without regard to
             conflict-of-law principles. Any dispute arising out of or relating to these Terms or the
@@ -174,7 +174,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="13. Miscellaneous">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             These Terms, together with our Privacy Policy and Refund Policy, are the entire
             agreement between you and us regarding the Service, and supersede any prior agreements
@@ -187,7 +187,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="14. Changes to these Terms">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             We may update these Terms as the Service evolves. Material changes require re-acceptance
             on your next sign-in — you'll see a blocking notice before continuing to use the
@@ -197,7 +197,7 @@ const effectiveDate = '2026-06-17'
       </LabeledSection>
 
       <LabeledSection title="15. Contact">
-        <div class="max-w-[680px] space-y-3">
+        <div class="max-w-reading space-y-3">
           <p>
             Questions about these Terms:
             <a href="mailto:andrew@checkmeup.net" class="underline text-[var(--accent)]"

@@ -26,21 +26,21 @@ const prefilledLink = computed(() =>
 <template>
   <section
     aria-labelledby="onboarding-heading"
-    class="flex flex-col gap-6 rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] p-5 sm:p-7"
+    class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-5 sm:p-7"
   >
     <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="flex max-w-[640px] flex-col gap-2">
+      <div class="flex max-w-reading flex-col gap-2">
         <h1
           v-if="!hasMonitor"
           id="onboarding-heading"
-          class="text-[34px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[44px]"
+          class="text-hero font-semibold text-[var(--text-strong)]"
         >
           Two steps to get set up.
         </h1>
         <h2
           v-else
           id="onboarding-heading"
-          class="text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]"
+          class="text-title font-semibold text-[var(--text-strong)]"
         >
           One step left: a status page for your client.
         </h2>
@@ -73,7 +73,7 @@ const prefilledLink = computed(() =>
           >{{ hasMonitor ? '✓' : '1' }}</span
         >
         <div class="flex min-w-[220px] flex-1 flex-col gap-0.5">
-          <p class="text-[15px] font-medium text-[var(--text-strong)]">
+          <p class="text-md font-medium text-[var(--text-strong)]">
             Add your first monitor<span v-if="hasMonitor" class="sr-only"> (done)</span>
           </p>
           <p class="text-sm text-[var(--text-dim)]">
@@ -109,7 +109,7 @@ const prefilledLink = computed(() =>
           >2</span
         >
         <div class="flex min-w-[220px] flex-1 flex-col gap-0.5">
-          <p class="text-[15px] font-medium text-[var(--text-strong)]">
+          <p class="text-md font-medium text-[var(--text-strong)]">
             Give your client a status page
           </p>
           <p class="text-sm text-[var(--text-dim)]">

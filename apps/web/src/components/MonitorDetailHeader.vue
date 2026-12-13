@@ -33,10 +33,10 @@ const emit = defineEmits<{
       ← {{ backLabel }}
     </RouterLink>
     <div class="flex flex-wrap items-start justify-between gap-6">
-      <div class="flex max-w-[720px] min-w-0 flex-col gap-2">
+      <div class="flex max-w-reading min-w-0 flex-col gap-2">
         <StatusLabel :tone="tone" :label="statusLabel" />
         <h1
-          class="text-[34px] leading-[1.08] font-semibold tracking-[-0.035em] break-words text-[var(--text-strong)] md:text-[44px]"
+          class="text-hero font-semibold break-words text-[var(--text-strong)]"
         >
           {{ name }}
         </h1>

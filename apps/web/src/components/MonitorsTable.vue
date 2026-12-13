@@ -109,7 +109,7 @@ function open(row: MonitorRow) {
       <div
         role="tablist"
         aria-label="Filter monitors"
-        class="flex flex-wrap gap-0.5 rounded-[10px] bg-[var(--surface-raised)] p-[3px]"
+        class="flex flex-wrap gap-0.5 rounded-lg bg-[var(--surface-raised)] p-[3px]"
       >
         <button
           v-for="tab in tabs"
@@ -117,10 +117,10 @@ function open(row: MonitorRow) {
           type="button"
           role="tab"
           :aria-selected="filter === tab.id"
-          class="min-h-[34px] rounded-lg px-3 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
+          class="min-h-[34px] rounded-lg px-3 text-ui font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
           :class="
             filter === tab.id
-              ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[0_1px_2px_rgb(0_0_0/12%)]'
+              ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
               : 'text-[var(--text-dim)] hover:text-[var(--text)]'
           "
           @click="filter = tab.id"
@@ -133,7 +133,7 @@ function open(row: MonitorRow) {
           <span class="sr-only">Project</span>
           <select
             :value="activeProject ?? ''"
-            class="h-10 rounded-[10px] border border-[var(--border-strong)] bg-transparent pr-8 pl-3 text-sm text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
+            class="h-10 rounded-lg border border-[var(--border-strong)] bg-transparent pr-8 pl-3 text-sm text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
             @change="project = ($event.target as HTMLSelectElement).value || null"
           >
             <option value="">All projects</option>
@@ -142,7 +142,7 @@ function open(row: MonitorRow) {
           </select>
         </label>
         <label
-          class="flex min-h-10 items-center gap-2 rounded-[10px] border border-[var(--border-strong)] px-3 text-[var(--text-muted)] focus-within:ring-2 focus-within:ring-[var(--accent)]"
+          class="flex min-h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] px-3 text-[var(--text-muted)] focus-within:ring-2 focus-within:ring-[var(--accent)]"
         >
           <svg
             aria-hidden="true"
@@ -169,13 +169,13 @@ function open(row: MonitorRow) {
 
     <!-- Phones: one stacked row per monitor -->
     <ul
-      class="divide-y divide-[var(--border)] rounded-[14px] border border-[var(--border)] md:hidden"
+      class="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] md:hidden"
     >
       <template v-for="g in groups" :key="g.key">
         <li v-if="grouped" class="bg-[var(--surface-subtle)]">
           <button
             type="button"
-            class="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px]"
+            class="flex w-full items-center gap-2 px-4 py-2.5 text-left text-ui"
             :aria-expanded="!collapsed.has(g.key)"
             @click="toggleGroup(g.key)"
           >
@@ -214,7 +214,7 @@ function open(row: MonitorRow) {
                     v-if="m.muted"
                     data-muted
                     title="Alerts are off: checks still run, but nothing is sent"
-                    class="flex-shrink-0 rounded-full border border-[var(--border)] px-1.5 text-[11px] leading-[18px] text-[var(--text-muted)]"
+                    class="flex-shrink-0 rounded-full border border-[var(--border)] px-1.5 text-2xs leading-[18px] text-[var(--text-muted)]"
                     >Muted</span
                   >
                 </span>
@@ -234,10 +234,10 @@ function open(row: MonitorRow) {
     </ul>
 
     <!-- Desktop table -->
-    <div class="hidden overflow-x-auto rounded-[14px] border border-[var(--border)] md:block">
+    <div class="hidden overflow-x-auto rounded-xl border border-[var(--border)] md:block">
       <table class="w-full min-w-[960px] border-collapse text-sm">
         <thead>
-          <tr class="bg-[var(--surface-subtle)] text-left text-[12.5px] text-[var(--text-dim)]">
+          <tr class="bg-[var(--surface-subtle)] text-left text-ui text-[var(--text-dim)]">
             <th class="w-[130px] px-4 py-2.5 font-medium">Status</th>
             <th class="px-3 py-2.5 font-medium">Monitor</th>
             <th class="w-[90px] px-3 py-2.5 font-medium">Type</th>
@@ -251,7 +251,7 @@ function open(row: MonitorRow) {
             <td colspan="6" class="p-0">
               <button
                 type="button"
-                class="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none focus-visible:ring-inset"
+                class="flex w-full items-center gap-2 px-4 py-2.5 text-left text-ui focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none focus-visible:ring-inset"
                 :aria-expanded="!collapsed.has(g.key)"
                 @click="toggleGroup(g.key)"
               >
@@ -301,7 +301,7 @@ function open(row: MonitorRow) {
                     v-if="m.muted"
                     data-muted
                     title="Alerts are off: checks still run, but nothing is sent"
-                    class="flex-shrink-0 rounded-full border border-[var(--border)] px-1.5 text-[11px] leading-[18px] text-[var(--text-muted)]"
+                    class="flex-shrink-0 rounded-full border border-[var(--border)] px-1.5 text-2xs leading-[18px] text-[var(--text-muted)]"
                     >Muted</span
                   >
                 </div>
@@ -315,7 +315,7 @@ function open(row: MonitorRow) {
                   {{ m.note }}
                 </div>
               </td>
-              <td class="px-3 py-2.5 text-[13px] text-[var(--text-dim)]">
+              <td class="px-3 py-2.5 text-ui text-[var(--text-dim)]">
                 {{ typeLabel[m.type] }}
               </td>
               <td class="px-3 py-2.5">
@@ -324,7 +324,7 @@ function open(row: MonitorRow) {
               </td>
               <td class="px-3 py-2.5">
                 <div
-                  class="font-mono text-[13.5px]"
+                  class="font-mono text-ui"
                   :class="m.tone === 'down' || m.tone === 'warn' ? 'font-medium' : ''"
                   :style="{
                     color:

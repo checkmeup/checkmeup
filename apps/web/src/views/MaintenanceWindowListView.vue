@@ -57,9 +57,9 @@ async function endNow(w: MaintenanceWindow) {
 
 <template>
   <AppLayout>
-    <div class="mx-auto max-w-[1200px] px-4 pt-8 pb-20 md:px-6">
+    <div class="mx-auto max-w-page px-4 pt-8 pb-20 md:px-6">
       <div class="flex items-center justify-between mb-6">
-        <h1 class="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[34px]">Maintenance windows</h1>
+        <h1 class="text-page font-semibold text-[var(--text-strong)]">Maintenance windows</h1>
         <Button @click="router.push({ name: 'maintenance-create' })">Schedule maintenance</Button>
       </div>
 
@@ -82,7 +82,7 @@ async function endNow(w: MaintenanceWindow) {
 
       <template v-else>
         <!-- Mobile cards -->
-        <div class="md:hidden divide-y divide-[var(--border)] rounded-[14px] border border-[var(--border)]">
+        <div class="md:hidden divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
           <div
             v-for="w in windows"
             :key="w.id"
@@ -92,7 +92,7 @@ async function endNow(w: MaintenanceWindow) {
             <div class="flex items-center justify-between mb-2">
               <span class="font-medium text-sm text-[var(--text-strong)]">{{ w.title }}</span>
               <span
-                class="inline-flex items-center gap-2 text-[13px] font-medium"
+                class="inline-flex items-center gap-2 text-ui font-medium"
                 :style="{ color: statusColors[w.status] }"
               >
                 <span class="h-2 w-2 rounded-full" :style="{ backgroundColor: statusColors[w.status] }"></span>
@@ -117,15 +117,15 @@ async function endNow(w: MaintenanceWindow) {
         </div>
 
         <!-- Desktop table -->
-        <div class="hidden overflow-hidden rounded-[14px] border border-[var(--border)] md:block">
+        <div class="hidden overflow-hidden rounded-xl border border-[var(--border)] md:block">
           <table class="w-full text-sm">
             <thead>
               <tr class="bg-[var(--surface-subtle)]">
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Title</th>
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Status</th>
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Starts</th>
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Ends</th>
-                <th class="text-left px-4 py-2.5 font-medium text-[12.5px] text-[var(--text-dim)]">Monitors</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Title</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Status</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Starts</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Ends</th>
+                <th class="text-left px-4 py-2.5 font-medium text-ui text-[var(--text-dim)]">Monitors</th>
                 <th class="px-4 py-3"></th>
               </tr>
             </thead>
@@ -139,7 +139,7 @@ async function endNow(w: MaintenanceWindow) {
                 <td class="px-4 py-3 font-medium text-[var(--text-strong)]">{{ w.title }}</td>
                 <td class="px-4 py-3">
                   <span
-                    class="inline-flex items-center gap-2 text-[13px] font-medium"
+                    class="inline-flex items-center gap-2 text-ui font-medium"
                     :style="{ color: statusColors[w.status] }"
                   >
                     <span class="h-2 w-2 rounded-full" :style="{ backgroundColor: statusColors[w.status] }"></span>

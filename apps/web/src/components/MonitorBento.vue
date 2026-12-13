@@ -26,7 +26,7 @@ const sparkline = latencies
       :key="m.id"
       class="flex scroll-mt-24 flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-card-hover)]"
     >
-      <h3 class="text-[15px] font-semibold text-[var(--text-strong)]">{{ m.name }}</h3>
+      <h3 class="text-md font-semibold text-[var(--text-strong)]">{{ m.name }}</h3>
 
       <!-- The preview: the same height on every card, so the text below
            lines up across a row. -->
@@ -49,7 +49,7 @@ const sparkline = latencies
             ></div>
           </div>
           <!-- 02:50 to 03:20: 03:00 sits at a third, 03:05 at half. -->
-          <div class="relative mt-2 h-4 text-[11px] text-[var(--text-muted)]">
+          <div class="relative mt-2 h-4 text-2xs text-[var(--text-muted)]">
             <span class="absolute left-0">02:50</span>
             <span class="absolute left-1/3 -translate-x-1/2">03:00</span>
             <span class="absolute left-1/2 -translate-x-1/4">03:05</span>
@@ -62,7 +62,7 @@ const sparkline = latencies
           <div class="mb-2 flex items-center justify-between">
             <span class="text-[var(--text-strong)]">142ms</span>
             <span
-              class="rounded-full bg-[var(--accent-wash)] px-2 py-0.5 text-[11px] text-[var(--status-up)]"
+              class="rounded-full bg-[var(--accent-wash)] px-2 py-0.5 text-2xs text-[var(--status-up)]"
               >200 OK</span
             >
           </div>
@@ -87,7 +87,7 @@ const sparkline = latencies
           <div class="h-2 overflow-hidden rounded-full bg-[var(--border)]">
             <div class="ml-auto h-full w-[16%] rounded-full bg-[var(--status-degraded)]"></div>
           </div>
-          <div class="mt-2 flex justify-between text-[11px] text-[var(--text-muted)]">
+          <div class="mt-2 flex justify-between text-2xs text-[var(--text-muted)]">
             <span>issued</span><span>warns at 14 · 7 · 3</span>
           </div>
         </template>
@@ -96,12 +96,12 @@ const sparkline = latencies
         <template v-else-if="m.id === 'domain'">
           <div class="flex items-center justify-between">
             <span class="text-[var(--text-strong)]">client-site.com</span>
-            <span class="text-[11px] text-[var(--text-muted)]">RDAP</span>
+            <span class="text-2xs text-[var(--text-muted)]">RDAP</span>
           </div>
           <div class="mt-1.5 text-base font-semibold text-[var(--text-strong)] tabular-nums">
             Expires in 30d
           </div>
-          <div class="mt-1.5 flex gap-1.5 text-[11px]">
+          <div class="mt-1.5 flex gap-1.5 text-2xs">
             <span
               class="rounded-full bg-[var(--status-down-wash)] px-2 py-0.5 text-[var(--status-down)]"
               >30d sent</span
@@ -118,7 +118,7 @@ const sparkline = latencies
         <!-- Port (TCP): the connect log. -->
         <template v-else-if="m.id === 'port'">
           <div
-            class="-mx-3.5 flex h-[104px] flex-col justify-center gap-0.5 rounded-lg bg-[var(--terminal-bg)] px-3.5 text-[11.5px] text-[var(--terminal-text)]"
+            class="-mx-3.5 flex h-[104px] flex-col justify-center gap-0.5 rounded-lg bg-[var(--terminal-bg)] px-3.5 text-2xs text-[var(--terminal-text)]"
           >
             <div class="text-[var(--terminal-dim)]">tcp://db.internal:5432 -> OPEN (5ms)</div>
             <div class="text-[var(--terminal-dim)]">tcp://db.internal:5432 -> OPEN (3ms)</div>
@@ -133,10 +133,10 @@ const sparkline = latencies
           <div class="mb-1.5 text-[var(--text-muted)]">
             <span class="text-[var(--text-strong)]">A</span> acme-shop.com
           </div>
-          <div class="rounded bg-[var(--status-down-wash)] px-2 py-0.5 text-[var(--status-down)]">
+          <div class="rounded-sm bg-[var(--status-down-wash)] px-2 py-0.5 text-[var(--status-down)]">
             - 203.0.113.10
           </div>
-          <div class="mt-1 rounded bg-[var(--accent-wash)] px-2 py-0.5 text-[var(--status-up)]">
+          <div class="mt-1 rounded-sm bg-[var(--accent-wash)] px-2 py-0.5 text-[var(--status-up)]">
             + 198.51.100.7
           </div>
         </template>
@@ -150,7 +150,7 @@ const sparkline = latencies
         <div>
           <dt class="text-xs text-[var(--text-muted)]">How often</dt>
           <dd>
-            <span class="font-mono text-[13px] text-[var(--text-strong)]">{{ m.often }}</span>
+            <span class="font-mono text-ui text-[var(--text-strong)]">{{ m.often }}</span>
             <span v-if="m.oftenNote" class="ml-2 text-xs text-[var(--text-muted)]">{{
               m.oftenNote
             }}</span>

@@ -49,7 +49,7 @@ async function check() {
 </script>
 
 <template>
-  <div class="rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] p-5 sm:p-6">
+  <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-5 sm:p-6">
     <form class="flex flex-col gap-3 sm:flex-row sm:items-end" @submit.prevent="check">
       <label class="flex flex-1 flex-col gap-2 text-sm font-medium text-[var(--text-strong)]">
         Hostname
@@ -73,14 +73,14 @@ async function check() {
           </tr>
         </tbody>
       </table>
-      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] bg-[var(--surface-raised)] p-4">
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-[var(--surface-raised)] p-4">
         <p class="flex-1 text-sm text-[var(--text-dim)]">
           Get an alert when one of these records changes or stops resolving.
         </p>
         <RouterLink
           :to="signUpLink"
           @click="countFunnelStep('checker-sign-up', 'dns')"
-          class="rounded-[10px] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+          class="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           Monitor it free →
         </RouterLink>

@@ -1,6 +1,6 @@
 <template>
   <section id="webhook" class="scroll-mt-24">
-    <h2 class="mb-4 text-[26px] font-semibold tracking-[-0.03em] text-[var(--text-strong)]">Webhook alerts</h2>
+    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">Webhook alerts</h2>
     <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
       A generic alert channel for wiring monitor events into your own automation — PagerDuty,
       a custom script, or anything else that isn't a first-class integration. Set it up in
@@ -10,7 +10,7 @@
       <li>
         Click <strong class="text-[var(--text-strong)]">Add channel</strong>, choose Webhook,
         and enter a URL that starts with
-        <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+        <code class="inline-code"
           >https://</code
         >.
       </li>
@@ -27,13 +27,13 @@
     <p class="text-sm leading-relaxed mt-4 mb-4 text-[var(--text-dim)]">
       On every down/recovery event (and for the test button), Checkmeup sends a single
       unretried
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >POST</code
       >
       with a JSON body:
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-xl bg-[var(--surface-subtle)] p-5 font-mono text-ui leading-relaxed text-[var(--text)]"
     ><code>{
   "eventType": "down",
   "monitorName": "api.example.com",
@@ -43,17 +43,17 @@
 }</code></pre>
     <p class="mb-4 text-sm leading-relaxed text-[var(--text-dim)]">
       For a monitor in a project, the body also carries
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >projectId</code
       >
       and
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >projectName</code
       >; for a monitor without one, they are left out.
     </p>
     <p class="text-sm leading-relaxed text-[var(--text-dim)]">
       The request carries an
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >X-Checkmeup-Signature</code
       >
       header — a hex-encoded HMAC-SHA256 of the raw body, signed with your channel's secret —

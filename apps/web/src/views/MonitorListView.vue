@@ -53,10 +53,10 @@ const project = computed<string | null>({
 
 <template>
   <AppLayout>
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 pt-10 pb-20 md:px-6">
+    <div class="mx-auto flex max-w-page flex-col gap-8 px-4 pt-10 pb-20 md:px-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <h1
-          class="text-[34px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)]"
+          class="text-page font-semibold text-[var(--text-strong)]"
         >
           Monitors
         </h1>

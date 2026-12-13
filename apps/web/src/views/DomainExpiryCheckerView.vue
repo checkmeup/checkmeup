@@ -40,8 +40,8 @@ useHead({
       </p>
     </PageHero>
 
-    <div class="mx-auto max-w-[1200px] px-4 pb-20 sm:px-6">
-      <div class="max-w-2xl">
+    <div class="mx-auto max-w-page px-4 pb-20 sm:px-6">
+      <div class="max-w-reading">
         <ToolChecker
           tool="domain"
           endpoint="/api/v1/tools/domain"
@@ -54,9 +54,9 @@ useHead({
         />
       </div>
 
-      <div class="mt-16 max-w-2xl space-y-10 text-[15px] leading-relaxed text-[var(--text-dim)]">
+      <div class="mt-16 max-w-reading space-y-10 text-md text-[var(--text-dim)]">
         <section>
-          <h2 class="mb-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+          <h2 class="mb-3 text-title font-semibold text-[var(--text-strong)]">
             Where the date comes from
           </h2>
           <p>
@@ -70,7 +70,7 @@ useHead({
           </p>
         </section>
         <section>
-          <h2 class="mb-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+          <h2 class="mb-3 text-title font-semibold text-[var(--text-strong)]">
             Why domains lapse
           </h2>
           <p>
@@ -83,7 +83,7 @@ useHead({
           </p>
         </section>
         <section>
-          <h2 class="mb-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+          <h2 class="mb-3 text-title font-semibold text-[var(--text-strong)]">
             Check it every day instead
           </h2>
           <p>
@@ -96,12 +96,12 @@ useHead({
           </p>
         </section>
         <section id="faq">
-          <h2 class="mb-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+          <h2 class="mb-3 text-title font-semibold text-[var(--text-strong)]">
             Domain expiry questions
           </h2>
           <div class="space-y-6">
             <div v-for="faq in domainExpiryFaqs" :key="faq.q">
-              <h3 class="mb-2 text-[17px] font-semibold text-[var(--text-strong)]">{{ faq.q }}</h3>
+              <h3 class="mb-2 text-lead font-semibold text-[var(--text-strong)]">{{ faq.q }}</h3>
               <p>{{ faq.a }}</p>
             </div>
           </div>

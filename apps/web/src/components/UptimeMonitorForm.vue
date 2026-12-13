@@ -77,7 +77,7 @@ const intervalOptions = computed(() => intervalOptionsFor(props.minIntervalMins)
           id="keywordCaseSensitive"
           v-model="form.keywordCaseSensitive"
           type="checkbox"
-          class="rounded"
+          class="rounded-sm"
         />
         <Label for="keywordCaseSensitive" class="cursor-pointer">Case-sensitive</Label>
       </div>
@@ -123,7 +123,7 @@ const intervalOptions = computed(() => intervalOptionsFor(props.minIntervalMins)
     </div>
 
     <div v-if="showAlertsToggle" class="flex items-center gap-3">
-      <input id="alerts" v-model="form.alertsEnabled" type="checkbox" class="rounded" />
+      <input id="alerts" v-model="form.alertsEnabled" type="checkbox" class="rounded-sm" />
       <Label for="alerts" class="cursor-pointer">Send alerts</Label>
     </div>
 

@@ -44,20 +44,20 @@ function formatDate(iso: string | null): string {
 
 <template>
   <AppLayout>
-    <div class="mx-auto max-w-[1200px] px-4 pt-8 pb-20 md:px-6">
-      <h1 class="mb-8 text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[34px]">Settings</h1>
+    <div class="mx-auto max-w-page px-4 pt-8 pb-20 md:px-6">
+      <h1 class="mb-8 text-page font-semibold text-[var(--text-strong)]">Settings</h1>
 
       <!-- Appearance -->
       <LabeledSection title="Appearance">
         <template #description>Choose how Checkmeup looks on this device.</template>
 
-        <div class="inline-flex gap-0.5 rounded-[10px] bg-[var(--surface-raised)] p-[3px]">
+        <div class="inline-flex gap-0.5 rounded-lg bg-[var(--surface-raised)] p-[3px]">
           <button
             type="button"
             class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
             :class="
               theme === 'dark'
-                ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[0_1px_2px_rgb(0_0_0/12%)]'
+                ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
                 : 'text-[var(--text-dim)] hover:text-[var(--text)]'
             "
             @click="setTheme('dark')"
@@ -69,7 +69,7 @@ function formatDate(iso: string | null): string {
             class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
             :class="
               theme === 'light'
-                ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[0_1px_2px_rgb(0_0_0/12%)]'
+                ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
                 : 'text-[var(--text-dim)] hover:text-[var(--text)]'
             "
             @click="setTheme('light')"

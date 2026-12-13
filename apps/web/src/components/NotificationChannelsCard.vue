@@ -86,7 +86,7 @@ async function toggleEnabled(c: NotificationChannel) {
 
     <div v-if="loading" class="text-sm text-[var(--text-muted)]">Loading…</div>
 
-    <ul v-else-if="channels.length > 0" class="mb-5 divide-y divide-[var(--border)] rounded-[14px] border border-[var(--border)]">
+    <ul v-else-if="channels.length > 0" class="mb-5 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
       <li
         v-for="c in channels"
         :key="c.id"
@@ -94,7 +94,7 @@ async function toggleEnabled(c: NotificationChannel) {
       >
         <input
           type="checkbox"
-          class="rounded flex-shrink-0"
+          class="rounded-sm flex-shrink-0"
           :checked="c.enabled"
           :title="c.enabled ? 'Disable channel' : 'Enable channel'"
           @change="toggleEnabled(c)"

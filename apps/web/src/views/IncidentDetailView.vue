@@ -153,7 +153,7 @@ const isResolved = computed(() => incident.value?.status === 'resolved')
 
 <template>
   <AppLayout>
-    <div class="mx-auto max-w-[1200px] px-4 pt-8 pb-20 md:px-6 *:max-w-[720px]">
+    <div class="mx-auto max-w-page px-4 pt-8 pb-20 md:px-6 *:max-w-reading">
       <div class="mb-8 flex flex-col items-start gap-4">
         <button
           type="button"
@@ -171,7 +171,7 @@ const isResolved = computed(() => incident.value?.status === 'resolved')
           <div class="flex items-start justify-between gap-3 mb-3">
             <div v-if="!editingTitle" class="flex items-center gap-2 flex-1">
               <h1
-                class="text-[34px] leading-[1.08] font-semibold tracking-[-0.035em] break-words text-[var(--text-strong)] md:text-[44px]"
+                class="text-hero font-semibold break-words text-[var(--text-strong)]"
               >
                 {{ incident.title }}
               </h1>
@@ -219,7 +219,7 @@ const isResolved = computed(() => incident.value?.status === 'resolved')
         </div>
 
         <!-- Post a new update -->
-        <div v-if="!isResolved" class="mb-10 rounded-[14px] bg-[var(--surface-subtle)] p-6">
+        <div v-if="!isResolved" class="mb-10 rounded-xl bg-[var(--surface-subtle)] p-6">
           <Label for="newMessage">Post an update</Label>
           <Input id="newMessage" v-model="newMessage" placeholder="What's changed?" class="mt-1" />
           <div class="flex items-center gap-3 mt-3">
@@ -236,7 +236,7 @@ const isResolved = computed(() => incident.value?.status === 'resolved')
 
         <!-- Updates feed -->
         <div class="mb-6 flex flex-col">
-          <h2 class="mb-1 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+          <h2 class="mb-1 text-title font-semibold text-[var(--text-strong)]">
             Updates
           </h2>
           <div
@@ -261,7 +261,7 @@ const isResolved = computed(() => incident.value?.status === 'resolved')
                 </button>
               </div>
             </div>
-            <p v-if="editingUpdateId !== u.id" class="text-[15px] text-[var(--text)]">
+            <p v-if="editingUpdateId !== u.id" class="text-md text-[var(--text)]">
               {{ u.message }}
             </p>
             <div v-else class="flex items-center gap-2 mt-1">

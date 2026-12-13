@@ -24,7 +24,7 @@ async function submit() {
 <template>
   <AuthLayout>
     <div class="space-y-1">
-      <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-[var(--text-strong)]">Reset password</h1>
+      <h1 class="text-heading font-semibold text-[var(--text-strong)]">Reset password</h1>
       <p class="text-sm text-[var(--text-dim)]">
         Enter your email and we'll send you a reset link.
       </p>

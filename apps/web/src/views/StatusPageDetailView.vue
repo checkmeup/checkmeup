@@ -240,7 +240,7 @@ function copySnippet(key: string, format: 'markdown' | 'html', snippet: string) 
 
 <template>
   <AppLayout>
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 pt-8 pb-20 md:px-6">
+    <div class="mx-auto flex max-w-page flex-col gap-10 px-4 pt-8 pb-20 md:px-6">
       <div class="flex flex-col gap-5">
         <RouterLink
           :to="{ name: 'status-pages' }"
@@ -249,15 +249,15 @@ function copySnippet(key: string, format: 'markdown' | 'html', snippet: string) 
           ← Status pages
         </RouterLink>
         <div class="flex flex-wrap items-start justify-between gap-6">
-          <div class="flex max-w-[720px] min-w-0 flex-col gap-2">
+          <div class="flex max-w-reading min-w-0 flex-col gap-2">
             <h1
-              class="text-[34px] leading-[1.08] font-semibold tracking-[-0.035em] break-words text-[var(--text-strong)] md:text-[44px]"
+              class="text-hero font-semibold break-words text-[var(--text-strong)]"
             >
               {{ detail?.title ?? 'Status page' }}
             </h1>
             <template v-if="detail">
               <p class="font-mono text-sm text-[var(--text-dim)]">/status/{{ detail.slug }}</p>
-              <p v-if="detail.description" class="text-[15px] text-[var(--text-dim)]">
+              <p v-if="detail.description" class="text-md text-[var(--text-dim)]">
                 {{ detail.description }}
               </p>
             </template>
@@ -306,14 +306,14 @@ function copySnippet(key: string, format: 'markdown' | 'html', snippet: string) 
 
         <!-- Monitor management -->
         <section class="flex flex-col gap-4">
-          <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+          <h2 class="text-title font-semibold text-[var(--text-strong)]">
             Monitors
           </h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Available monitors -->
-            <div class="rounded-[14px] border border-[var(--border)]">
+            <div class="rounded-xl border border-[var(--border)]">
               <div
-                class="rounded-t-[14px] border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-[13px] font-medium text-[var(--text-dim)]"
+                class="rounded-t-xl border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-ui font-medium text-[var(--text-dim)]"
               >
                 Available monitors
               </div>
@@ -331,7 +331,7 @@ function copySnippet(key: string, format: 'markdown' | 'html', snippet: string) 
                   @click="toggleMonitor(m)"
                 >
                   <div
-                    class="w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center text-xs font-bold"
+                    class="w-4 h-4 rounded-sm border flex-shrink-0 flex items-center justify-center text-xs font-semibold"
                     :style="{
                       backgroundColor: selectedKeys.has(m.key) ? 'var(--accent)' : 'transparent',
                       borderColor: selectedKeys.has(m.key)
@@ -351,9 +351,9 @@ function copySnippet(key: string, format: 'markdown' | 'html', snippet: string) 
             </div>
 
             <!-- Selected monitors + order -->
-            <div class="rounded-[14px] border border-[var(--border)]">
+            <div class="rounded-xl border border-[var(--border)]">
               <div
-                class="rounded-t-[14px] border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-[13px] font-medium text-[var(--text-dim)]"
+                class="rounded-t-xl border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-ui font-medium text-[var(--text-dim)]"
               >
                 On this page ({{ monitorEntries.length }})
               </div>
@@ -420,14 +420,14 @@ function copySnippet(key: string, format: 'markdown' | 'html', snippet: string) 
         <!-- Badges (PRD status-badges) -->
         <section class="flex flex-col gap-4">
           <div class="flex flex-col gap-1">
-            <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+            <h2 class="text-title font-semibold text-[var(--text-strong)]">
               Badges
             </h2>
             <p class="text-sm text-[var(--text-dim)]">
               Live status images to embed in a README or a client's site.
             </p>
           </div>
-          <div class="rounded-[14px] border border-[var(--border)]">
+          <div class="rounded-xl border border-[var(--border)]">
             <ul v-if="pageBadge">
               <li
                 v-for="badge in [pageBadge, ...monitorBadges]"

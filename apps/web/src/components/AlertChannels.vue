@@ -20,11 +20,11 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
         >
           <img src="/favicon.svg" alt="" class="h-9 w-9 flex-shrink-0" />
           <div class="flex min-w-0 flex-1 flex-col gap-2">
-            <div class="flex justify-between gap-3 text-[13px] text-[var(--text-muted)]">
+            <div class="flex justify-between gap-3 text-ui text-[var(--text-muted)]">
               <span class="font-semibold text-[var(--text-strong)]">Checkmeup</span>
               <span class="font-mono">{{ sampleTelegram.time }}</span>
             </div>
-            <div class="flex items-center gap-2 text-[15px] text-[var(--text-strong)]">
+            <div class="flex items-center gap-2 text-md text-[var(--text-strong)]">
               <span class="h-2 w-2 flex-shrink-0 rounded-full bg-[var(--status-down)]"></span>
               <span
                 ><strong class="font-semibold">{{ sampleTelegram.name }}</strong>
@@ -37,8 +37,8 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
                 <dd
                   :class="
                     d.code
-                      ? 'rounded bg-[var(--surface-subtle)] px-1.5 font-mono text-[13px] text-[var(--text-strong)]'
-                      : 'font-mono text-[13px] text-[var(--text)]'
+                      ? 'rounded-sm bg-[var(--surface-subtle)] px-1.5 font-mono text-ui text-[var(--text-strong)]'
+                      : 'font-mono text-ui text-[var(--text)]'
                   "
                 >
                   {{ d.value }}
@@ -56,12 +56,12 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
           class="flex flex-1 flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-4 shadow-[var(--shadow-card)]"
         >
           <div
-            class="flex items-center justify-between gap-3 text-[13px] text-[var(--text-muted)]"
+            class="flex items-center justify-between gap-3 text-ui text-[var(--text-muted)]"
           >
             <span class="font-semibold text-[var(--text-strong)]">Checkmeup</span>
             <span class="font-mono">{{ sampleTelegram.time }}</span>
           </div>
-          <div class="text-[17px] font-semibold text-[var(--text-strong)]">
+          <div class="text-lead font-semibold text-[var(--text-strong)]">
             {{ sampleSlack.header }}
           </div>
           <dl class="flex flex-col gap-0.5 text-sm">
@@ -82,14 +82,14 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
           class="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]"
         >
           <div
-            class="flex flex-col gap-0.5 border-b border-[var(--border)] px-5 py-3 text-[13px]"
+            class="flex flex-col gap-0.5 border-b border-[var(--border)] px-5 py-3 text-ui"
           >
             <span class="text-[var(--text-muted)]">From Checkmeup · {{ sampleTelegram.time }}</span>
             <span class="font-semibold text-[var(--text-strong)]">{{ sampleEmail.subject }}</span>
           </div>
           <div class="flex flex-col gap-2 px-5 py-4 text-sm text-[var(--text)]">
             <p class="text-[var(--text-strong)]">{{ sampleEmail.headline }}</p>
-            <p class="font-mono text-[13px] leading-relaxed">
+            <p class="font-mono text-ui leading-relaxed">
               <template v-for="(line, i) in sampleEmail.details" :key="line"
                 ><br v-if="i > 0" />{{ line }}</template
               >
@@ -111,7 +111,7 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
         <div
           class="flex flex-1 flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-4 shadow-[var(--shadow-card)]"
         >
-          <div class="flex justify-between gap-3 text-[13px] text-[var(--text-muted)]">
+          <div class="flex justify-between gap-3 text-ui text-[var(--text-muted)]">
             <span class="font-semibold text-[var(--text-strong)]">Checkmeup</span>
             <span class="font-mono">{{ sampleTelegram.time }}</span>
           </div>
@@ -129,7 +129,7 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
     <div class="flex min-w-0 flex-col gap-2">
       <h3 class="font-mono text-xs text-[var(--text-muted)]">Signed Webhook</h3>
       <div
-        class="flex h-full flex-col justify-between gap-4 rounded-xl bg-[var(--terminal-bg)] px-5 py-4 font-mono text-[12.5px] leading-[1.7] text-[var(--terminal-text)]"
+        class="flex h-full flex-col justify-between gap-4 rounded-xl bg-[var(--terminal-bg)] px-5 py-4 font-mono text-ui leading-[1.7] text-[var(--terminal-text)]"
       >
         <pre
           class="font-mono whitespace-pre-wrap [overflow-wrap:anywhere]"

@@ -21,7 +21,7 @@ function actionLabel(row: MonitorRow) {
 
 <template>
   <section v-if="rows.length > 0" aria-labelledby="attention-heading" class="flex flex-col">
-    <h2 id="attention-heading" class="mb-3 text-[13px] font-semibold text-[var(--text-dim)]">
+    <h2 id="attention-heading" class="mb-3 text-ui font-semibold text-[var(--text-dim)]">
       Needs attention
     </h2>
     <RouterLink
@@ -40,16 +40,16 @@ function actionLabel(row: MonitorRow) {
       <span class="flex min-w-0 flex-[1_1_280px] flex-col gap-0.5">
         <span
           v-if="row.projectId && projectName.has(row.projectId)"
-          class="text-[13px] font-medium text-[var(--text-dim)]"
+          class="text-ui font-medium text-[var(--text-dim)]"
         >
           {{ projectName.get(row.projectId) }}
         </span>
         <span
-          class="text-[19px] font-semibold tracking-[-0.015em] text-[var(--text-strong)] group-hover:underline group-focus-visible:underline"
+          class="text-title font-semibold text-[var(--text-strong)] group-hover:underline group-focus-visible:underline"
         >
           {{ row.name }}
         </span>
-        <span class="text-[14.5px]" :style="{ color: toneColor[row.tone] }">
+        <span class="text-sm" :style="{ color: toneColor[row.tone] }">
           {{ attentionSentence(row) }}
         </span>
       </span>

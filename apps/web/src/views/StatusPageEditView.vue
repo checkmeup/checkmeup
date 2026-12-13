@@ -71,7 +71,7 @@ async function submit() {
 
 <template>
   <AppLayout>
-    <div class="mx-auto max-w-[1200px] px-4 pt-8 pb-20 md:px-6 *:max-w-[720px]">
+    <div class="mx-auto max-w-page px-4 pt-8 pb-20 md:px-6 *:max-w-reading">
       <div class="mb-8 flex flex-col items-start gap-4">
         <button
           type="button"
@@ -81,7 +81,7 @@ async function submit() {
           ← Back
         </button>
         <h1
-          class="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[34px]"
+          class="text-page font-semibold text-[var(--text-strong)]"
         >
           Edit status page
         </h1>

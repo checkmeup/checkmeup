@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import Label from '@/components/ui/Label.vue'
 import type { JsonAssertion } from '@/api/monitors'
@@ -19,13 +20,7 @@ function removeAssertion(i: number) {
   <div>
     <div class="flex items-center justify-between mb-2">
       <Label>JSON assertions (optional)</Label>
-      <button
-        type="button"
-        class="rounded-lg border border-[var(--border-strong)] px-2.5 py-1 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
-        @click="addAssertion"
-      >
-        + Add
-      </button>
+      <Button variant="secondary" size="sm" @click="addAssertion">+ Add</Button>
     </div>
     <div v-if="assertions.length === 0" class="text-xs text-[var(--text-muted)]">
       Assert on JSON response fields, e.g. <code>data.status</code> equals <code>ok</code>.
@@ -40,7 +35,7 @@ function removeAssertion(i: number) {
       <Input v-model="a.expected" placeholder="ok" class="flex-1 min-w-0" />
       <button
         type="button"
-        class="text-xs px-1.5 py-1 rounded flex-shrink-0 text-[var(--text-muted)] bg-[var(--surface-raised)]"
+        class="text-xs px-1.5 py-1 rounded-sm flex-shrink-0 text-[var(--text-muted)] bg-[var(--surface-raised)]"
         @click="removeAssertion(i)"
       >
         ✕

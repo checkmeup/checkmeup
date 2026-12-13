@@ -1,6 +1,6 @@
 <template>
   <section id="cron" class="scroll-mt-24">
-    <h2 class="mb-4 text-[26px] font-semibold tracking-[-0.03em] text-[var(--text-strong)]">
+    <h2 class="mb-4 text-heading font-semibold text-[var(--text-strong)]">
       Cron job monitoring
     </h2>
     <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
@@ -8,22 +8,22 @@
       if the ping doesn't arrive on schedule, you get alerted.
     </p>
     <pre
-      class="mb-4 overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+      class="mb-4 overflow-x-auto rounded-xl bg-[var(--surface-subtle)] p-5 font-mono text-ui leading-relaxed text-[var(--text)]"
     ><code># Chain the ping onto the job with &amp;&amp;, so it is sent only when the job exits 0
 your-job.sh &amp;&amp; curl -fsS -m 10 --retry 3 https://checkmeup.net/ping/&lt;your-monitor-token&gt;
 
 # Optional: also ping /start when the job begins, to detect a stuck run
 curl -fsS -m 10 https://checkmeup.net/ping/&lt;your-monitor-token&gt;/start; your-job.sh &amp;&amp; curl -fsS -m 10 --retry 3 https://checkmeup.net/ping/&lt;your-monitor-token&gt;</code></pre>
     <p class="text-sm leading-relaxed mb-4 text-[var(--text-dim)]">
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >&amp;&amp;</code
       >
       trusts your job's exit code, so make a failure end in a non-zero exit: start a shell script
       with
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >set -euo pipefail</code
       >. The
-      <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+      <code class="inline-code"
         >-m 10</code
       >
       timeout keeps a slow network from holding the job open into its next run.
@@ -79,7 +79,7 @@ curl -fsS -m 10 https://checkmeup.net/ping/&lt;your-monitor-token&gt;/start; you
         <span
           ><strong class="text-[var(--text-strong)]">Attach custom data to a ping</strong> —
           add query params to the ping URL and they're stored with that ping, e.g.
-          <code class="rounded-md bg-[var(--surface-raised)] px-1.5 py-0.5 font-mono text-[0.85em]"
+          <code class="inline-code"
             >curl -fsS
             "https://checkmeup.net/ping/&lt;token&gt;?build=142&amp;state=success"</code
           >. Capped at 20 key/value pairs, 64 characters per key, 256 per value — extra pairs

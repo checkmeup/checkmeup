@@ -132,7 +132,7 @@ useHead({
 
     <template v-else>
       <!-- Header -->
-      <header class="mx-auto max-w-[1200px] px-4 pt-16 sm:px-6 sm:pt-24">
+      <header class="mx-auto max-w-page px-4 pt-16 sm:px-6 sm:pt-24">
         <RouterLink
           :to="backLink.to"
           class="mb-8 inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
@@ -151,37 +151,37 @@ useHead({
         </RouterLink>
 
         <h1
-          class="mb-5 max-w-[900px] text-[36px] leading-[1.05] font-semibold tracking-[-0.04em] text-[var(--text-strong)] sm:text-[52px]"
+          class="mb-5 max-w-4xl text-hero font-semibold text-[var(--text-strong)]"
         >
           {{ post.title }}
         </h1>
 
-        <p class="max-w-2xl text-lg leading-relaxed text-[var(--text-dim)]">{{ post.excerpt }}</p>
+        <p class="max-w-reading text-lead text-[var(--text-dim)]">{{ post.excerpt }}</p>
 
         <div class="mt-10 border-t border-[var(--border)]"></div>
       </header>
 
       <div
-        class="mx-auto grid max-w-[1200px] gap-x-12 gap-y-6 px-4 pt-10 pb-24 sm:px-6 md:grid-cols-[260px_minmax(0,1fr)]"
+        class="mx-auto grid max-w-page gap-x-12 gap-y-6 px-4 pt-10 pb-24 sm:px-6 md:grid-cols-[260px_minmax(0,1fr)]"
       >
         <div
-          class="flex flex-col gap-1 text-[13px] text-[var(--text-muted)] md:sticky md:top-24 md:self-start"
+          class="flex flex-col gap-1 text-ui text-[var(--text-muted)] md:sticky md:top-24 md:self-start"
         >
           <span>{{ post.date }}</span>
           <span>{{ post.readTime }}</span>
         </div>
 
-        <div class="max-w-[680px] min-w-0">
+        <div class="max-w-reading min-w-0">
           <!-- Content -->
           <article class="space-y-5">
             <template v-for="(block, i) in post.content" :key="i">
-              <p v-if="block.type === 'p'" class="text-base leading-[1.7] text-[var(--text-dim)]">
+              <p v-if="block.type === 'p'" class="text-base text-[var(--text-dim)]">
                 {{ block.text }}
               </p>
 
               <h2
                 v-else-if="block.type === 'h2'"
-                class="pt-6 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]"
+                class="pt-6 text-title font-semibold text-[var(--text-strong)]"
               >
                 {{ block.text }}
               </h2>
@@ -195,14 +195,14 @@ useHead({
 
               <pre
                 v-else-if="block.type === 'code'"
-                class="overflow-x-auto rounded-[14px] bg-[var(--surface-subtle)] p-5 font-mono text-[13px] leading-relaxed text-[var(--text)]"
+                class="overflow-x-auto rounded-xl bg-[var(--surface-subtle)] p-5 font-mono text-ui leading-relaxed text-[var(--text)]"
               ><code>{{ block.text }}</code></pre>
 
               <ul v-else-if="block.type === 'ul'" class="space-y-2 pl-1">
                 <li
                   v-for="item in block.items"
                   :key="item"
-                  class="flex items-start gap-3 text-base leading-relaxed text-[var(--text-dim)]"
+                  class="flex items-start gap-3 text-base text-[var(--text-dim)]"
                 >
                   <span
                     class="mt-2.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--accent)]"
@@ -215,7 +215,7 @@ useHead({
                 <img
                   :src="block.src"
                   :alt="block.alt"
-                  class="w-full rounded-[14px] border border-[var(--border)]"
+                  class="w-full rounded-xl border border-[var(--border)]"
                   loading="lazy"
                 />
                 <figcaption
@@ -228,7 +228,7 @@ useHead({
 
               <div
                 v-else-if="block.type === 'table'"
-                class="rounded-[14px] border border-[var(--border)]"
+                class="rounded-xl border border-[var(--border)]"
               >
                 <div
                   class="grid"
@@ -273,7 +273,7 @@ useHead({
 
               <blockquote
                 v-else-if="block.type === 'blockquote'"
-                class="border-l-2 border-[var(--accent)] py-1 pl-5 text-base leading-relaxed text-[var(--text)] italic"
+                class="border-l-2 border-[var(--accent)] py-1 pl-5 text-base text-[var(--text)] italic"
               >
                 {{ block.text }}
               </blockquote>
@@ -286,7 +286,7 @@ useHead({
                 {{ block.text }}
               </p>
 
-              <p v-else-if="block.type === 'link'" class="text-base leading-[1.7]">
+              <p v-else-if="block.type === 'link'" class="text-base">
                 <RouterLink :to="block.to" class="font-medium text-[var(--accent)] hover:underline"
                   >{{ block.text }} →</RouterLink
                 >
@@ -331,7 +331,7 @@ useHead({
             </RouterLink>
             <RouterLink
               to="/sign-up"
-              class="rounded-[10px] bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+              class="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               Try Checkmeup free →
             </RouterLink>

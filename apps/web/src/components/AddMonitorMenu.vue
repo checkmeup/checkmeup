@@ -31,7 +31,7 @@ function choose(type: MonitorType) {
       <div class="fixed inset-0 z-40" @click="open = false"></div>
       <div
         role="menu"
-        class="absolute top-[calc(100%+8px)] right-0 z-50 w-[264px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] py-1.5 shadow-[0_16px_40px_rgb(0_0_0/18%)]"
+        class="absolute top-[calc(100%+8px)] right-0 z-50 w-[264px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] py-1.5 shadow-[var(--shadow-pop)]"
       >
         <button
           v-for="type in monitorTypes"
@@ -44,7 +44,7 @@ function choose(type: MonitorType) {
           <span class="block text-sm font-medium text-[var(--text-strong)]">
             {{ typeLabel[type] }} monitor
           </span>
-          <span class="mt-0.5 block text-[13px] text-[var(--text-dim)]">{{
+          <span class="mt-0.5 block text-ui text-[var(--text-dim)]">{{
             descriptions[type]
           }}</span>
         </button>

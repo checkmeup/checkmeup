@@ -27,19 +27,19 @@ const sortedReleases = [...releasesMeta].reverse()
       >.
     </PageHero>
 
-    <section class="mx-auto max-w-[1200px] px-4 pb-24 sm:px-6">
+    <section class="mx-auto max-w-page px-4 pb-24 sm:px-6">
       <article
         v-for="release in sortedReleases"
         :id="release.slug"
         :key="release.slug"
         class="grid scroll-mt-20 gap-x-12 gap-y-2 border-t border-[var(--border)] py-8 md:grid-cols-[260px_minmax(0,1fr)]"
       >
-        <div class="text-[13px] text-[var(--text-muted)]">{{ release.date }}</div>
-        <div class="max-w-[680px]">
-          <h2 class="mb-2 text-xl font-semibold tracking-[-0.02em] text-[var(--text-strong)]">
+        <div class="text-ui text-[var(--text-muted)]">{{ release.date }}</div>
+        <div class="max-w-reading">
+          <h2 class="mb-2 text-title font-semibold text-[var(--text-strong)]">
             {{ release.title }}
           </h2>
-          <p class="mb-4 text-[15px] leading-relaxed text-[var(--text-dim)]">
+          <p class="mb-4 text-md text-[var(--text-dim)]">
             {{ release.excerpt }}
           </p>
           <RouterLink

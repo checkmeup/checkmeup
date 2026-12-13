@@ -105,7 +105,7 @@ const facts = computed(() => {
 
 <template>
   <AppLayout>
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-12 px-4 pt-10 pb-20 md:px-6 md:pt-14">
+    <div class="mx-auto flex max-w-page flex-col gap-12 px-4 pt-10 pb-20 md:px-6 md:pt-14">
       <p v-if="isPending" class="text-sm text-[var(--text-dim)]">Loading…</p>
 
       <!-- No monitors yet: the two onboarding steps stand in for the dashboard -->
@@ -113,13 +113,13 @@ const facts = computed(() => {
 
       <template v-else>
         <section class="flex flex-wrap items-end justify-between gap-6">
-          <div class="flex max-w-[720px] flex-col gap-3">
+          <div class="flex max-w-reading flex-col gap-3">
             <h1
-              class="text-[34px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[44px]"
+              class="text-hero font-semibold text-[var(--text-strong)]"
             >
               {{ headline.main }}
             </h1>
-            <p v-if="headline.soft" class="text-lg text-[var(--text)]">{{ headline.soft }}</p>
+            <p v-if="headline.soft" class="text-lead text-[var(--text)]">{{ headline.soft }}</p>
             <p class="text-base text-[var(--text-dim)]">{{ facts }}</p>
           </div>
           <AddMonitorMenu />
@@ -137,7 +137,7 @@ const facts = computed(() => {
         <section aria-labelledby="all-monitors-heading" class="flex flex-col gap-3.5">
           <h2
             id="all-monitors-heading"
-            class="text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]"
+            class="text-title font-semibold text-[var(--text-strong)]"
           >
             All monitors
           </h2>

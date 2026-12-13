@@ -56,7 +56,7 @@ async function signOut() {
       class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--nav-bg)] backdrop-blur-md"
     >
       <div
-        class="mx-auto flex min-h-16 max-w-[1200px] items-center justify-between gap-4 px-4 md:px-6"
+        class="mx-auto flex min-h-16 max-w-page items-center justify-between gap-4 px-4 md:px-6"
       >
         <div class="flex items-center gap-8">
           <RouterLink to="/dashboard" class="flex-shrink-0" aria-label="Checkmeup — overview">
@@ -87,7 +87,7 @@ async function signOut() {
           <div class="relative hidden md:block">
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-wash)] text-[13px] font-semibold text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
+              class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-wash)] text-ui font-semibold text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
               :aria-expanded="accountOpen"
               aria-haspopup="menu"
               aria-label="Account menu"
@@ -99,7 +99,7 @@ async function signOut() {
               <div class="fixed inset-0 z-40" @click="accountOpen = false"></div>
               <div
                 role="menu"
-                class="absolute top-[calc(100%+8px)] right-0 z-50 w-60 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] py-1.5 shadow-[0_16px_40px_rgb(0_0_0/18%)]"
+                class="absolute top-[calc(100%+8px)] right-0 z-50 w-60 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] py-1.5 shadow-[var(--shadow-pop)]"
               >
                 <div
                   class="truncate border-b border-[var(--border)] px-4 pt-1.5 pb-3 text-sm text-[var(--text-strong)]"
@@ -171,7 +171,7 @@ async function signOut() {
           v-for="s in sections"
           :key="s.to"
           :to="s.to"
-          class="rounded-lg px-3 py-3 text-[15px]"
+          class="rounded-lg px-3 py-3 text-md"
           :class="
             isActive(s.prefix)
               ? 'bg-[var(--surface-raised)] font-semibold text-[var(--text-strong)]'
@@ -181,15 +181,15 @@ async function signOut() {
           {{ s.label }}
         </RouterLink>
         <div class="my-2 h-px bg-[var(--border)]"></div>
-        <RouterLink to="/settings" class="rounded-lg px-3 py-3 text-[15px] text-[var(--text-dim)]"
+        <RouterLink to="/settings" class="rounded-lg px-3 py-3 text-md text-[var(--text-dim)]"
           >Settings</RouterLink
         >
-        <RouterLink to="/billing" class="rounded-lg px-3 py-3 text-[15px] text-[var(--text-dim)]"
+        <RouterLink to="/billing" class="rounded-lg px-3 py-3 text-md text-[var(--text-dim)]"
           >Billing</RouterLink
         >
         <button
           type="button"
-          class="rounded-lg px-3 py-3 text-left text-[15px] text-[var(--text-dim)]"
+          class="rounded-lg px-3 py-3 text-left text-md text-[var(--text-dim)]"
           @click="signOut"
         >
           Sign out
@@ -207,7 +207,7 @@ async function signOut() {
     <!-- Same version line as the landing footer: it says which release is
          running and leads to what changed in it. -->
     <footer class="border-t border-[var(--border)]">
-      <div class="mx-auto max-w-[1200px] px-4 py-5 md:px-6">
+      <div class="mx-auto max-w-page px-4 py-5 md:px-6">
         <span class="text-xs text-[var(--text-muted)]"
           >© 2026 checkmeup.net ·
           <RouterLink to="/changelog" class="transition-colors hover:text-[var(--text-strong)]">{{

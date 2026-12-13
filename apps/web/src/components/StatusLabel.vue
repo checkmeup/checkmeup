@@ -14,7 +14,7 @@ const textColor = computed(() => (props.tone === 'up' ? 'var(--text-dim)' : tone
 
 <template>
   <span
-    class="inline-flex items-center gap-2 text-[13px] font-medium whitespace-nowrap"
+    class="inline-flex items-center gap-2 text-ui font-medium whitespace-nowrap"
     :style="{ color: textColor }"
   >
     <span

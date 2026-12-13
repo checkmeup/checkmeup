@@ -134,20 +134,20 @@ function saveMonitors(p: Project) {
 
 <template>
   <AppLayout>
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 pt-8 pb-20 md:px-6">
+    <div class="mx-auto flex max-w-page flex-col gap-8 px-4 pt-8 pb-20 md:px-6">
       <div class="flex flex-col gap-2">
         <h1
-          class="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-[var(--text-strong)] md:text-[34px]"
+          class="text-page font-semibold text-[var(--text-strong)]"
         >
           Projects
         </h1>
-        <p class="max-w-[640px] text-sm text-[var(--text-dim)]">
+        <p class="max-w-reading text-sm text-[var(--text-dim)]">
           Group monitors by client or project. The monitor list shows each project as its own
           section, and every alert for a project's monitor starts with the project's name.
         </p>
       </div>
 
-      <form class="flex max-w-[560px] flex-wrap gap-2" @submit.prevent="create">
+      <form class="flex max-w-narrow flex-wrap gap-2" @submit.prevent="create">
         <label for="new-project" class="sr-only">New project name</label>
         <Input
           id="new-project"
@@ -179,7 +179,7 @@ function saveMonitors(p: Project) {
 
       <ul
         v-else
-        class="divide-y divide-[var(--border)] rounded-[14px] border border-[var(--border)]"
+        class="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]"
       >
         <li v-for="p in projects" :key="p.id" class="flex flex-col gap-3 px-4 py-3.5">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -212,7 +212,7 @@ function saveMonitors(p: Project) {
 
           <div
             v-if="isOpen(p, 'delete')"
-            class="flex flex-wrap items-center gap-3 rounded-[10px] bg-[var(--surface-subtle)] px-3 py-2.5"
+            class="flex flex-wrap items-center gap-3 rounded-lg bg-[var(--surface-subtle)] px-3 py-2.5"
           >
             <span class="text-sm text-[var(--text)]">
               Delete {{ p.name }}? Its monitors keep running, without a project.

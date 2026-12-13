@@ -65,7 +65,7 @@ async function submit() {
             v-for="ex in scheduleExamples"
             :key="ex.value"
             type="button"
-            class="text-xs px-2 py-1 rounded transition-colors bg-[var(--surface-raised)] text-[var(--text-dim)]"
+            class="text-xs px-2 py-1 rounded-sm transition-colors bg-[var(--surface-raised)] text-[var(--text-dim)]"
             @click="form.schedule = ex.value"
           >
             {{ ex.label }}

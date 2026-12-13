@@ -27,7 +27,7 @@ function color(row: MonitorRow) {
   <section aria-labelledby="expirations-heading" class="flex flex-col">
     <h2
       id="expirations-heading"
-      class="mb-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]"
+      class="mb-3 text-title font-semibold text-[var(--text-strong)]"
     >
       Upcoming expirations
     </h2>
@@ -46,10 +46,10 @@ function color(row: MonitorRow) {
     >
       <span class="min-w-0 truncate">
         <span class="font-medium text-[var(--text-strong)]">{{ row.name }}</span>
-        <span class="text-[13.5px] text-[var(--text-dim)]"> · {{ typeLabel[row.type] }}</span>
+        <span class="text-ui text-[var(--text-dim)]"> · {{ typeLabel[row.type] }}</span>
       </span>
       <span
-        class="flex-shrink-0 font-mono text-[13.5px]"
+        class="flex-shrink-0 font-mono text-ui"
         :style="{ color: color(row) }"
       >
         {{ fmtDaysLeft(row.daysUntilExpiry) }}

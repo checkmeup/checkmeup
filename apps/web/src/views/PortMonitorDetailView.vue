@@ -66,7 +66,7 @@ const summary = computed(() => {
 
 <template>
   <AppLayout>
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-11 px-4 pt-8 pb-20 md:px-6">
+    <div class="mx-auto flex max-w-page flex-col gap-11 px-4 pt-8 pb-20 md:px-6">
       <p v-if="loading" class="text-sm text-[var(--text-dim)]">Loading…</p>
       <p v-else-if="error" class="text-sm text-[var(--status-down)]">{{ error }}</p>
 
@@ -83,8 +83,8 @@ const summary = computed(() => {
           @toggle-pause="togglePause"
           @delete="deleteMonitor"
         >
-          <p class="text-lg text-[var(--text-dim)]">{{ summary }}</p>
-          <div class="mt-1 flex flex-col gap-1 text-[13px] text-[var(--text-dim)]">
+          <p class="text-lead text-[var(--text-dim)]">{{ summary }}</p>
+          <div class="mt-1 flex flex-col gap-1 text-ui text-[var(--text-dim)]">
             <p class="font-mono break-all">{{ detail.monitor.host }}:{{ detail.monitor.port }}</p>
             <p>
               Every {{ detail.monitor.intervalMins }} min · Last checked
@@ -105,7 +105,7 @@ const summary = computed(() => {
 
         <section v-if="strip.length > 0" aria-label="Recent checks" class="flex flex-col gap-2.5">
           <CheckStrip :checks="strip" />
-          <div class="flex justify-between text-[13px] text-[var(--text-dim)]">
+          <div class="flex justify-between text-ui text-[var(--text-dim)]">
             <span>{{ relativeTime(recent[0]!.checkedAt) }}</span>
             <span>last {{ strip.length }} checks</span>
             <span>now</span>

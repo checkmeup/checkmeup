@@ -71,7 +71,7 @@ const summary = computed(() => {
 
 <template>
   <AppLayout>
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-11 px-4 pt-8 pb-20 md:px-6">
+    <div class="mx-auto flex max-w-page flex-col gap-11 px-4 pt-8 pb-20 md:px-6">
       <p v-if="loading" class="text-sm text-[var(--text-dim)]">Loading…</p>
       <p v-else-if="error" class="text-sm text-[var(--status-down)]">{{ error }}</p>
 
@@ -88,8 +88,8 @@ const summary = computed(() => {
           @toggle-pause="togglePause"
           @delete="deleteMonitor"
         >
-          <p class="text-lg text-[var(--text-dim)]">{{ summary }}</p>
-          <p class="mt-1 font-mono text-[13px] text-[var(--text-dim)]">{{ monitor.hostname }}</p>
+          <p class="text-lead text-[var(--text-dim)]">{{ summary }}</p>
+          <p class="mt-1 font-mono text-ui text-[var(--text-dim)]">{{ monitor.hostname }}</p>
         </MonitorDetailHeader>
 
         <UpgradePrompt v-if="limitReached" :message="actionError" />
@@ -97,7 +97,7 @@ const summary = computed(() => {
 
         <p
           v-if="monitor.errorMsg"
-          class="rounded-[14px] bg-[var(--status-down-wash)] p-4 font-mono text-[13px] text-[var(--status-down)]"
+          class="rounded-xl bg-[var(--status-down-wash)] p-4 font-mono text-ui text-[var(--status-down)]"
         >
           {{ monitor.errorMsg }}
         </p>

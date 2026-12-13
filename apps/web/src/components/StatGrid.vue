@@ -17,8 +17,8 @@ const longValue = 16
         class="break-words"
         :class="
           item.value.length > longValue
-            ? 'pt-2 text-lg leading-snug font-medium tracking-[-0.01em]'
-            : 'font-mono text-[30px] font-medium tracking-[-0.04em]'
+            ? 'pt-2 text-lead leading-snug font-medium'
+            : 'font-mono text-page font-medium'
         "
         :style="{ color: item.color ?? 'var(--text-strong)' }"
       >

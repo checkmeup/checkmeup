@@ -34,7 +34,7 @@ const body = computed(() =>
 
 <template>
   <div
-    class="flex flex-col gap-3 rounded-[14px] border border-[var(--cta-border)] bg-[var(--accent-wash-dim)] p-4 sm:flex-row sm:items-center sm:justify-between"
+    class="flex flex-col gap-3 rounded-xl border border-[var(--cta-border)] bg-[var(--accent-wash-dim)] p-4 sm:flex-row sm:items-center sm:justify-between"
     data-testid="solo-offer"
   >
     <div class="text-sm">

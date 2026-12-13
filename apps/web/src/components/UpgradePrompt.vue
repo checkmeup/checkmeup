@@ -8,7 +8,7 @@ defineProps<{
 
 <template>
   <div
-    class="flex items-start gap-3 rounded-[14px] bg-[var(--accent-wash)] p-4"
+    class="flex items-start gap-3 rounded-xl bg-[var(--accent-wash)] p-4"
   >
     <svg
       class="mt-0.5 flex-shrink-0 text-[var(--accent)]"
