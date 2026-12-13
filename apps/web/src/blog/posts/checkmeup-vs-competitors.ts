@@ -12,9 +12,9 @@ export const content: ContentBlock[] = [
   {
     type: 'ul',
     items: [
-      "Healthchecks.io — the deepest, most mature cron-job monitoring tool that exists. It does one thing (dead man's switches for scheduled jobs) and does it very well. It does not do uptime, SSL, domain, or port checks, and it does not have a real status page product — only public status badges.",
-      'UptimeRobot — the default answer for "is my website up." Huge free tier (50 monitors), and it also covers SSL/domain expiry and TCP port checks. Cron-style heartbeat monitoring exists, but as an add-on on top of a product built around polling a URL, not the other way around.',
-      'Cronitor — cron and uptime monitoring in one product, with real per-check assertions (including SSL certificate expiry conditions). The catch is the pricing model: monitors are $2/month each with no bundled tier, so the bill scales linearly with how much you watch.',
+      "[Healthchecks.io](/alternatives/healthchecks-io) — the deepest, most mature cron-job monitoring tool that exists. It does one thing (dead man's switches for scheduled jobs) and does it very well. It does not do uptime, SSL, domain, or port checks, and it does not have a real status page product — only public status badges.",
+      '[UptimeRobot](/alternatives/uptimerobot) — the default answer for "is my website up." Huge free tier (50 monitors), and it also covers SSL/domain expiry and TCP port checks. Cron-style heartbeat monitoring exists, but as an add-on on top of a product built around polling a URL, not the other way around.',
+      '[Cronitor](/alternatives/cronitor) — cron and uptime monitoring in one product, with real per-check assertions (including SSL certificate expiry conditions). The catch is the pricing model: monitors are $2/month each with no bundled tier, so the bill scales linearly with how much you watch.',
       'Checkmeup — cron, uptime, SSL, domain, and port monitoring in one flat-rate product, with white-label status pages included from the cheapest paid tier. Built specifically because none of the three above bundle all five monitor types at a flat, predictable price.',
     ],
   },
@@ -88,7 +88,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Cronitor's per-monitor pricing is the one worth doing the arithmetic on. At $2/monitor/month with no bundled allowance, watching the same 30 things Checkmeup's Solo plan covers for $9/month would run about $60/month on Cronitor — before branded status pages, which cost extra on top of that. That's not a criticism of Cronitor's product; the assertion-based checks it offers are genuinely more powerful than a simple uptime ping. It's a pricing-model difference: pay-per-monitor scales your bill with your infrastructure's growth, flat tiers don't.",
+    text: "Cronitor's per-monitor pricing is the one worth doing the arithmetic on. At $2/monitor/month with no bundled allowance, watching the same 30 things Checkmeup's [Solo plan](/pricing) covers for $9/month would run about $60/month on Cronitor — before branded status pages, which cost extra on top of that. That's not a criticism of Cronitor's product; the assertion-based checks it offers are genuinely more powerful than a simple uptime ping. It's a pricing-model difference: pay-per-monitor scales your bill with your infrastructure's growth, flat tiers don't.",
   },
   {
     type: 'h2',

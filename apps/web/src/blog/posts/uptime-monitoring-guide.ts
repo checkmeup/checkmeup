@@ -55,7 +55,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "A 1-minute check interval is wasted if the alert lands in an inbox you check twice a day. Match the channel to how fast you need to react — Telegram or SMS for anything client-facing, email for something you can afford to notice later — and make sure recovery alerts are on too, so you know when it's actually safe to stop worrying, not just when it broke.",
+    text: "A 1-minute check interval is wasted if the alert lands in an inbox you check twice a day. Match the channel to how fast you need to react — [Telegram](/docs#telegram) or [SMS](/docs#sms) for anything client-facing, email for something you can afford to notice later — and make sure recovery alerts are on too, so you know when it's actually safe to stop worrying, not just when it broke.",
   },
   {
     type: 'h2',
@@ -68,7 +68,7 @@ export const content: ContentBlock[] = [
       'A configurable check interval, short enough for the paths that actually matter to you',
       'A consecutive-failure threshold before alerting, so one flaky check does not turn into constant noise',
       'An incident log with start time, resolution time, and duration — not just a live status badge that forgets everything once it flips back to green',
-      'A public status page, if anyone outside your own team — a client, a customer — needs to see it too, without them having to ask you first',
+      'A [public status page](/docs#status-pages), if anyone outside your own team — a client, a customer — needs to see it too, without them having to ask you first',
     ],
   },
   {
@@ -84,7 +84,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's uptime monitor covers all of this — configurable check intervals down to 1 minute, keyword and JSON-body assertions so a technically-200 page doesn't slip through, a recheck 30 seconds after any failed check so one dropped request doesn't page you, full incident and response-time history, and a public status page if clients need to see it too.",
+    text: "[Checkmeup's uptime monitor](/uptime-monitoring) covers all of this — configurable check intervals down to 1 minute, keyword and JSON-body assertions so a technically-200 page doesn't slip through, a recheck 30 seconds after any failed check so one dropped request doesn't page you, full incident and response-time history, and a public status page if clients need to see it too.",
   },
   {
     type: 'signature',

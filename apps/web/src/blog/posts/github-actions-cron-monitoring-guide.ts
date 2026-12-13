@@ -33,7 +33,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Monitoring a schedule inverts the usual arrangement: instead of something calling your workflow, your workflow calls the monitor at the end of a successful run. The monitor knows the schedule you told it about and a grace period; when the expected call doesn't arrive in time, it opens an incident and alerts you. That's a dead man's switch, and it's the only mechanism that treats \"nothing happened\" as an event.",
+    text: "[Monitoring a schedule](/blog/cron-job-monitoring-guide) inverts the usual arrangement: instead of something calling your workflow, your workflow calls the monitor at the end of a successful run. The monitor knows the schedule you told it about and a grace period; when the expected call doesn't arrive in time, it opens an incident and alerts you. That's a dead man's switch, and it's the only mechanism that treats \"nothing happened\" as an event.",
   },
   {
     type: 'p',
@@ -53,7 +53,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "This is where most of these monitors go wrong. The cron expression in your workflow is when GitHub starts thinking about the run, not when it starts. Queue delays of five to fifteen minutes are normal at busy times, and the job's own runtime comes on top of that. Set the monitor's schedule to the same cron expression the workflow uses, then give it a grace period that covers the worst queue delay plus the slowest run you've actually seen — for a nightly job, 30 to 60 minutes is realistic. If you set five minutes, you'll be chasing GitHub's queue, and you'll start ignoring the alerts within a week.",
+    text: "This is where most of these monitors go wrong. The [cron expression](/tools/cron-expression) in your workflow is when GitHub starts thinking about the run, not when it starts. Queue delays of five to fifteen minutes are normal at busy times, and the job's own runtime comes on top of that. Set the monitor's schedule to the same cron expression the workflow uses, then give it a grace period that covers the worst queue delay plus the slowest run you've actually seen — for a nightly job, 30 to 60 minutes is realistic. If you set five minutes, you'll be chasing GitHub's queue, and you'll start ignoring the alerts within a week.",
   },
   {
     type: 'h3',
@@ -116,7 +116,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's cron monitor is the dead man's switch described above: a cron schedule with its own grace period, an unguessable ping URL that always answers 200, an optional start ping with a maximum duration for jobs that hang, the query string of each ping kept with it, and alerts over Telegram, Slack, email, SMS or webhook — with an option to alert only after several misses in a row, for a schedule that's allowed the occasional slip.",
+    text: "[Checkmeup's cron monitor](/cron-monitoring) is the dead man's switch described above: a cron schedule with its own grace period, an unguessable ping URL that always answers 200, an optional start ping with a maximum duration for jobs that hang, the query string of each ping kept with it, and alerts over Telegram, Slack, email, SMS or webhook — with an option to alert only after several misses in a row, for a schedule that's allowed the occasional slip.",
   },
   {
     type: 'signature',

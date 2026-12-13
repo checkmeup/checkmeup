@@ -31,7 +31,7 @@ export const content: ContentBlock[] = [
       'Scheduled work that stops. A cron job, backup, or sync that fails silently produces no error page and no angry user — just a gap in your data that gets discovered when someone needs the thing that was supposed to be there.',
       'Expiry. Certificates, domains, and paid registrations all have a fixed date attached and no mechanism to remind you at the moment it matters. These are the most preventable outages there are, and they still happen constantly, because nothing fails until the deadline passes — and then everything does at once.',
       'Responses that are technically fine. A 200 status code on a page rendering an empty template, or an API returning valid JSON with no records in it, looks healthy to anything checking status codes alone.',
-      'Infrastructure below HTTP. A database port that stopped accepting connections, or a DNS record that got edited during an unrelated migration, breaks your application without your web server ever knowing something is wrong.',
+      'Infrastructure below HTTP. A [database port](/blog/port-tcp-monitoring-guide) that stopped accepting connections, or a [DNS record](/blog/dns-record-monitoring-guide) that got edited during an unrelated migration, breaks your application without your web server ever knowing something is wrong.',
     ],
   },
   {
@@ -105,7 +105,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: 'Checkmeup covers the six failure modes above in one place — cron jobs, uptime, SSL expiry, domain expiry, ports, and DNS records — with keyword and JSON assertions on HTTP checks, three tiered advance warnings before a certificate or domain expires, at the days you pick, a tunable failure threshold, full incident history, and alerts to email, Telegram, Slack, SMS, or your own webhook.',
+    text: 'Checkmeup covers the six failure modes above in one place — [cron jobs](/cron-monitoring), [uptime](/uptime-monitoring), [SSL expiry](/ssl-monitoring), [domain expiry](/domain-expiry-monitoring), [ports](/port-monitoring), and [DNS records](/dns-monitoring) — with keyword and JSON assertions on HTTP checks, three tiered advance warnings before a certificate or domain expires, at the days you pick, a tunable failure threshold, full incident history, and alerts to email, Telegram, Slack, SMS, or your own webhook.',
   },
   {
     type: 'signature',

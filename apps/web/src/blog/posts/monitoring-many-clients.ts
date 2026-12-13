@@ -16,10 +16,10 @@ export const content: ContentBlock[] = [
   {
     type: 'ul',
     items: [
-      "An uptime check on the main site, ideally with a keyword from the page, so a blank page or a hosting provider's error page that returns 200 still counts as down.",
+      "An [uptime check](/blog/uptime-monitoring-guide) on the main site, ideally with a keyword from the page, so a blank page or a hosting provider's error page that returns 200 still counts as down.",
       'The SSL certificate, with three warnings before it expires, 14, 7 and 3 days ahead by default. Auto-renewal fails quietly more often than it should.',
       'The domain registration. A lapsed domain takes the site, the email and sometimes the name itself with it, and the renewal emails usually go to someone who left.',
-      "Every scheduled job you set up for them: backups, imports, sitemap builds. A cron monitor expects a ping each run and alerts when one doesn't arrive, which catches the job that stopped running weeks ago and never errored.",
+      "Every scheduled job you set up for them: backups, imports, sitemap builds. A [cron monitor](/blog/cron-job-monitoring-guide) expects a ping each run and alerts when one doesn't arrive, which catches the job that stopped running weeks ago and never errored.",
       'The MX record, if you manage their DNS. Mail rerouted by a bad change is invisible to every website check.',
     ],
   },
@@ -65,7 +65,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: 'A public status page with just that client\'s services answers "is it down or is it me?" before they email you, and it shows the work you do when nothing is wrong. Keep it to what the client cares about, usually the site, the shop and their email. Your internal checks like backups and DNS stay off it.',
+    text: 'A [public status page](/docs#status-pages) with just that client\'s services answers "is it down or is it me?" before they email you, and it shows the work you do when nothing is wrong. Keep it to what the client cares about, usually the site, the shop and their email. Your internal checks like backups and DNS stay off it.',
   },
   {
     type: 'h2',
@@ -73,7 +73,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "A migration or a hosting move will trip the uptime check. A maintenance window on that client's monitors silences the alerts for that period and shows the maintenance on their status page, so nobody, you included, gets woken up by work you scheduled yourself.",
+    text: "A migration or a hosting move will trip the uptime check. A [maintenance window](/docs#maintenance) on that client's monitors silences the alerts for that period and shows the maintenance on their status page, so nobody, you included, gets woken up by work you scheduled yourself.",
   },
   {
     type: 'h2',
@@ -81,7 +81,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: 'Checkmeup has projects for exactly this: one per client, each monitor in at most one. The monitor list shows each project as its own section with how many of its monitors need attention, and /monitors?project= gives every client a link of their own. Every alert for a project\'s monitor starts with the project in brackets, "[Acme] nightly database backup missed its ping", on Telegram, email, Slack and SMS, and webhook events carry projectId and projectName. Projects don\'t count against your plan.',
+    text: 'Checkmeup has [projects](/docs#projects) for exactly this: one per client, each monitor in at most one. The monitor list shows each project as its own section with how many of its monitors need attention, and /monitors?project= gives every client a link of their own. Every alert for a project\'s monitor starts with the project in brackets, "[Acme] nightly database backup missed its ping", on Telegram, email, Slack and SMS, and webhook events carry projectId and projectName. Projects don\'t count against your plan.',
   },
   {
     type: 'p',

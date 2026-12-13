@@ -3,7 +3,7 @@ import type { ContentBlock } from '../types'
 export const content: ContentBlock[] = [
   {
     type: 'p',
-    text: "A database that stopped accepting connections at 2 AM doesn't show up in an uptime check — nothing was polling a URL on that host to begin with. Neither does the admin panel someone opened to the internet during a rushed deploy and forgot to close. Both are the same kind of blind spot: a service that lives on a port, not behind a URL, and nobody's watching whether that port is doing what it's supposed to.",
+    text: "A database that stopped accepting connections at 2 AM doesn't show up in an [uptime check](/blog/uptime-monitoring-guide) — nothing was polling a URL on that host to begin with. Neither does the admin panel someone opened to the internet during a rushed deploy and forgot to close. Both are the same kind of blind spot: a service that lives on a port, not behind a URL, and nobody's watching whether that port is doing what it's supposed to.",
   },
   {
     type: 'h2',
@@ -84,7 +84,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's port monitor covers both directions — open or closed expected state, configurable check intervals, a 30-second recheck before any failed connection counts, a consecutive-failure threshold, and full incident history.",
+    text: "[Checkmeup's port monitor](/port-monitoring) covers both directions — open or closed expected state, configurable check intervals, a 30-second recheck before any failed connection counts, a consecutive-failure threshold, and full incident history.",
   },
   {
     type: 'signature',

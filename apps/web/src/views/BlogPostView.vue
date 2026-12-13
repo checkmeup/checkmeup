@@ -5,6 +5,7 @@ import { useHead } from '@unhead/vue'
 import LandingLayout from '@/layouts/LandingLayout.vue'
 import NotFoundHero from '@/components/NotFoundHero.vue'
 import BlogCta from '@/components/BlogCta.vue'
+import BlogInline from '@/components/BlogInline.vue'
 import type { BlogPost } from '@/blog/posts'
 import { articlesMeta, getPost, loadedPost } from '@/blog/posts'
 import { relatedPosts } from '@/lib/relatedPosts'
@@ -186,7 +187,7 @@ useHead({
           <article class="space-y-5">
             <template v-for="(block, i) in post.content" :key="i">
               <p v-if="block.type === 'p'" class="text-base text-[var(--text)]">
-                {{ block.text }}
+                <BlogInline :text="block.text" />
               </p>
 
               <h2
@@ -217,7 +218,7 @@ useHead({
                   <span
                     class="mt-2.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--accent)]"
                   ></span>
-                  {{ item }}
+                  <span><BlogInline :text="item" /></span>
                 </li>
               </ul>
 

@@ -11,7 +11,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Cron job monitoring answers a question your crontab can't: did this job actually run? It works as a dead man's switch, inverted from how most monitoring works. An uptime check calls your server and expects an answer; a cron monitor waits for your job to call it, and raises an alarm if the call doesn't come. The job itself reports success — the monitor's only role is noticing when a report was expected and didn't arrive.",
+    text: "Cron job monitoring answers a question your crontab can't: did this job actually run? It works as a dead man's switch, inverted from how most monitoring works. An [uptime check](/blog/uptime-monitoring-guide) calls your server and expects an answer; a cron monitor waits for your job to call it, and raises an alarm if the call doesn't come. The job itself reports success — the monitor's only role is noticing when a report was expected and didn't arrive.",
   },
   {
     type: 'h2',
@@ -66,7 +66,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: 'For a job that takes more than a few seconds, ping a start URL first as well. Then "never started" and "started but hung or died" look different, and every run gets a duration, which is the best data you have for the grace period in step 1. The start ping is chained with `;`, not `&&`, so a hiccup on the monitoring side never stops the job itself:',
+    text: 'For a job that takes more than a few seconds, [ping a start URL](/docs#cron) first as well. Then "never started" and "started but hung or died" look different, and every run gets a duration, which is the best data you have for the grace period in step 1. The start ping is chained with `;`, not `&&`, so a hiccup on the monitoring side never stops the job itself:',
   },
   {
     type: 'code',
@@ -108,7 +108,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's cron monitor is exactly the dead man's switch described above — unique ping URL, per-job grace period, execution and incident logs, alerts over Telegram, email, SMS, or webhook.",
+    text: "[Checkmeup's cron monitor](/cron-monitoring) is exactly the dead man's switch described above — unique ping URL, per-job grace period, execution and incident logs, alerts over Telegram, email, SMS, or webhook.",
   },
   {
     type: 'signature',

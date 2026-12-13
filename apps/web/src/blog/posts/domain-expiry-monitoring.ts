@@ -35,7 +35,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "That's what a domain monitor is for. Checkmeup's does a straightforward RDAP lookup — the structured, standardized successor to WHOIS — once a day for every domain you add, and compares the registration's actual expiry date against three thresholds: 30 days out, 14 days out, and 7 days out, plus a final alert if it actually expires. Each threshold only fires once, so renewing resets it cleanly instead of leaving a stale warning around or requiring you to manually dismiss anything. Alerts go out over whichever channels you've already got wired up for everything else — Telegram, Slack, email, and SMS on paid plans — so a domain nobody's watching becomes a domain that pings you the same way a downed cron job or an expiring SSL cert does.",
+    text: "That's what a [domain monitor](/domain-expiry-monitoring) is for. Checkmeup's does a straightforward [RDAP lookup](/blog/rdap-vs-whois-domain-expiry) — the structured, standardized successor to WHOIS — once a day for every domain you add, and compares the registration's actual expiry date against three thresholds: 30 days out, 14 days out, and 7 days out, plus a final alert if it actually expires. Each threshold only fires once, so renewing resets it cleanly instead of leaving a stale warning around or requiring you to manually dismiss anything. Alerts go out over whichever channels you've already got wired up for everything else — Telegram, Slack, email, and SMS on paid plans — so a domain nobody's watching becomes a domain that pings you the same way a downed cron job or an expiring SSL cert does.",
   },
   {
     type: 'link',
@@ -57,7 +57,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "None of this is exotic. It's the same instinct that makes uptime monitoring obvious — you wouldn't wait for a client to tell you their site is down — applied to the one dependency that sits underneath the site itself.",
+    text: "None of this is exotic. It's the same instinct that makes [uptime monitoring](/blog/uptime-monitoring-guide) obvious — you wouldn't wait for a client to tell you their site is down — applied to the one dependency that sits underneath the site itself.",
   },
   {
     type: 'signature',

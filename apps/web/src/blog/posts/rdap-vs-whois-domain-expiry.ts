@@ -3,7 +3,7 @@ import type { ContentBlock } from '../types'
 export const content: ContentBlock[] = [
   {
     type: 'p',
-    text: "Ask a domain monitoring tool when example.com expires and you get a date in a second. Ask about an .io, .co.il or .de domain and, depending on the tool, you might get an error, a blank field, or a confident \"domain not found\" for a domain that's clearly live. That isn't the tool being flaky. Registration data for different top-level domains lives behind different protocols, and some registries don't publish an expiry date at all.",
+    text: "Ask a [domain monitoring](/blog/domain-expiry-monitoring) tool when example.com expires and you get a date in a second. Ask about an .io, .co.il or .de domain and, depending on the tool, you might get an error, a blank field, or a confident \"domain not found\" for a domain that's clearly live. That isn't the tool being flaky. Registration data for different top-level domains lives behind different protocols, and some registries don't publish an expiry date at all.",
   },
   {
     type: 'h2',
@@ -107,7 +107,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "That table is a snapshot from October 2026. Registries add RDAP over time, and IANA's bootstrap file at data.iana.org/rdap/dns.json is the current list.",
+    text: "That table is a snapshot from October 2026. Registries add RDAP over time, and [IANA's bootstrap file](https://data.iana.org/rdap/dns.json) is the current list.",
   },
   {
     type: 'h2',
@@ -115,7 +115,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's domain monitor uses RDAP wherever a registry runs it, and WHOIS for the TLDs in the table above that publish an expiry date there, with a separate parser for each registry, written against that registry's real answers. A domain the registry doesn't know shows as an error, never as expired. Adding a domain under a TLD whose expiry can't be read is refused with the reason, rather than accepted as a monitor that can only ever show an error. The reasoning behind those choices is in a decision record on GitHub, and the full story of why domains lapse in the first place is in an earlier post on this blog.",
+    text: "[Checkmeup's domain monitor](/domain-expiry-monitoring) uses RDAP wherever a registry runs it, and WHOIS for the TLDs in the table above that publish an expiry date there, with a separate parser for each registry, written against that registry's real answers. A domain the registry doesn't know shows as an error, never as expired. Adding a domain under a TLD whose expiry can't be read is refused with the reason, rather than accepted as a monitor that can only ever show an error. The reasoning behind those choices is in a decision record on GitHub, and the full story of why domains lapse in the first place is in an earlier post on this blog.",
   },
   {
     type: 'link',

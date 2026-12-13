@@ -3,7 +3,7 @@ import type { ContentBlock } from '../types'
 export const content: ContentBlock[] = [
   {
     type: 'p',
-    text: "The backup script went into the crontab at eleven at night, with a note to set up a monitor for it in the morning. By morning there was other work, and the job ran unwatched for five weeks until the disk it wrote to filled up and it stopped. Nothing about that failure is technical: a dead man's switch would have caught it on the first night. What it lacked was the two minutes of switching to another tab, signing in and filling in a form, at the one moment you know the job exists. An MCP server moves those two minutes into the editor you're already in.",
+    text: "The backup script went into the crontab at eleven at night, with a note to set up a monitor for it in the morning. By morning there was other work, and the job ran unwatched for five weeks until the disk it wrote to filled up and it stopped. Nothing about that failure is technical: a [dead man's switch](/blog/cron-job-monitoring-guide) would have caught it on the first night. What it lacked was the two minutes of switching to another tab, signing in and filling in a form, at the one moment you know the job exists. An MCP server moves those two minutes into the editor you're already in.",
   },
   {
     type: 'h2',
@@ -39,7 +39,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Reading monitors is harmless; creating them changes your account and counts against your plan. A good server lets a key do one or the other, so make the scope match the job: a read-only key if you only want to ask what's down, a read-write key if the assistant should set monitors up. Give each machine or editor a key of its own and label it, so you can revoke one without breaking your CI scripts, which should keep their own read-only keys.",
+    text: "Reading monitors is harmless; creating them changes your account and counts against your plan. A good server lets a key do one or the other, so make the scope match the job: a read-only key if you only want to ask what's down, a read-write key if the assistant should set monitors up. Give each machine or editor a key of its own and label it, so you can revoke one without breaking your CI scripts, which should keep their own read-only keys. Keys are made in the app under Settings, API keys, on any plan, the free one included; the [MCP server's docs](/docs#mcp) show both scopes.",
   },
   {
     type: 'h3',
@@ -73,7 +73,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: 'The assistant fills in what you leave out with defaults, so say what matters: the exact schedule, how long the job can run, and which client or project it belongs to. A request like this leaves little to guess:',
+    text: 'The assistant fills in what you leave out with defaults, so say what matters: the exact schedule, how long the job can run, and which [client or project](/blog/monitoring-many-clients) it belongs to. A request like this leaves little to guess:',
   },
   {
     type: 'blockquote',
@@ -119,7 +119,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's MCP server, at https://checkmeup.net/api/v1/mcp, lists and reads monitors of all six types and creates cron, uptime, SSL and domain monitors, putting each in a project you name. A cron monitor comes back with its ping URL and a start URL for timing long runs. Keys are read-only unless you make them read-write, and monitors made through it go through the same validation, plan limits and default notification channels as the web app. It doesn't edit, pause or delete monitors.",
+    text: "[Checkmeup's MCP server](/docs#mcp), at https://checkmeup.net/api/v1/mcp, lists and reads monitors of all six types and creates cron, uptime, SSL and domain monitors, putting each in a project you name. A cron monitor comes back with its ping URL and a start URL for timing long runs. Keys are read-only unless you make them read-write, and monitors made through it go through the same validation, plan limits and default notification channels as the web app. It doesn't edit, pause or delete monitors.",
   },
   {
     type: 'signature',

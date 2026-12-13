@@ -27,7 +27,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "And the automation that's supposed to prevent this is exactly the kind of thing that fails silently, too. certbot renew running as a cron job with no monitoring on the cron job itself is a single point of failure disguised as a safety net — it works until a permissions change, a path that moved during a migration, a webhook that silently started returning a non-200, or a renewal rate limit nobody expected. When it fails, it doesn't send an email. It just quietly stops, and the countdown to that cliff keeps running.",
+    text: "And the automation that's supposed to prevent this is exactly the kind of thing that fails silently, too. certbot renew running as a cron job with [no monitoring on the cron job itself](/blog/cron-job-monitoring-guide) is a single point of failure disguised as a safety net — it works until a permissions change, a path that moved during a migration, a webhook that silently started returning a non-200, or a renewal rate limit nobody expected. When it fails, it doesn't send an email. It just quietly stops, and the countdown to that cliff keeps running.",
   },
   {
     type: 'h2',
@@ -43,7 +43,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Not the renewal cron job's own success — that's the exact mechanism that already failed silently. What catches it is something external, checking the live certificate itself rather than trusting that the process meant to renew it worked. That's the whole idea behind Checkmeup's SSL monitor: it connects to your domain daily, reads the certificate that's actually being served, and alerts at 14, 7 and 3 days before expiry by default (or 30, 14 and 7, if you'd rather hear early) — plus a final alert if it lapses anyway. It doesn't care whether certbot ran, whether the renewal webhook fired, or whether anyone remembered to check. It only cares what's actually on the wire, which is the one thing that matters at 9:14 AM.",
+    text: "Not the renewal cron job's own success — that's the exact mechanism that already failed silently. What catches it is something external, [checking the live certificate itself](/ssl-monitoring) rather than trusting that the process meant to renew it worked. That's the whole idea behind Checkmeup's SSL monitor: it connects to your domain daily, reads the certificate that's actually being served, and alerts at 14, 7 and 3 days before expiry by default (or 30, 14 and 7, if you'd rather hear early) — plus a final alert if it lapses anyway. It doesn't care whether certbot ran, whether the renewal webhook fired, or whether anyone remembered to check. It only cares what's actually on the wire, which is the one thing that matters at 9:14 AM.",
   },
   {
     type: 'link',
