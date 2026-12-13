@@ -34,3 +34,34 @@ FROM (VALUES (1, 'ever', NULL::interval), (2, 'last_30d', interval '30 days'), (
 LEFT JOIN funnel f ON p.span IS NULL OR f.created_at > now() - p.span
 GROUP BY p.ord, p.period
 ORDER BY p.ord;
+
+-- Orgs by plan, then how close the Hobby (free) ones come to its limits: what would make one
+-- upgrade. The limits are apps/api/internal/billing/plans.go's for db.PlanHobby (10 monitors,
+-- 1 status page, 5 notification channels, a 5-minute shortest interval); keep them in step.
+SELECT plan, count(*) AS orgs FROM orgs GROUP BY plan ORDER BY plan;
+
+WITH monitors AS (
+    SELECT org_id, NULL::int AS interval_mins FROM cron_monitors
+    UNION ALL SELECT org_id, interval_mins FROM uptime_monitors
+    UNION ALL SELECT org_id, NULL FROM ssl_monitors
+    UNION ALL SELECT org_id, NULL FROM domain_monitors
+    UNION ALL SELECT org_id, interval_mins FROM port_monitors
+    UNION ALL SELECT org_id, interval_mins FROM dns_monitors
+), usage AS (
+    SELECT o.id,
+           (SELECT count(*) FROM monitors m WHERE m.org_id = o.id) AS monitors,
+           (SELECT count(*) FROM status_pages s WHERE s.org_id = o.id) AS status_pages,
+           (SELECT count(*) FROM notification_channels c WHERE c.org_id = o.id) AS channels,
+           EXISTS (SELECT 1 FROM monitors m WHERE m.org_id = o.id AND m.interval_mins <= 5)
+               AS at_min_interval
+    FROM orgs o
+    WHERE o.plan = 'hobby'
+)
+SELECT count(*) AS hobby_orgs,
+       count(*) FILTER (WHERE monitors >= 8) AS monitors_8_plus,
+       count(*) FILTER (WHERE monitors >= 10) AS monitors_at_10,
+       max(monitors) AS most_monitors,
+       count(*) FILTER (WHERE status_pages >= 1) AS status_page_at_1,
+       count(*) FILTER (WHERE channels >= 4) AS channels_4_plus,
+       count(*) FILTER (WHERE at_min_interval) AS at_5min_interval
+FROM usage;
