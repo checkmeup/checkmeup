@@ -86,20 +86,22 @@ created per week have not fallen.
   → test: apps/web/src/lib/providerSignIn.test.ts "goes on to an app path"
 - A visitor whose provider's verified email matches an existing account (compared case-insensitively) is signed into that account and the provider is linked to it. If the account had a password, linking removes it, ends every other session and emails the address that the provider was linked and how to set a password again: a password sign-up never proved the email, so someone else may have registered it.
   → test: apps/api/internal/handler/oauth_test.go "TestOAuthCallback/a verified email that matches an account links it and removes its password"
-- A provider user ID already linked to one account signs into that account, even when the verified email now matches another; a verified email whose account already has a different ID from the same provider linked signs nobody in, and the sign-in page says so.
+- A provider user ID already linked to one account signs into that account, even when the verified email now matches another; a verified email whose account already has a different ID from the same provider linked signs nobody in, and the page the visitor started on says so.
   → test: apps/api/internal/handler/oauth_test.go "TestOAuthCallback/an email whose account has another ID from the same provider is refused"
   → test: apps/web/src/lib/providerSignIn.test.ts "explains an email already linked to another account of the provider"
 - A new account made through a provider gets the welcome email, and GA4's `sign_up` event carries the provider as its `method`.
   → test: apps/web/src/lib/analytics.test.ts "trackSignUp() names the provider an account was made through"
 - Signing in again with a linked provider finds the account by the provider's user ID, so it still works after the email at the provider changes.
   → test: apps/api/internal/handler/oauth_test.go "TestOAuthCallback/a linked provider finds its account by ID after the email changes"
-- A provider that returns no verified email (Google `email_verified` false; GitHub no verified primary email) signs nobody in, creates nothing, and the sign-in page says the provider has no verified email.
+- A provider that returns no verified email (Google `email_verified` false; GitHub no verified primary email) signs nobody in, creates nothing, and the page the visitor started on says the provider has no verified email.
   → test: apps/api/internal/handler/oauth_test.go "TestOAuthCallback/no verified email signs nobody in and creates nothing"
   → test: apps/api/internal/handler/oauth_test.go "TestFetchGitHubUser/takes the primary email, not another verified one"
   → test: apps/web/src/lib/providerSignIn.test.ts "names the provider whose email is unverified"
-- A callback whose `state` is missing, doesn't match the one set when the visitor left, or is older than 10 minutes, and a provider error such as the visitor cancelling, sign nobody in and return to the sign-in page saying "Signing in with Google (or GitHub) didn't finish. Try again."
+- A callback whose `state` is missing, doesn't match the one set when the visitor left, or is older than 10 minutes, and a provider error such as the visitor cancelling, sign nobody in and return to the page the visitor started on (sign-up or sign-in), with its monitor or plan hand-off, saying "Signing in with Google (or GitHub) didn't finish. Try again."
   → test: apps/api/internal/handler/oauth_test.go "TestOAuthCallback/a bad, missing or expired state and a provider error sign nobody in"
   → test: apps/web/src/lib/providerSignIn.test.ts "says a sign-in that failed or was cancelled did not finish"
+  → test: apps/api/internal/handler/oauth_test.go "TestOAuthFailReturnsToStartingPage/a cancelled sign-up goes back to sign-up with its hand-off"
+  → test: apps/web/src/views/SignUpView.test.ts "says why a Google or GitHub sign-up came back refused"
 - A URL to monitor (`monitor`, `target`) or a plan (`plan`) on the sign-up page survives the round trip to the provider: after the terms page the monitor is created or the plan's checkout opens, as after the form.
   → test: apps/api/internal/handler/oauth_test.go "TestOAuthCallback/a new visitor gets an account with no password and goes past the terms page"
   → test: apps/web/src/lib/providerSignIn.test.ts "carries the monitor hand-off and the plan to the start route"

@@ -15,6 +15,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
 import { intentQuery, parseMonitorIntent } from '@/lib/monitorIntent'
 import { parsePlanChoice } from '@/lib/planChoice'
+import { providerErrorMessage } from '@/lib/providerSignIn'
 import { plans } from '@/content/home'
 
 const router = useRouter()
@@ -39,7 +40,8 @@ onMounted(() => countFunnelStep('sign-up'))
 const email = ref('')
 const password = ref('')
 const acceptedTerms = ref(false)
-const error = ref('')
+// A Google or GitHub sign-up that came back refused says why here.
+const error = ref(providerErrorMessage(route.query))
 const loading = ref(false)
 
 function validate(): string | null {
@@ -90,7 +92,9 @@ async function submit() {
         <span class="font-medium text-[var(--text-strong)]">{{ planName }}</span>, ${{ planPrice }} a
         month.
       </p>
-      <p v-else class="text-sm text-[var(--text-dim)]">Start monitoring your services for free.</p>
+      <p v-else class="text-sm text-[var(--text-dim)]">
+        Free for 10 monitors, no card. Your first check runs within minutes.
+      </p>
     </div>
 
     <ProviderButtons />
@@ -105,6 +109,8 @@ async function submit() {
           placeholder="you@example.com"
           autocomplete="email"
           required
+          :aria-invalid="error ? 'true' : undefined"
+          :aria-describedby="error ? 'sign-up-error' : undefined"
         />
       </div>
 
@@ -117,6 +123,8 @@ async function submit() {
           placeholder="8+ characters"
           autocomplete="new-password"
           required
+          :aria-invalid="error ? 'true' : undefined"
+          :aria-describedby="error ? 'sign-up-error' : undefined"
         />
       </div>
 
@@ -134,9 +142,12 @@ async function submit() {
         </span>
       </label>
 
-      <p v-if="error" class="text-sm text-[var(--status-down)]">{{ error }}</p>
+      <p v-if="error" id="sign-up-error" role="alert" class="text-sm text-[var(--status-down)]">
+        {{ error }}
+      </p>
 
-      <Button type="submit" class="w-full" :disabled="loading || !acceptedTerms">
+      <!-- Enabled before the terms box is ticked, so a submit says what is missing. -->
+      <Button type="submit" class="w-full" :disabled="loading">
         {{ loading ? 'Creating account…' : 'Create account' }}
       </Button>
     </form>

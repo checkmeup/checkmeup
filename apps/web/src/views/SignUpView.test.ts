@@ -96,15 +96,19 @@ describe('SignUpView', () => {
     expect(countFunnelStepMock).toHaveBeenCalledWith('sign-up')
   })
 
-  it('disables the submit button until terms are accepted', async () => {
+  it('keeps the submit button enabled before terms are accepted, so a submit says what is missing', () => {
     const wrapper = mount(SignUpView, {
       global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
     })
-    const button = wrapper.find('button[type="submit"]')
-    expect(button.attributes('disabled')).toBeDefined()
-
-    await wrapper.find('input[type="checkbox"]').setValue(true)
     expect(wrapper.find('button[type="submit"]').attributes('disabled')).toBeUndefined()
+  })
+
+  it('says why a Google or GitHub sign-up came back refused', () => {
+    routeQuery = { oauth_error: 'failed', provider: 'github' }
+    const wrapper = mount(SignUpView, {
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+    expect(wrapper.find('[role="alert"]').text()).toBe("Signing in with GitHub didn't finish. Try again.")
   })
 
   it('shows a validation error when the password is shorter than 8 characters', async () => {
@@ -311,7 +315,7 @@ describe('SignUpView', () => {
       })
 
       expect(wrapper.text()).toContain("We'll watch the domain example.com")
-      expect(wrapper.text()).not.toContain('Start monitoring your services for free.')
+      expect(wrapper.text()).not.toContain('Free for 10 monitors, no card.')
     })
 
     it('says which certificate it will watch', () => {
@@ -403,7 +407,7 @@ describe('SignUpView', () => {
 
         const wrapper = await signUp()
 
-        expect(wrapper.text()).toContain('Start monitoring your services for free.')
+        expect(wrapper.text()).toContain('Free for 10 monitors, no card.')
         expect(postMock).toHaveBeenCalledOnce()
         expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard', query: {} })
         vi.clearAllMocks()

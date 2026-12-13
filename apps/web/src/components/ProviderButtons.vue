@@ -7,6 +7,8 @@ import { providerLabels, providerStartUrl } from '@/lib/providerSignIn'
 // sign-up pages (PRD accounts): full-page links to the API, which carries the
 // page's hand-off through the provider. Only providers the server has on.
 const route = useRoute()
+// From sign-up, a failed sign-in comes back to sign-up rather than sign-in.
+const from = route.name === 'sign-up' ? 'sign-up' : undefined
 const { data: providers } = useAuthProviders()
 </script>
 
@@ -16,7 +18,7 @@ const { data: providers } = useAuthProviders()
       <a
         v-for="p in providers"
         :key="p"
-        :href="providerStartUrl(p, route.query)"
+        :href="providerStartUrl(p, route.query, from)"
         class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] px-4 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
       >
         <img v-if="p === 'google'" src="/img/google-g.svg" alt="" width="16" height="16" />
@@ -26,6 +28,9 @@ const { data: providers } = useAuthProviders()
         Continue with {{ providerLabels[p] }}
       </a>
     </div>
+    <p class="text-center text-xs text-[var(--text-muted)]">
+      We only ask for your email address. No access to your code.
+    </p>
     <div class="flex items-center gap-3 text-xs text-[var(--text-muted)]">
       <span class="h-px flex-1 bg-[var(--border)]"></span>
       or with email

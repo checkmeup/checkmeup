@@ -8,6 +8,12 @@ describe('providerStartUrl', () => {
     ).toBe('/api/v1/auth/oauth/google/start?monitor=uptime&target=https%3A%2F%2Fa.com%2Fx%3Fy%3D1&plan=solo')
   })
 
+  it('names sign-up as the page to come back to', () => {
+    expect(providerStartUrl('github', { plan: 'solo' }, 'sign-up')).toBe(
+      '/api/v1/auth/oauth/github/start?plan=solo&from=sign-up',
+    )
+  })
+
   it('adds no query when there is no hand-off', () => {
     expect(providerStartUrl('github', {})).toBe('/api/v1/auth/oauth/github/start')
   })
@@ -28,7 +34,7 @@ describe('providerErrorMessage', () => {
 
   it('explains an email already linked to another account of the provider', () => {
     expect(providerErrorMessage({ oauth_error: 'identity_conflict', provider: 'google' })).toBe(
-      'The account with this email is already linked to another Google account.',
+      'The account with this email is linked to another Google account. Continue with that one.',
     )
   })
 

@@ -104,7 +104,12 @@ describe('SignInView', () => {
 
     await fillAndSubmit(wrapper, 'a@b.com', 'wrongpass')
 
-    expect(wrapper.text()).toContain('Incorrect email or password.')
+    const alert = wrapper.find('[role="alert"]')
+    expect(alert.text()).toBe(
+      'Incorrect email or password. If you signed up with Google or GitHub, continue with it above.',
+    )
+    expect(wrapper.find('#password').attributes('aria-describedby')).toBe(alert.attributes('id'))
+    expect(wrapper.find('#password').attributes('aria-invalid')).toBe('true')
     expect(authStoreMock.setUser).not.toHaveBeenCalled()
     expect(pushMock).not.toHaveBeenCalled()
   })

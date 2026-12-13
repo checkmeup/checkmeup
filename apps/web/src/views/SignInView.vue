@@ -37,7 +37,10 @@ async function submit() {
     router.push({ name: 'dashboard', query: intentQuery(intent.value) })
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) {
-      error.value = 'Incorrect email or password.'
+      // An account made with Google or GitHub, or whose password went when
+      // one was linked, has no password: say so to everyone, which tells
+      // nobody whether an account exists.
+      error.value = 'Incorrect email or password. If you signed up with Google or GitHub, continue with it above.'
     } else {
       error.value = 'Something went wrong. Please try again.'
     }
@@ -51,7 +54,7 @@ async function submit() {
   <AuthLayout>
     <div class="space-y-1">
       <h1 class="text-heading font-semibold text-[var(--text-strong)]">Sign in</h1>
-      <p class="text-sm text-[var(--text-dim)]">Enter your credentials to continue.</p>
+      <p class="text-sm text-[var(--text-dim)]">Welcome back. Your monitors kept checking while you were away.</p>
     </div>
 
     <ProviderButtons />
@@ -66,6 +69,8 @@ async function submit() {
           placeholder="you@example.com"
           autocomplete="email"
           required
+          :aria-invalid="error ? 'true' : undefined"
+          :aria-describedby="error ? 'sign-in-error' : undefined"
         />
       </div>
 
@@ -86,10 +91,14 @@ async function submit() {
           placeholder="••••••••"
           autocomplete="current-password"
           required
+          :aria-invalid="error ? 'true' : undefined"
+          :aria-describedby="error ? 'sign-in-error' : undefined"
         />
       </div>
 
-      <p v-if="error" class="text-sm text-[var(--status-down)]">{{ error }}</p>
+      <p v-if="error" id="sign-in-error" role="alert" class="text-sm text-[var(--status-down)]">
+        {{ error }}
+      </p>
 
       <Button type="submit" class="w-full" :disabled="loading">
         {{ loading ? 'Signing in…' : 'Sign in' }}
@@ -97,9 +106,9 @@ async function submit() {
     </form>
 
     <p class="text-center text-sm text-[var(--text-muted)]">
-      No account?
+      New to Checkmeup?
       <RouterLink :to="{ path: '/sign-up', query: intentQuery(intent) }" class="font-medium text-[var(--accent)]">
-        Sign up
+        Start free
       </RouterLink>
     </p>
   </AuthLayout>
