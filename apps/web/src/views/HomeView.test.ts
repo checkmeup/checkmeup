@@ -182,6 +182,11 @@ describe('HomeView', () => {
     expect(wrapper.find('img[src="/img/andrew.jpg"]').exists()).toBe(true)
     const links = wrapper.findAllComponents({ name: 'RouterLink' })
     expect(links.find((c) => c.text().includes('More about me'))!.props('to')).toBe('/about')
+    // Its key facts and links in a column beside the story.
+    const facts = wrapper.find('article aside[aria-label="Key facts"]')
+    expect(facts.text()).toContain('since 1991')
+    expect(facts.text()).toContain('More about me')
+    expect(facts.text()).toContain('Source on GitHub')
   })
 
   it('renders the full pricing details link', () => {

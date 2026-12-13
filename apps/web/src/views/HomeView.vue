@@ -304,49 +304,75 @@ useHead({
 
     <!-- Who runs it: a monitoring tool asks for trust, and a named person
          with a track record earns more of it than another feature list.
-         An editorial card, its counter the checks the service ran. -->
+         An editorial card, its key facts beside it, the counter among them
+         the checks the service ran. -->
     <section class="py-16 sm:py-20">
       <div class="mx-auto max-w-page px-5 sm:px-10">
+        <!-- From lg two columns: the story beside its key facts and links, so
+             the card has no empty right third; stacked on phones. -->
         <article
-          class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-start sm:gap-10 sm:p-10"
+          class="grid gap-8 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-10 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-12"
         >
-          <img
-            src="/img/andrew.jpg"
-            alt="Andrew Molyuk"
-            width="80"
-            height="80"
-            loading="lazy"
-            class="h-20 w-20 flex-shrink-0 rounded-xl border border-[var(--border)] object-cover"
-          />
-          <div class="flex max-w-reading flex-col gap-4">
-            <h2
-              class="text-[length:clamp(1.5rem,2.6vw,2rem)] leading-[1.15] font-semibold text-[var(--text-strong)]"
-            >
-              Run by an engineer who has kept systems up since 1991.
-            </h2>
-            <p class="text-lead text-[var(--text)]">
-              I'm Andrew Molyuk. I spent eight years as CTO of Vidcrunch, where our systems
-              handled about 23 billion events a day. Checkmeup is the small, boring tool I wanted
-              for my own cron jobs and sites: one Go service, PostgreSQL and one server<template
-                v-if="checks"
-                >, with every check it runs counted on this page</template
-              >.
-            </p>
-            <p class="text-lead text-[var(--text)]">
-              The code is public on GitHub and licensed for self-hosting, with every architecture
-              decision written down next to it. If Checkmeup ever shuts down, you get 90 days'
-              notice and can keep your monitors running on your own server. If something breaks,
-              you'll hear it from me.
-            </p>
-            <div
-              class="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[var(--border)] pt-4 text-sm font-semibold"
-            >
-              <span
-                v-if="checks"
-                data-testid="founder-checks"
-                class="rounded-md bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-ui font-normal text-[var(--text-strong)] tabular-nums"
-                >{{ checks }}</span
+          <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-10">
+            <img
+              src="/img/andrew.jpg"
+              alt="Andrew Molyuk"
+              width="80"
+              height="80"
+              loading="lazy"
+              class="h-20 w-20 flex-shrink-0 rounded-xl border border-[var(--border)] object-cover"
+            />
+            <div class="flex min-w-0 flex-col gap-4">
+              <h2
+                class="text-page font-semibold text-[var(--text-strong)]"
               >
+                Run by an engineer who has kept systems up since 1991.
+              </h2>
+              <p class="text-lead text-[var(--text)]">
+                I'm Andrew Molyuk. I spent eight years as CTO of Vidcrunch, where our systems
+                handled about 23 billion events a day. Checkmeup is the small, boring tool I wanted
+                for my own cron jobs and sites: one Go service, PostgreSQL and one server<template
+                  v-if="checks"
+                  >, with every check it runs counted on this page</template
+                >.
+              </p>
+              <p class="text-lead text-[var(--text)]">
+                The code is public on GitHub and licensed for self-hosting, with every architecture
+                decision written down next to it. If Checkmeup ever shuts down, you get 90 days'
+                notice and can keep your monitors running on your own server. If something breaks,
+                you'll hear it from me.
+              </p>
+            </div>
+          </div>
+
+          <aside
+            aria-label="Key facts"
+            class="flex flex-col gap-5 border-t border-[var(--border)] pt-6 text-sm lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12"
+          >
+            <dl class="flex flex-col gap-4">
+              <div>
+                <dt class="text-xs text-[var(--text-muted)]">Keeping systems up</dt>
+                <dd class="font-semibold text-[var(--text-strong)]">since 1991</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-[var(--text-muted)]">At Vidcrunch, as CTO</dt>
+                <dd class="font-semibold text-[var(--text-strong)]">About 23B events a day</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-[var(--text-muted)]">If Checkmeup shuts down</dt>
+                <dd class="font-semibold text-[var(--text-strong)]">90 days' notice</dd>
+              </div>
+              <div v-if="checks">
+                <dt class="text-xs text-[var(--text-muted)]">Checks run</dt>
+                <dd
+                  data-testid="founder-checks"
+                  class="font-mono text-ui text-[var(--text-strong)] tabular-nums"
+                >
+                  {{ checks }}
+                </dd>
+              </div>
+            </dl>
+            <div class="flex flex-col gap-2 font-semibold">
               <RouterLink to="/about" class="text-[var(--accent)] hover:underline"
                 >More about me →</RouterLink
               >
@@ -358,7 +384,7 @@ useHead({
                 >Source on GitHub →</a
               >
             </div>
-          </div>
+          </aside>
         </article>
       </div>
     </section>
