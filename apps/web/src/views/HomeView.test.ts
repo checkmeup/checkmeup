@@ -214,13 +214,12 @@ describe('HomeView', () => {
     expect(wrapper.findComponent({ name: 'CtaBanner' }).text()).toContain(
       'Know before your client does.',
     )
-    // One wording for signing up: "Start free" here and in the header, the
-    // hero's adding "no credit card".
-    const cta = wrapper
-      .findComponent({ name: 'CtaBanner' })
-      .findAllComponents({ name: 'RouterLink' })
-      .find((c) => c.text() === 'Start free')!
-    expect(cta.props('to')).toBe('/sign-up')
+    // Its subtitle asks for a URL, so it holds the hero's URL field again,
+    // under its own id.
+    const banner = wrapper.findComponent({ name: 'CtaBanner' })
+    expect(banner.find('[data-test="cta-url-form"]').exists()).toBe(true)
+    expect(banner.find('#cta-url').exists()).toBe(true)
+    expect(wrapper.findAll('#hero-url')).toHaveLength(1)
   })
 
   // One story from the headline down: a client's site goes down, and the

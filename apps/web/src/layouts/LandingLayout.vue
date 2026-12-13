@@ -215,7 +215,7 @@ const footerColumns = [
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-[var(--border)]">
+    <footer class="border-t border-[var(--border)] bg-[var(--surface)]">
       <div class="max-w-page mx-auto px-4 sm:px-6 py-12">
         <div class="mb-9 flex flex-col items-start gap-10 lg:flex-row lg:justify-between">
           <div class="max-w-[260px]">

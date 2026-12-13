@@ -387,6 +387,7 @@ useHead({
     <CtaBanner
       title="Know before your client does."
       subtitle="Free for 10 monitors, no credit card. Paste a URL and it's watched a minute later."
+      url-form
     />
   </LandingLayout>
 </template>

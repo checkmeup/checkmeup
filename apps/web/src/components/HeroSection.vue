@@ -1,29 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
-import Button from '@/components/ui/Button.vue'
-import Input from '@/components/ui/Input.vue'
+import { RouterLink } from 'vue-router'
+import UrlStartForm from '@/components/UrlStartForm.vue'
 import PingSimulator from '@/components/PingSimulator.vue'
 import { monitorTypes } from '@/content/home'
-import { normalizeUrl } from '@/lib/monitorIntent'
-import { countFunnelStep } from '@/lib/funnel'
-
-// The hero's call to action (PRD onboarding): the URL typed goes on to
-// sign-up, which starts the account with an uptime monitor on it.
-const router = useRouter()
-const url = ref('')
-const urlError = ref('')
-
-function startMonitoring() {
-  const target = normalizeUrl(url.value)
-  if (!target) {
-    urlError.value = 'Type a website address, like yourclient.com.'
-    return
-  }
-  urlError.value = ''
-  countFunnelStep('hero-sign-up')
-  void router.push({ path: '/sign-up', query: { monitor: 'uptime', target } })
-}
 
 function scrollToRow(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
@@ -67,39 +46,7 @@ function scrollToRow(id: string) {
             breaks, you hear about it on Telegram, Slack or email — before the person who pays you
             does.
           </p>
-          <form
-            class="flex max-w-[480px] flex-col gap-2.5"
-            novalidate
-            data-test="hero-url-form"
-            @submit.prevent="startMonitoring"
-          >
-            <label for="hero-url" class="sr-only">Your website's address</label>
-            <div class="flex flex-col gap-2 sm:flex-row">
-              <Input
-                id="hero-url"
-                v-model="url"
-                @input="urlError = ''"
-                type="url"
-                placeholder="yourclient.com"
-                autocomplete="url"
-                class="h-11 bg-[var(--surface)] text-base shadow-[var(--shadow-card)] aria-invalid:border-[var(--status-down)] sm:flex-1"
-                :aria-invalid="urlError ? 'true' : undefined"
-                aria-describedby="hero-url-note"
-              />
-              <Button type="submit" size="lg" class="px-6 text-md">Start monitoring</Button>
-            </div>
-            <p
-              v-if="urlError"
-              role="alert"
-              class="text-ui text-[var(--status-down)]"
-              data-test="hero-url-error"
-            >
-              {{ urlError }}
-            </p>
-            <p id="hero-url-note" class="text-ui text-[var(--text-dim)]">
-              Free for 10 monitors, no card.
-            </p>
-          </form>
+          <UrlStartForm input-id="hero-url" note="Free for 10 monitors, no card." />
           <!-- The other way in, for a job rather than a site: its own line,
                not small print beside the price. -->
           <RouterLink
