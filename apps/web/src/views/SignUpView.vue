@@ -87,7 +87,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout>
+  <AuthLayout status-strip>
     <div class="space-y-1">
       <h1 class="text-heading font-semibold text-[var(--text-strong)]">Create account</h1>
       <p v-if="creates" class="text-sm text-[var(--text-dim)]">

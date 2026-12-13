@@ -13,6 +13,10 @@ import { usePlatformStats } from '@/composables/usePlatformStats'
 // same size, so nothing jumps and no made-up status flashes before the real
 // one. Only if the request fails (like a local dev database without that
 // page) does it fall back to an example: eighty-nine good days, then one down.
+// exampleOnFailure false: render nothing instead, where an example's red day
+// would read as a real outage (under the sign-in form).
+const props = withDefaults(defineProps<{ exampleOnFailure?: boolean }>(), { exampleOnFailure: true })
+
 const example = Array.from({ length: 90 }, (_, i) => ({ ok: i !== 89 }))
 const skeleton = Array.from({ length: 90 }, () => ({ ok: null }))
 
@@ -52,7 +56,11 @@ onMounted(async () => {
   <!-- checkmeup.net's own status: a skeleton while it loads, then live;
        the example job only if it can't load. Phones show the last 30
        days: 90 ticks in ~360px are hairlines. -->
-  <div class="flex min-w-0 flex-col gap-3" :aria-busy="!live && !failed">
+  <div
+    v-if="!failed || props.exampleOnFailure"
+    class="flex min-w-0 flex-col gap-3"
+    :aria-busy="!live && !failed"
+  >
     <div class="flex flex-col gap-1">
       <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
         <span v-if="!failed">
