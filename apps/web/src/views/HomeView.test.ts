@@ -63,14 +63,15 @@ describe('HomeView', () => {
     expect(docs!.props('to')).toBe('/docs')
   })
 
-  it('shows each of the six monitor types as a card with what it watches, how often, when it alerts, and a preview', () => {
+  it('shows each of the six monitor types as a card with how often it looks, two lines on it, and a preview', () => {
     const wrapper = mountHome()
 
     const card = (id: string) => wrapper.find(`article#${id}`).text()
     expect(card('cron')).toContain('Cron job monitoring')
     expect(card('cron')).toContain('0 3 * * *')
-    expect(card('cron')).toContain('Your schedule + grace window')
-    expect(card('cron')).toContain('e.g. alert if a 5-min job hangs')
+    expect(card('cron')).toContain('a run never finishes')
+    expect(card('cron')).not.toContain('Watches')
+    expect(card('cron')).not.toContain('Alerts you when')
     expect(card('uptime')).toContain('Uptime monitoring')
     expect(card('uptime')).toContain('142ms')
     expect(card('uptime')).toContain('200 OK')
@@ -81,12 +82,28 @@ describe('HomeView', () => {
     expect(card('port')).toContain('Port (TCP) monitoring')
     expect(card('port')).toContain('tcp://db.internal:5432')
     expect(card('port')).toContain('OPEN (4ms)')
-    expect(card('port')).toContain('A raw TCP connect to host:port')
+    expect(card('port')).toContain('Connects to host:port')
     expect(card('dns')).toContain('DNS record monitoring')
     expect(card('dns')).toContain('203.0.113.10')
     expect(card('dns')).toContain('198.51.100.7')
-    expect(card('dns')).toContain('The record changes or stops resolving')
+    expect(card('dns')).toContain('Alerts if it changes or stops resolving')
     expect(wrapper.find('table#monitor-types').exists()).toBe(false)
+
+    // How often, in the card's corner: mono for a value, not for a phrase.
+    const often = (id: string) => wrapper.find(`article#${id} [data-testid="often"]`)
+    expect(often('cron').text()).toBe('Schedule + grace')
+    expect(often('cron').classes()).not.toContain('font-mono')
+    expect(often('uptime').text()).toBe('1 min')
+    expect(often('uptime').classes()).toContain('font-mono')
+    expect(often('ssl').text()).toBe('daily')
+  })
+
+  it("draws the domain card's sent warning amber, as a warning, not red as an outage", () => {
+    const wrapper = mountHome()
+
+    const sent = wrapper.findAll('article#domain span').find((s) => s.text() === '30d sent')!
+    expect(sent.classes().join(' ')).toContain('text-[var(--status-degraded)]')
+    expect(sent.classes().join(' ')).not.toContain('status-down')
   })
 
   it('links the three free tools from a note under the monitor cards', () => {

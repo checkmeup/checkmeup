@@ -61,12 +61,17 @@ export const planRows = [
 export const everyPlan =
   'Every plan: all six monitor types, projects, execution logs, incidents, maintenance windows, and Telegram, email, Slack and webhook alerts.'
 
-// The landing page's spec sheet of monitor types. Intervals and thresholds
-// match DocsView — keep the two in sync. `id` is the row's anchor, which the
-// hero's eyebrow links to.
+// The monitor types, as the landing page's cards and the monitor type pages
+// show them. Intervals and thresholds match DocsView — keep the two in sync.
+// `id` is the card's anchor, which the hero's eyebrow links to. `summary` is
+// the card's two lines, `badge` how often it looks, in the card's corner:
+// mono only when it's a value (`1 min`), not a phrase. The type pages show
+// `watches`, `often` and `alerts` in full.
 export const monitorTypes = [
   {
     id: 'cron',
+    summary: 'Your job pings us when it ends. We alert if the ping is late or a run never finishes.',
+    badge: { text: 'Schedule + grace', mono: false },
     name: 'Cron job monitoring',
     watches: 'A ping your job sends when it finishes',
     often: 'Your schedule + grace window',
@@ -75,6 +80,8 @@ export const monitorTypes = [
   },
   {
     id: 'uptime',
+    summary: "Checks a URL's status, a keyword or JSON. Alerts on errors and slow responses.",
+    badge: { text: '1 min', mono: true },
     name: 'Uptime monitoring',
     watches: 'A URL: its status code, a keyword, or JSON fields',
     often: '1 min',
@@ -83,6 +90,8 @@ export const monitorTypes = [
   },
   {
     id: 'ssl',
+    summary: "Reads the certificate on port 443. Warns 14, 7 and 3 days out, or once it's invalid.",
+    badge: { text: 'daily', mono: true },
     name: 'SSL expiry monitoring',
     watches: 'The certificate on port 443',
     often: 'daily',
@@ -91,6 +100,8 @@ export const monitorTypes = [
   },
   {
     id: 'domain',
+    summary: "Watches the domain's registration. Warns 30, 14 and 7 days before it expires.",
+    badge: { text: 'daily', mono: true },
     name: 'Domain expiry monitoring',
     watches: "The domain's registration",
     often: 'daily',
@@ -99,6 +110,8 @@ export const monitorTypes = [
   },
   {
     id: 'port',
+    summary: 'Connects to host:port. Alerts when it stops answering, or a closed one opens.',
+    badge: { text: '1 min', mono: true },
     name: 'Port (TCP) monitoring',
     watches: 'A raw TCP connect to host:port',
     often: '1 min',
@@ -107,6 +120,8 @@ export const monitorTypes = [
   },
   {
     id: 'dns',
+    summary: 'Watches A, AAAA, CNAME, MX, TXT or NS. Alerts if it changes or stops resolving.',
+    badge: { text: '1 min', mono: true },
     name: 'DNS record monitoring',
     watches: 'An A, AAAA, CNAME, MX, TXT or NS record',
     often: '1 min',

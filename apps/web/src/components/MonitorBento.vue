@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { monitorTypes } from '@/content/home'
 
-// The six monitor types as a 3×2 bento (Design System v4): each card a
-// miniature of what that monitor shows, then what it watches, how often it
-// looks and when it alerts. The previews are drawings of example data, not
-// live checks. `id` is the anchor the hero's eyebrow scrolls to.
+// The six monitor types as a 3×2 bento (Design System v4): each card its name
+// with how often it looks in the corner, a miniature of what that monitor
+// shows, and two lines on what it watches and when it alerts. The previews
+// are drawings of example data, not live checks. `id` is the anchor the
+// hero's eyebrow scrolls to.
 
 // The uptime sparkline: response times in ms, oldest first, drawn into a
 // 120×32 box.
@@ -19,14 +20,27 @@ const sparkline = latencies
 </script>
 
 <template>
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <!-- Phones get a row to swipe, the next card peeking in at the edge, rather
+       than six cards stacked 2000px deep; from sm a grid, 3×2 from lg. The
+       row bleeds to the screen's edges and snaps each card to the column. -->
+  <div
+    class="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
+  >
     <article
       v-for="m in monitorTypes"
       :id="m.id"
       :key="m.id"
-      class="flex scroll-mt-24 flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-card-hover)]"
+      class="flex w-[82%] flex-shrink-0 scroll-mt-24 snap-start flex-col gap-4 rounded-xl sm:w-auto border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-card-hover)]"
     >
-      <h3 class="text-md font-semibold text-[var(--text-strong)]">{{ m.name }}</h3>
+      <div class="flex items-start justify-between gap-3">
+        <h3 class="text-md font-semibold text-[var(--text-strong)]">{{ m.name }}</h3>
+        <span
+          data-testid="often"
+          class="flex-shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-xs whitespace-nowrap text-[var(--text)]"
+          :class="m.badge.mono ? 'font-mono' : ''"
+          >{{ m.badge.text }}</span
+        >
+      </div>
 
       <!-- The preview: the same height on every card, so the text below
            lines up across a row. -->
@@ -102,8 +116,9 @@ const sparkline = latencies
             Expires in 30d
           </div>
           <div class="mt-1.5 flex gap-1.5 text-2xs">
+            <!-- A warning, not an outage: amber, as the SSL card's days left. -->
             <span
-              class="rounded-full bg-[var(--status-down-wash)] px-2 py-0.5 text-[var(--status-down)]"
+              class="rounded-full bg-[color-mix(in_srgb,var(--status-degraded)_12%,transparent)] px-2 py-0.5 text-[var(--status-degraded)]"
               >30d sent</span
             >
             <span class="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--text-muted)]"
@@ -142,25 +157,7 @@ const sparkline = latencies
         </template>
       </div>
 
-      <dl class="flex flex-col gap-2.5 text-sm leading-[1.5]">
-        <div>
-          <dt class="text-xs text-[var(--text-muted)]">Watches</dt>
-          <dd class="text-[var(--text)]">{{ m.watches }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-[var(--text-muted)]">How often</dt>
-          <dd>
-            <span class="font-mono text-ui text-[var(--text-strong)]">{{ m.often }}</span>
-            <span v-if="m.oftenNote" class="ml-2 text-xs text-[var(--text-muted)]">{{
-              m.oftenNote
-            }}</span>
-          </dd>
-        </div>
-        <div>
-          <dt class="text-xs text-[var(--text-muted)]">Alerts you when</dt>
-          <dd class="text-[var(--text)]">{{ m.alerts }}</dd>
-        </div>
-      </dl>
+      <p class="text-sm text-[var(--text)]">{{ m.summary }}</p>
     </article>
   </div>
 </template>
