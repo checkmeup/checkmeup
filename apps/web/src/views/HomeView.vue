@@ -22,6 +22,10 @@ const badgeSnippet = computed(() =>
     ? `[![status](${badgeUrl})](${statusUrl})`
     : `<a href="${statusUrl}"><img src="${badgeUrl}" alt="status"></a>`,
 )
+// The snippet in pieces, each ending at a path's / or a space and kept
+// whole, so it wraps there and never mid-word (badge.sv / g), inside https:// or in </a>, without a
+// scrollbar to show it all.
+const snippetParts = computed(() => badgeSnippet.value.split(/(?<=(?<![:/<])\/| )/))
 const copied = ref(false)
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -262,9 +266,10 @@ useHead({
                 </button>
               </div>
               <code
-                class="block overflow-x-auto px-3 py-2.5 font-mono text-xs leading-relaxed whitespace-nowrap text-[var(--text)]"
-                >{{ badgeSnippet }}</code
-              >
+                class="block px-3 py-2.5 font-mono text-xs leading-relaxed text-[var(--text)]"
+                ><template v-for="(part, i) in snippetParts" :key="i"
+                  ><span class="whitespace-nowrap">{{ part }}</span><wbr /></template
+              ></code>
             </div>
           </div>
           <OwnStatusStrip />

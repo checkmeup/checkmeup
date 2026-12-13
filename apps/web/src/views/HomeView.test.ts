@@ -272,12 +272,18 @@ describe('HomeView', () => {
     expect(wrapper.find('[aria-label="1 of the last 40 checks failed"]').exists()).toBe(true)
   })
 
-  it('keeps the badge snippet on one line that scrolls, rather than breaking a word', () => {
+  it('wraps the badge snippet only after a slash or a space, never mid-word or in a scrollbar', () => {
     const wrapper = mountHome()
 
     const snippet = wrapper.findAll('code').find((c) => c.text().includes('badge.svg'))!
-    expect(snippet.classes()).toEqual(expect.arrayContaining(['whitespace-nowrap', 'overflow-x-auto']))
+    expect(snippet.text()).toBe(
+      '[![status](https://checkmeup.net/status/checkmeup-net/badge.svg)](https://checkmeup.net/status/checkmeup-net)',
+    )
     expect(snippet.classes()).not.toContain('break-all')
+    expect(snippet.classes()).not.toContain('overflow-x-auto')
+    expect(snippet.html()).toContain('checkmeup.net/</span><wbr>')
+    expect(snippet.html()).not.toContain('https:/</span><wbr>')
+    expect(snippet.html()).not.toMatch(/badge\.sv<\/span><wbr>/)
   })
 
   it('marks an included feature in the plan comparison with an icon labelled Included', () => {
