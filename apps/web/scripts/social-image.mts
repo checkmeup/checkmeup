@@ -67,6 +67,8 @@ export function palette() {
     statusDown: color('status-down'),
     terminalBg: color('terminal-bg'),
     terminalDim: color('terminal-dim'),
+    // Secondary text on a light card over the dark background.
+    muted: color('text-muted'),
     border: color('border-strong'),
     onAccent: color('on-accent'),
     // The logo's mark is drawn in green-700 and green-500, which vanish at the

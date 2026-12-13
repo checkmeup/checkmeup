@@ -1,7 +1,7 @@
 // Draws the homepage's social card, public/img/checkmeup-og.png, in the look
 // of every other page's (scripts/social-image.mts, PRD social-images): the
-// landing hero's headline, its cron line and missed-ping alert, and a 90-day
-// strip with the one miss. Run by hand when the hero changes:
+// landing hero's headline, its website's failing checks and downtime alert,
+// and a 90-day strip with the one outage. Run by hand when the hero changes:
 //   bun scripts/homepage-card.mts
 // The PNG is committed, not built: it is also the card a page falls back to
 // when its own image fails to render, so it can't depend on the renderer.
@@ -44,7 +44,7 @@ const hero = div({ flexDirection: 'column', width: 500 }, [
   ),
   div(
     { ...sans(400), marginTop: 18, fontSize: 22, lineHeight: 1.45, color: colors.dim },
-    'Add one line to a cron job, or paste a URL. When something stops, you hear about it first.',
+    'Uptime, cron job, SSL and domain monitoring for the sites you look after.',
   ),
   div({ alignItems: 'center', gap: 24, marginTop: 26 }, [
     div(
@@ -56,7 +56,7 @@ const hero = div({ flexDirection: 'column', width: 500 }, [
         backgroundColor: colors.accent,
         color: colors.onAccent,
       },
-      'Start free — no credit card',
+      'Start monitoring — free',
     ),
     div({ ...mono, fontSize: 20, color: colors.dim }, 'checkmeup.net'),
   ]),
@@ -76,12 +76,13 @@ const terminal = div(
   },
   [
     div({ justifyContent: 'space-between', marginBottom: 4, color: colors.terminalDim }, [
-      div({}, 'crontab -e'),
-      div({}, 'server-01'),
+      div({}, 'acme-shop.com · uptime'),
+      div({}, 'every minute'),
     ]),
-    div({ color: colors.terminalDim }, '# nightly database backup'),
-    div({}, '0 3 * * * /opt/backup.sh'),
-    div({ paddingLeft: 20, color: colors.accent }, '&& curl -fsS checkmeup.net/ping/k7f2c9'),
+    div({ color: colors.terminalDim }, '# GET https://acme-shop.com'),
+    div({}, '14:30:00  200 OK · 142ms'),
+    div({}, '14:31:00  200 OK · 138ms'),
+    div({ color: colors.statusDown }, '14:32:00  HTTP 503 · down'),
   ],
 )
 
@@ -99,15 +100,15 @@ const alert = div(
     div({ flexDirection: 'column', flexGrow: 1, gap: 6 }, [
       div({ justifyContent: 'space-between' }, [
         div({ ...sans(600), fontSize: 17 }, 'Checkmeup'),
-        div({ ...mono, fontSize: 16, color: colors.terminalDim }, '03:05'),
+        div({ ...mono, fontSize: 16, color: colors.muted }, '14:32'),
       ]),
       div({ ...sans(600), alignItems: 'center', gap: 10, fontSize: 20 }, [
         div({ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.statusDown }),
-        'nightly-backup missed its 03:00 ping',
+        'acme-shop.com is down',
       ]),
       div(
-        { ...sans(400), fontSize: 14, color: colors.terminalDim },
-        'Last ping yesterday at 03:00 · grace period 5 min · Telegram',
+        { ...sans(400), fontSize: 14, color: colors.muted },
+        'HTTP 503, again on the recheck 30s later · Telegram',
       ),
     ]),
   ],
@@ -117,7 +118,7 @@ const story = div({ flexDirection: 'column', width: 520 }, [
   terminal,
   div(
     { ...mono, margin: '14px 0 14px 20px', fontSize: 16, color: colors.dim },
-    '↓ 03:00 passes, no ping arrives',
+    '↓ the site stops answering',
   ),
   alert,
 ])
@@ -125,13 +126,13 @@ const story = div({ flexDirection: 'column', width: 520 }, [
 const strip = div({ flexDirection: 'column', gap: 12 }, [
   div({ justifyContent: 'space-between', fontSize: 18, color: colors.dim }, [
     div({ ...sans(400) }, [
-      div({ ...sans(600), color: colors.text }, 'nightly-backup'),
+      div({ ...sans(600), color: colors.text }, 'acme-shop.com'),
       // A no-break space: satori trims a plain one at the start of a text.
-      '\u00a0· Cron · last 90 days',
+      '\u00a0· Uptime · last 90 days',
     ]),
-    div({ ...sans(400) }, '1 missed ping'),
+    div({ ...sans(400) }, '1 outage'),
   ]),
-  checkStrip(90, 4, colors.tickUp, { at: 61, color: colors.statusDown }),
+  checkStrip(90, 4, colors.tickUp, { at: 89, color: colors.statusDown }),
 ])
 
 const card = div(
