@@ -38,6 +38,7 @@ Write a token as `bg-[var(--token)]`, never `bg-[--token]` (it compiles to inval
 | `--surface` | Cards, tables, panels | `#131816` | `#f7f9f7` | `#ffffff` |
 | `--surface-subtle` | Table headers, inset panels | `#131816` | `#f7f9f7` | `#eff3f7` |
 | `--surface-raised` | Hover, selected tab, inline code, chips | `#1a201e` | `#f1f4f1` | `#e9eef4` |
+| `--segment-selected` | The selected segment of a segmented control, lifted off its track | `#262d2a` | `#ffffff` | `#ffffff` |
 | `--border` | Dividers, card outlines | `#232a27` | `#e4e8e4` | `#e3e8ee` |
 | `--border-strong` | Input and secondary-button outlines | `#323b37` | `#d6dcd7` | `#cbd5e1` |
 | `--text-strong` | Headings, key figures | `#ecf0ee` | `#111714` | `#0a2540` |
@@ -206,7 +207,9 @@ Patterns too varied in layout for a component are recipes, written out in full:
 - **Pill**: `rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs`,
   mono for machine values; on an accent, `bg-[var(--accent-wash)] text-[var(--accent)]`, no border.
 - **Segmented control**: a `rounded-lg bg-[var(--surface-subtle)] p-1` track; segments
-  `rounded-md text-ui`, the selected one `bg-[var(--bg)] shadow-[var(--shadow-sm)]`.
+  `rounded-md text-ui`, `min-h-10 sm:min-h-8`, `aria-pressed` on each; the selected one
+  `bg-[var(--segment-selected)] shadow-[var(--shadow-sm)]`, which in the dark is lighter than the track
+  (`--bg` there sank below it).
 - **Inline code**: the `inline-code` utility in `style.css`.
 - **Long page** (docs, FAQ): `PageHero`, then `SectionNav` (`components/SectionNav.vue`) beside a
   `max-w-reading` column of `scroll-mt-24` sections headed `text-title`, prose `text-base` in

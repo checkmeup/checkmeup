@@ -374,19 +374,21 @@ function limitLabel(used: number, limit: number) {
           <template #description>Switch plans any time; a change between paid plans is prorated.</template>
           <div class="flex flex-col gap-6">
             <!-- Cycle toggle (shared by Upgrade and paid-tier Downgrade lists) -->
-            <div v-if="showCycleToggle" class="inline-flex self-start gap-0.5 rounded-lg bg-[var(--surface-raised)] p-[3px]">
+            <div v-if="showCycleToggle" class="inline-flex self-start gap-0.5 rounded-lg bg-[var(--surface-subtle)] p-1">
               <button
                 type="button"
-                class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
-                :class="cycle === 'monthly' ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'"
+                :aria-pressed="cycle === 'monthly'"
+                class="min-h-10 rounded-md px-4 text-ui font-medium transition-colors hover:cursor-pointer sm:min-h-8"
+                :class="cycle === 'monthly' ? 'bg-[var(--segment-selected)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'"
                 @click="cycle = 'monthly'"
               >
                 Monthly
               </button>
               <button
                 type="button"
-                class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
-                :class="cycle === 'annual' ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'"
+                :aria-pressed="cycle === 'annual'"
+                class="min-h-10 rounded-md px-4 text-ui font-medium transition-colors hover:cursor-pointer sm:min-h-8"
+                :class="cycle === 'annual' ? 'bg-[var(--segment-selected)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'"
                 @click="cycle = 'annual'"
               >
                 Annual <span class="text-[var(--accent)]">— 2 months free</span>

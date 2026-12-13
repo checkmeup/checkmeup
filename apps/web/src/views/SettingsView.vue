@@ -51,13 +51,14 @@ function formatDate(iso: string | null): string {
       <LabeledSection title="Appearance">
         <template #description>Choose how Checkmeup looks on this device.</template>
 
-        <div class="inline-flex gap-0.5 rounded-lg bg-[var(--surface-raised)] p-[3px]">
+        <div class="inline-flex gap-0.5 rounded-lg bg-[var(--surface-subtle)] p-1">
           <button
             type="button"
-            class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
+            :aria-pressed="theme === 'dark'"
+            class="min-h-10 rounded-md px-4 text-ui font-medium transition-colors hover:cursor-pointer sm:min-h-8"
             :class="
               theme === 'dark'
-                ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
+                ? 'bg-[var(--segment-selected)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
                 : 'text-[var(--text-dim)] hover:text-[var(--text)]'
             "
             @click="setTheme('dark')"
@@ -66,10 +67,11 @@ function formatDate(iso: string | null): string {
           </button>
           <button
             type="button"
-            class="min-h-[34px] rounded-lg px-4 text-sm font-medium transition-colors hover:cursor-pointer"
+            :aria-pressed="theme === 'light'"
+            class="min-h-10 rounded-md px-4 text-ui font-medium transition-colors hover:cursor-pointer sm:min-h-8"
             :class="
               theme === 'light'
-                ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
+                ? 'bg-[var(--segment-selected)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
                 : 'text-[var(--text-dim)] hover:text-[var(--text)]'
             "
             @click="setTheme('light')"

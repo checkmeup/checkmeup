@@ -140,10 +140,11 @@ const featureRows: TableRow[] = [
       <div class="inline-flex gap-0.5 rounded-lg bg-[var(--surface-subtle)] p-1">
         <button
           type="button"
+          :aria-pressed="cycle === 'monthly'"
           class="min-h-10 rounded-md px-4 text-ui font-medium transition-colors hover:cursor-pointer sm:min-h-8"
           :class="
             cycle === 'monthly'
-              ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
+              ? 'bg-[var(--segment-selected)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
               : 'text-[var(--text-dim)] hover:text-[var(--text)]'
           "
           @click="cycle = 'monthly'"
@@ -152,10 +153,11 @@ const featureRows: TableRow[] = [
         </button>
         <button
           type="button"
+          :aria-pressed="cycle === 'annual'"
           class="min-h-10 rounded-md px-4 text-ui font-medium transition-colors hover:cursor-pointer sm:min-h-8"
           :class="
             cycle === 'annual'
-              ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
+              ? 'bg-[var(--segment-selected)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
               : 'text-[var(--text-dim)] hover:text-[var(--text)]'
           "
           @click="cycle = 'annual'"

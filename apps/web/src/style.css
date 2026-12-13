@@ -78,6 +78,9 @@
   --surface: #131816;
   --surface-subtle: #131816;
   --surface-raised: #1a201e;
+  /* The selected segment of a segmented control: lighter than its track in
+     the dark, white in the light palettes, so it lifts off the track. */
+  --segment-selected: #262d2a;
   --border: #232a27;
 
   /* Input and secondary-button outlines — a step stronger than --border,
@@ -157,6 +160,7 @@
   --surface: #f7f9f7;
   --surface-subtle: #f7f9f7;
   --surface-raised: #f1f4f1;
+  --segment-selected: #fff;
   --border: #e4e8e4;
   --border-strong: #d6dcd7;
   --text-muted: #656e69;
@@ -194,6 +198,7 @@
   --border: #e3e8ee;
   --border-strong: #cbd5e1;
   --surface-raised: #e9eef4;
+  --segment-selected: #fff;
   --text-strong: #0a2540;
   --text: #425466;
   --text-dim: #56657a;
