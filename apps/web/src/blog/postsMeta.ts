@@ -39,6 +39,16 @@ export const postsMeta: BlogPostMetaEntry[] = [
       'A scheduled GitHub Actions workflow can stop without ever failing: disabled after 60 days, delayed, or never queued. How to notice when it does.',
   },
   {
+    file: 'v1-91-to-v1-92-google-github-sign-in',
+    slug: 'v1-91-to-v1-92-google-github-sign-in',
+    kind: 'release',
+    title: 'v1.91–v1.92: Sign In with Google and GitHub',
+    date: 'December 13, 2026',
+    readTime: '3 min read',
+    excerpt:
+      'You can now sign up and sign in to Checkmeup with Google or GitHub, which share only your email address. A verified email that matches an existing account signs into it, and the sign-in page remembers the button you used last.',
+  },
+  {
     file: 'v1-81-to-v1-82-mcp-server',
     slug: 'v1-81-to-v1-82-mcp-server',
     kind: 'release',
