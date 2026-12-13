@@ -125,8 +125,12 @@
   --terminal-header: #232a27;
   --terminal-text: #ecf0ee;
   --terminal-dim: #9aa39e;
+
   /* A failure in a terminal: the dark theme's red, which keeps 4.5:1 on
-     every theme's terminal, where the light theme's would not. */
+     every theme's terminal, where the light theme's would not. A literal,
+     as every token here is: var(--status-down) would take the light
+     theme's red wherever that theme overrides it. */
+  /* stylelint-disable-next-line color-no-hex */
   --terminal-down: #f0605a;
   --terminal-accent: var(--color-green-300);
 

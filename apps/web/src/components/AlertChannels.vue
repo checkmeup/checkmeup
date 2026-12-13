@@ -26,7 +26,9 @@ async function onTabKey(e: KeyboardEvent, i: number) {
   if (!step) return
   e.preventDefault()
   const next = (i + step + channels.length) % channels.length
-  active.value = channels.at(next)!.key
+  const channel = channels.at(next)
+  if (!channel) return
+  active.value = channel.key
   await nextTick()
   tabs.value.at(next)?.focus()
 }
