@@ -180,6 +180,9 @@ type oauthState struct {
 	Monitor  string `json:"m,omitempty"`
 	Target   string `json:"t,omitempty"`
 	Plan     string `json:"pl,omitempty"`
+	// From is "sign-up" when the visitor started on the sign-up page, where a
+	// failure sends them back; otherwise they go back to sign-in.
+	From string `json:"f,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -266,6 +269,9 @@ func (h *AuthHandler) OAuthStart(w http.ResponseWriter, r *http.Request) {
 		Target:   handoffParam(q, "target"),
 		Plan:     handoffParam(q, "plan"),
 	}
+	if q.Get("from") == "sign-up" {
+		st.From = "sign-up"
+	}
 	signed, err := h.signState(st, time.Now())
 	if err != nil {
 		respond.Error(w, http.StatusInternalServerError, "internal error", "internal_error")
@@ -291,22 +297,22 @@ func (h *AuthHandler) OAuthCallback(w http.ResponseWriter, r *http.Request) {
 	st, err := h.checkCallbackState(r, p)
 	if err != nil {
 		slog.Info("oauth callback refused", "provider", name, "err", err)
-		h.oauthFail(w, r, name, oauthErrFailed)
+		h.oauthFail(w, r, p, oauthErrFailed)
 		return
 	}
 	pu, err := h.exchangeAndFetch(r, p, st)
 	if err != nil {
 		slog.Warn("oauth exchange failed", "provider", name, "err", err)
-		h.oauthFail(w, r, name, oauthErrFailed)
+		h.oauthFail(w, r, p, oauthErrFailed)
 		return
 	}
 	user, created, code := h.resolveProviderUser(r.Context(), p, pu)
 	if code != "" {
-		h.oauthFail(w, r, name, code)
+		h.oauthFail(w, r, p, code)
 		return
 	}
 	if err := h.issueTokens(w, r, user); err != nil {
-		h.oauthFail(w, r, name, oauthErrFailed)
+		h.oauthFail(w, r, p, oauthErrFailed)
 		return
 	}
 	http.Redirect(w, r, h.completeURL(st, name, created), http.StatusFound)
@@ -455,7 +461,24 @@ func (h *AuthHandler) completeURL(st oauthState, provider string, created bool) 
 	return u
 }
 
-func (h *AuthHandler) oauthFail(w http.ResponseWriter, r *http.Request, provider, code string) {
-	q := url.Values{"oauth_error": {code}, "provider": {provider}}
-	http.Redirect(w, r, strings.TrimRight(h.cfg.AppURL, "/")+"/sign-in?"+q.Encode(), http.StatusFound)
+// oauthFail sends a refused or failed provider sign-in back to the app with
+// the reason (PRD accounts).
+func (h *AuthHandler) oauthFail(w http.ResponseWriter, r *http.Request, p *oauthProvider, code string) {
+	q := url.Values{"oauth_error": {code}, "provider": {p.name}}
+	page := "/sign-in"
+	// The visitor's own signed state, when it is still there, says which page
+	// they started on and carries their hand-off back to it, whatever failed.
+	if c, err := r.Cookie(oauthStateCookie); err == nil {
+		if st, err := h.parseState(c.Value); err == nil && st.Provider == p.name {
+			for k, v := range map[string]string{"monitor": st.Monitor, "target": st.Target, "plan": st.Plan} {
+				if v != "" {
+					q.Set(k, v)
+				}
+			}
+			if st.From == "sign-up" {
+				page = "/sign-up"
+			}
+		}
+	}
+	http.Redirect(w, r, strings.TrimRight(h.cfg.AppURL, "/")+page+"?"+q.Encode(), http.StatusFound)
 }

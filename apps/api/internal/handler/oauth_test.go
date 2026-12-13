@@ -302,6 +302,29 @@ func TestOAuthCallback(t *testing.T) {
 	})
 }
 
+func TestOAuthFailReturnsToStartingPage(t *testing.T) {
+	fp := newFakeProvider(t)
+	h, _ := testOAuthHandler(t, fp)
+
+	t.Run("a cancelled sign-up goes back to sign-up with its hand-off", func(t *testing.T) {
+		cookie, state := startOAuth(t, h, "github", "from=sign-up&plan=solo&monitor=ssl&target=example.com")
+		loc := location(t, callback(h, "github", "error=access_denied&state="+state, cookie))
+		q := loc.Query()
+		if loc.Path != "/sign-up" || q.Get("oauth_error") != oauthErrFailed || q.Get("provider") != "github" ||
+			q.Get("plan") != "solo" || q.Get("monitor") != "ssl" || q.Get("target") != "example.com" {
+			t.Fatalf("redirect = %s, want /sign-up with the error and the hand-off", loc)
+		}
+	})
+
+	t.Run("a cancelled sign-in goes back to sign-in", func(t *testing.T) {
+		cookie, state := startOAuth(t, h, "google", "monitor=uptime&target=https%3A%2F%2Fa.com")
+		loc := location(t, callback(h, "google", "error=access_denied&state="+state, cookie))
+		if loc.Path != "/sign-in" || loc.Query().Get("target") != "https://a.com" {
+			t.Fatalf("redirect = %s, want /sign-in with the hand-off", loc)
+		}
+	})
+}
+
 func TestFetchGitHubUser(t *testing.T) {
 	t.Run("takes the primary email, not another verified one", func(t *testing.T) {
 		fp := newFakeProvider(t)

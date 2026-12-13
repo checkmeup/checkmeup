@@ -184,6 +184,15 @@ describe('api client', () => {
     expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'sign-in' })
   })
 
+  it('does not refresh on a wrong password, so the page and its hand-off stay', async () => {
+    const { api } = await loadClient()
+    fetchMock.mockResolvedValueOnce(jsonResponse(401, { error: 'invalid credentials' }))
+
+    await expect(api.post('/api/v1/auth/sign-in', {})).rejects.toMatchObject({ status: 401 })
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(pushMock).not.toHaveBeenCalled()
+  })
+
   it('dedupes concurrent refresh attempts into a single in-flight request', async () => {
     const { api } = await loadClient()
     fetchMock.mockImplementation((url: string) => {

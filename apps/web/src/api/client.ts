@@ -35,7 +35,22 @@ async function attemptRefresh(): Promise<void> {
   return refreshPromise
 }
 
-async function request<T>(path: string, init?: RequestInit, retry = true): Promise<T> {
+// Endpoints that take credentials rather than a session: a 401 from them means
+// a wrong email or password, not an expired session, so it must not try a
+// refresh, whose failure would send the visitor to a bare /sign-in and drop the
+// page's hand-off.
+const credentialPaths = new Set([
+  '/api/v1/auth/sign-in',
+  '/api/v1/auth/sign-up',
+  '/api/v1/auth/forgot-password',
+  '/api/v1/auth/reset-password',
+])
+
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  retry = !credentialPaths.has(path),
+): Promise<T> {
   const res = await fetch(path, {
     ...init,
     credentials: 'include',
