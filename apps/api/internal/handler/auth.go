@@ -487,4 +487,3 @@ func clearCookie(w http.ResponseWriter, name string, secure bool) {
 		SameSite: http.SameSiteStrictMode,
 	})
 }
-

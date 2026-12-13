@@ -209,7 +209,8 @@ func randomToken() (string, error) {
 }
 
 func (h *AuthHandler) setStateCookie(w http.ResponseWriter, value string, maxAge int) {
-	http.SetCookie(w, &http.Cookie{
+	// Secure everywhere but local dev over http, as the session cookies.
+	http.SetCookie(w, &http.Cookie{ // nosemgrep: go.lang.security.audit.net.cookie-missing-secure.cookie-missing-secure
 		Name:     oauthStateCookie,
 		Value:    value,
 		Path:     "/api/v1/auth/oauth/",
@@ -271,7 +272,8 @@ func (h *AuthHandler) OAuthStart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.setStateCookie(w, signed, int(oauthStateTTL.Seconds()))
-	http.Redirect(w, r, p.conf.AuthCodeURL(state, oauth2.S256ChallengeOption(st.Verifier)), http.StatusFound)
+	// The provider's fixed authorization endpoint from code; nothing in the request picks the host.
+	http.Redirect(w, r, p.conf.AuthCodeURL(state, oauth2.S256ChallengeOption(st.Verifier)), http.StatusFound) // nosemgrep: go.lang.security.injection.open-redirect.open-redirect
 }
 
 // OAuthCallback GET /api/v1/auth/oauth/{provider}/callback checks the state,

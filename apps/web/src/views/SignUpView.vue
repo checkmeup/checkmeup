@@ -61,7 +61,7 @@ async function submit() {
     })
     auth.setUser(user)
     trackSignUp()
-    router.push(await signUpDestination(route.query))
+    await router.push(await signUpDestination(route.query))
   } catch (err) {
     if (err instanceof ApiError && err.status === 409) {
       error.value = 'An account with this email already exists.'
