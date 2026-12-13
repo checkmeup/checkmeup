@@ -29,4 +29,11 @@ describe('PlanSlider', () => {
     expect(wrapper.find('[role="slider"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="plan-slider-still"]').exists()).toBe(false)
   })
+
+  // Plan names and prices line up across the header, whichever descriptions wrap.
+  it("tops the plan table's header cells, so names and prices line up", () => {
+    const wrapper = mount(PlanSlider, { global: { plugins: [router()] } })
+
+    expect(wrapper.find('thead tr').classes()).toContain('align-top')
+  })
 })

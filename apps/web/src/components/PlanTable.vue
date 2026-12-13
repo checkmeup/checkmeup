@@ -27,7 +27,9 @@ function tinted(plan: { name: string; highlight: boolean }) {
         <col v-for="plan in plans" :key="plan.name" />
       </colgroup>
       <thead>
-        <tr class="align-bottom">
+        <!-- Top-aligned, so each plan's name and price sit on one line across
+             the row, however many lines its description wraps to. -->
+        <tr class="align-top">
           <!-- On phones the label cells stay, empty and zero-wide, rather than
                display:none: a table with a cell removed fills its columns from
                the left, which put Hobby into the zero-wide label column. -->
