@@ -93,7 +93,7 @@ useHead({
 
     <!-- Monitor types: a card each, with a miniature of what it shows. -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
-      <div class="mx-auto max-w-page px-5 sm:px-10">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
         <div class="mb-10 max-w-reading">
           <h2
             class="mb-3 text-page font-semibold text-[var(--text-strong)]"
@@ -131,7 +131,7 @@ useHead({
          not a description of them, every channel side by side under a
          heading that runs the column's width, as over the monitor types. -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
-      <div class="mx-auto max-w-page px-5 sm:px-10">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
         <div class="mb-10 max-w-reading">
           <h2
             class="mb-3 text-page font-semibold text-[var(--text-strong)]"
@@ -152,7 +152,7 @@ useHead({
     <!-- Status pages highlight -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
       <div
-        class="mx-auto max-w-page px-5 sm:px-10 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
+        class="mx-auto max-w-page px-4 sm:px-6 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
       >
         <div class="flex min-w-0 flex-col gap-5">
           <p class="font-mono text-xs text-[var(--accent)]">Status pages</p>
@@ -268,7 +268,7 @@ useHead({
     <!-- Pricing: one table of what differs between plans; what doesn't is
          one line under it. The slider tints the plan that fits. -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
-      <div class="mx-auto max-w-page px-5 sm:px-10">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
         <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div class="flex max-w-reading flex-col gap-3">
             <h2
@@ -299,7 +299,7 @@ useHead({
          An editorial card, its key facts beside it. The checks counter stays
          under the hero's live strip: beside 23B events a day it looked small. -->
     <section class="py-16 sm:py-20">
-      <div class="mx-auto max-w-page px-5 sm:px-10">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
         <!-- From lg two columns: the story beside its key facts and links, so
              the card has no empty right third; stacked on phones. -->
         <article
@@ -370,7 +370,6 @@ useHead({
     </section>
 
     <CtaBanner
-      framed
       title="Find out whether tonight's backup ran."
       subtitle="Free for 10 monitors, no credit card. Paste the curl line and you're done."
     />
