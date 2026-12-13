@@ -87,13 +87,13 @@ describe('PricingView', () => {
     expect(wrapper.text()).toContain('Monitors (all types combined)')
     expect(wrapper.text()).toContain('Keyword monitoring')
     expect(wrapper.text()).toContain('Incident management')
-    expect(wrapper.text()).toContain('White-label status pages')
+    expect(wrapper.text()).toContain('Status pages without our branding')
   })
 
   it('marks an included feature in the comparison table with an icon labelled Included', () => {
     const wrapper = mount(PricingView)
 
-    // White-label status pages: not on Hobby, included on the three paid plans.
+    // Status pages without our branding: not on Hobby, included on the three paid plans.
     expect(wrapper.findAll('[aria-label="Included"]')).toHaveLength(12 * 4 + 3)
     expect(wrapper.text()).not.toContain('✓')
   })

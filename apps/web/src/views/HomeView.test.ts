@@ -167,7 +167,7 @@ describe('HomeView', () => {
   it('compares plans by only what differs, and says once what every plan gets', () => {
     const wrapper = mountHome()
 
-    expect(wrapper.text()).toContain('White-label status pages')
+    expect(wrapper.text()).toContain('Status pages without our branding')
     expect(wrapper.text()).toContain('SMS credits / month')
     expect(wrapper.text()).toContain('Every plan: all six monitor types')
     expect(wrapper.text()).not.toContain('Telegram, Slack & email alerts')
@@ -329,7 +329,7 @@ describe('HomeView', () => {
   it('marks an included feature in the plan comparison with an icon labelled Included', () => {
     const wrapper = mountHome()
 
-    // White-label status pages: not on Hobby, included on the three paid plans.
+    // Status pages without our branding: not on Hobby, included on the three paid plans.
     expect(wrapper.findAll('table [aria-label="Included"]')).toHaveLength(3)
     expect(wrapper.find('table').text()).not.toContain('✓')
   })

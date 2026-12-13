@@ -63,7 +63,7 @@ export const planRows = [
   { label: 'Monitors', values: ['10', '30', '100', '1,000'] },
   { label: 'Fastest check', values: ['5 min', '1 min', '1 min', '1 min'] },
   { label: 'Status pages', values: ['1', '3', '10', '100'] },
-  { label: 'White-label status pages', values: ['—', '✓', '✓', '✓'] },
+  { label: 'Status pages without our branding', values: ['—', '✓', '✓', '✓'] },
   { label: 'Notification channels', values: ['5', '20', '50', '100'] },
   { label: 'SMS credits / month', values: ['—', '10', '30', '100'] },
 ]

@@ -1,11 +1,5 @@
 # Inbox
 
-## Custom domains for status pages
-
-2026-12-13 · homepage review · in progress
-
-The pricing table promises "White-label status pages" from Solo up, but a page lives at `checkmeup.net/status/<slug>`: an agency that buys a plan for white-label gets our URL. An independent review of the homepage on 2026-12-13 flagged it as a promise the product doesn't keep. ADR status-pages now allows a page on a custom domain (`status.client.com`), and ADR product lets copy say white-label for it. Taken into work on 2026-12-13. Settled when custom domains ship, or, if they slip, by renaming the pricing row to "Status pages without our branding".
-
 ## Free tools without sign-up
 
 2026-10-17 · traffic review · kept 2026-12-12

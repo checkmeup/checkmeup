@@ -15,7 +15,7 @@ export const content: ContentBlock[] = [
       "[Healthchecks.io](/alternatives/healthchecks-io) — the deepest, most mature cron-job monitoring tool that exists. It does one thing (dead man's switches for scheduled jobs) and does it very well. It does not do uptime, SSL, domain, or port checks, and it does not have a real status page product — only public status badges.",
       '[UptimeRobot](/alternatives/uptimerobot) — the default answer for "is my website up." Huge free tier (50 monitors), and it also covers SSL/domain expiry and TCP port checks. Cron-style heartbeat monitoring exists, but as an add-on on top of a product built around polling a URL, not the other way around.',
       '[Cronitor](/alternatives/cronitor) — cron and uptime monitoring in one product, with real per-check assertions (including SSL certificate expiry conditions). The catch is the pricing model: monitors are $2/month each with no bundled tier, so the bill scales linearly with how much you watch.',
-      'Checkmeup — cron, uptime, SSL, domain, and port monitoring in one flat-rate product, with white-label status pages included from the cheapest paid tier. Built specifically because none of the three above bundle all five monitor types at a flat, predictable price.',
+      'Checkmeup — cron, uptime, SSL, domain, and port monitoring in one flat-rate product, with unbranded status pages included from the cheapest paid tier. Built specifically because none of the three above bundle all five monitor types at a flat, predictable price.',
     ],
   },
   {
@@ -38,7 +38,7 @@ export const content: ContentBlock[] = [
       ['Domain (WHOIS) expiry', '—', '✓', '—', '✓'],
       ['Port (TCP) monitoring', '—', '✓', '—', '✓'],
       [
-        'White-label status pages',
+        'Status pages without branding',
         'Badges only',
         'From ~$33–38/mo tier',
         'Add-on, +$25–50/mo',
@@ -80,9 +80,9 @@ export const content: ContentBlock[] = [
       [
         'Status pages',
         'badges only',
-        '3, not white-labeled',
+        '3, branded',
         'branded costs extra',
-        '3, white-labeled, included',
+        '3, unbranded, included',
       ],
     ],
   },
@@ -98,7 +98,7 @@ export const content: ContentBlock[] = [
     type: 'ul',
     items: [
       'One product, five monitor types, one flat price — no other tool here bundles cron + uptime + SSL + domain + port without either leaving one out or charging per monitor for it.',
-      'White-label status pages from the $9/mo tier, not gated behind a $33+/mo plan or a separate branded-page add-on — relevant specifically for agencies running status pages for multiple clients.',
+      'Status pages without Checkmeup branding from the $9/mo tier, not gated behind a $33+/mo plan or a separate branded-page add-on — relevant specifically for agencies running status pages for multiple clients.',
       'Predictable cost as you grow: going from 10 to 30 to 100 monitors moves you between three fixed price points ($0 → $9 → $29), never a per-monitor multiplication.',
       'A public read-only API (X-API-Key auth) with per-ping metadata for CI pipelines and status LEDs — none of the three named here expose that combination the same way.',
       'SMS alerts with credits bundled into the flat plan price (Solo 10/mo, Startup 30/mo, Enterprise 100/mo) rather than a separate paid add-on or metered per-message charge — same flat-pricing philosophy as the monitor tiers above, applied to the one channel that actually has a real per-message cost behind it.',
@@ -123,7 +123,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'blockquote',
-    text: "If you only run cron jobs and never touch a status page, Healthchecks.io is a mature, purpose-built tool and a perfectly good choice. If you only need uptime pings, UptimeRobot's free tier is hard to argue with. If you want deep per-check assertions and don't mind per-monitor billing, Cronitor. Checkmeup exists for the specific case those three don't cover well together: cron, uptime, SSL, domain, and port monitoring, plus a white-label status page, at one flat price that doesn't grow per monitor.",
+    text: "If you only run cron jobs and never touch a status page, Healthchecks.io is a mature, purpose-built tool and a perfectly good choice. If you only need uptime pings, UptimeRobot's free tier is hard to argue with. If you want deep per-check assertions and don't mind per-monitor billing, Cronitor. Checkmeup exists for the specific case those three don't cover well together: cron, uptime, SSL, domain, and port monitoring, plus a status page without Checkmeup branding, at one flat price that doesn't grow per monitor.",
   },
   {
     type: 'signature',

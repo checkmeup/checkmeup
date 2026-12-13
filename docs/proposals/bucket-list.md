@@ -36,7 +36,7 @@ Not a committed plan. When an item gets prioritized, write its PRD in [`.about/p
 - **Password-protected status pages** — a client-only page instead of a public one. UptimeRobot. Fits the white-label-for-agencies angle.
 - **Noindex toggle** — keep a status page out of search engines. UptimeRobot. Small and cheap.
 - **Translations and visitor analytics** — the page in the client's language, and how many people opened it. UptimeRobot, Team plan and up.
-- **Custom domains** — UptimeRobot includes one from its $9 Solo plan (2026-12-12), while [ADR status-pages](../../.about/adr/status-pages.md) defers them to Enterprise. The largest gap for the freelancer and agency customer ([ADR product](../../.about/adr/product.md)), and building it below Enterprise reopens that ADR.
+- **Custom domains** — UptimeRobot includes one from its $9 Solo plan (2026-12-12), while [ADR status-pages](../../.about/adr/status-pages.md) defers them, from Solo up, until the first paying customer asks, and already picks how to serve them. The largest gap for the freelancer and agency customer ([ADR product](../../.about/adr/product.md)).
 
 ## Reports
 

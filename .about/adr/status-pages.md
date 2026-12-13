@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 
-A status page lives at `checkmeup.net/status/<slug>`, not on a subdomain, and is rendered by Go's `html/template` in the API process, so it works without JavaScript (curl, feed readers, bots). Its route is registered before the SPA catch-all. Styling is inline CSS in the template, outside the Tailwind pipeline. A page may also be served on a custom domain, the agency's or its client's, such as `status.client.com`; that is what makes a page white-label, with `hide_branding`, and it is being built (Inbox "Custom domains for status pages"). A subdomain of checkmeup.net per org stays out.
+A status page lives at `checkmeup.net/status/<slug>`, not on a subdomain, and is rendered by Go's `html/template` in the API process, so it works without JavaScript (curl, feed readers, bots). Its route is registered before the SPA catch-all. Styling is inline CSS in the template, outside the Tailwind pipeline. A page may later be served on a custom domain, the agency's or its client's, such as `status.client.com`, from Solo up; that is what would make a page white-label, with `hide_branding`. It waits for the first paying customer who asks for it: it needs a TLS terminator that issues certificates on demand, which kamal-proxy can't, and no customer has wanted it yet. When it is built, Caddy with on-demand TLS answers on a second IPv4 of its own, kamal-proxy keeps checkmeup.net on the first (`publish_host_ip` under `proxy/run`), and customers point a CNAME at `domains.checkmeup.net`, so a fault in Caddy reaches only custom domains. Until then copy promises status pages without our branding, never white-label. A subdomain of checkmeup.net per org stays out.
 
 Manual incidents, which a user declares to tell visitors something (degraded performance, say), live in their own tables, separate from the worker's automatic incidents: an incident with a title, severity and status, a join table linking it to monitors of any type, and an append-only list of timestamped updates. Declaring or resolving one never changes a monitor's status; the page's overall banner escalates on either source.
 
@@ -17,8 +17,12 @@ Two settings are per page, since one org can run pages for different audiences: 
 - Adding manual incidents to the automatic incident tables: those are one row per monitor and per check-failure window, and every worker path assumes a row means a detected transition.
 - Branding and layout as org-wide settings: one org's pages serve different audiences.
 - A client-side layout switch: the page must render without JavaScript.
+- Custom domains built ahead of demand (until 2026-12-13, when it was in work): a second IP, Caddy and certificate upkeep for a feature no customer had asked for.
+- Caddy in front of all traffic on the one IP: simpler networking, but a fault in it takes checkmeup.net down, cron pings included.
+- Cloudflare for SaaS custom hostnames: little server change, but puts Cloudflare in the path of customers' pages (ADR infrastructure).
 
 ## Consequences
 
 - Until custom domains ship, a page's URL is `checkmeup.net/status/<slug>`, a gap for agencies that want white-label pages.
+- Building custom domains reopens this ADR's TLS choice only if Kamal stops binding kamal-proxy to one IP.
 - The public render reads `hide_branding` and `layout` from the page row; enforcing branding on downgrade happens at webhook time, not at render time.

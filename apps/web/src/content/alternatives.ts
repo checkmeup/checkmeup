@@ -98,7 +98,7 @@ export const alternatives: Alternative[] = [
     name: 'UptimeRobot',
     seoTitle: 'UptimeRobot Alternative with Cron and SSL Monitoring — Checkmeup',
     description:
-      'Checkmeup vs UptimeRobot: cron, SSL and domain monitoring and webhook, Telegram and Slack alerts on the free plan, white-label status pages from $9.',
+      'Checkmeup vs UptimeRobot: cron, SSL and domain monitoring and webhook, Telegram and Slack alerts on the free plan, unbranded status pages from $9.',
     title: 'An UptimeRobot alternative with cron and SSL checks on every plan',
     lead: "UptimeRobot's free plan watches many URLs; cron jobs, SSL and domain expiry, and webhook alerts take a paid plan. Checkmeup includes them all from the free plan up.",
     asOf: '2026-10-18',
@@ -129,7 +129,7 @@ export const alternatives: Alternative[] = [
         them: 'Solo and up',
       },
       {
-        label: 'White-label status pages',
+        label: 'Status pages without branding',
         checkmeup: 'From Solo, $9/mo',
         them: 'From Team, $41/mo',
       },
@@ -170,7 +170,7 @@ export const alternatives: Alternative[] = [
     name: 'Cronitor',
     seoTitle: 'Cronitor Alternative with Flat Pricing — Checkmeup',
     description:
-      'Checkmeup vs Cronitor: flat plans instead of $2 a monitor plus $5 a user, with domain expiry and DNS checks and white-label status pages from $9.',
+      'Checkmeup vs Cronitor: flat plans instead of $2 a monitor plus $5 a user, with domain expiry and DNS checks and unbranded status pages from $9.',
     title: 'A Cronitor alternative with flat pricing',
     lead: "Cronitor charges per monitor and per user, so the bill grows with every job you add. Checkmeup's plans are flat: 30 monitors for $9 a month, 100 for $29.",
     asOf: '2026-10-18',

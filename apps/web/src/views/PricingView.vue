@@ -116,7 +116,7 @@ const featureRows: TableRow[] = [
   { label: 'Maintenance windows', values: ['✓', '✓', '✓', '✓'] },
   { label: 'Projects (group monitors by client)', values: ['✓', '✓', '✓', '✓'] },
   { label: 'Incident management', values: ['✓', '✓', '✓', '✓'] },
-  { label: 'White-label status pages', values: ['—', '✓', '✓', '✓'] },
+  { label: 'Status pages without our branding', values: ['—', '✓', '✓', '✓'] },
 ]
 </script>
 

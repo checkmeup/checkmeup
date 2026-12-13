@@ -118,7 +118,7 @@ export const faqCategories: FaqCategory[] = [
       },
       {
         q: 'Can I use a custom domain or subdomain?',
-        a: "Not today, by design — status pages live on the same domain (a path, not a subdomain), so there's no DNS to configure before sharing a link.",
+        a: "Not yet — status pages live at checkmeup.net/status/your-page (a path, not a subdomain), so there's no DNS to configure before sharing a link.",
       },
       {
         q: 'What do visitors see during planned maintenance?',
