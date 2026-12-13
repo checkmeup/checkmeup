@@ -126,7 +126,10 @@ useHead({
             // than add a second one next to it.
             key: 'article-schema',
             type: 'application/ld+json',
-            innerHTML: JSON.stringify(articleSchema.value),
+            // JSON, not markup, written by this file from the post's own metadata;
+            // `<` escaped so no title can close the tag with `</script>`.
+            // eslint-disable-next-line xss/no-mixed-html
+            innerHTML: JSON.stringify(articleSchema.value).replace(/</g, '\\u003c'),
           },
         ]
       : [],

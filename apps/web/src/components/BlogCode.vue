@@ -31,7 +31,9 @@ async function copy() {
   }, 1500)
 }
 
-onUnmounted(() => clearTimeout(copiedTimer))
+onUnmounted(() => {
+  clearTimeout(copiedTimer)
+})
 </script>
 
 <template>
