@@ -109,7 +109,7 @@ function open(row: MonitorRow) {
       <div
         role="tablist"
         aria-label="Filter monitors"
-        class="flex flex-wrap gap-0.5 rounded-lg bg-[var(--surface-raised)] p-[3px]"
+        class="flex flex-wrap gap-0.5 rounded-lg bg-[var(--surface-subtle)] p-1"
       >
         <button
           v-for="tab in tabs"
@@ -117,10 +117,10 @@ function open(row: MonitorRow) {
           type="button"
           role="tab"
           :aria-selected="filter === tab.id"
-          class="min-h-[34px] rounded-lg px-3 text-ui font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
+          class="min-h-10 rounded-md px-3 text-ui font-medium sm:min-h-8 transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
           :class="
             filter === tab.id
-              ? 'bg-[var(--bg)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
+              ? 'bg-[var(--segment-selected)] text-[var(--text-strong)] shadow-[var(--shadow-sm)]'
               : 'text-[var(--text-dim)] hover:text-[var(--text)]'
           "
           @click="filter = tab.id"
