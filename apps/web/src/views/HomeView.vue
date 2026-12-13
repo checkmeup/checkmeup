@@ -9,8 +9,6 @@ import CheckStrip from '@/components/CheckStrip.vue'
 import MonitorBento from '@/components/MonitorBento.vue'
 import AlertChannels from '@/components/AlertChannels.vue'
 import { useSeo } from '@/composables/useSeo'
-import { checksLine } from '@/lib/platformStats'
-import { usePlatformStats } from '@/composables/usePlatformStats'
 import { statusRows, plans, everyPlan, ownStatusSlug } from '@/content/home'
 
 // The live badge of checkmeup.net's own status page, and the snippet that
@@ -34,12 +32,6 @@ function copyBadgeSnippet() {
     copied.value = false
   }, 1500)
 }
-
-// The founder card's counter of the checks Checkmeup ran, once they load and
-// only when there are enough to show (lib/platformStats.ts). The hero reads
-// the same query, so the page asks once.
-const { data: platformStats } = usePlatformStats()
-const checks = computed(() => (platformStats.value ? checksLine(platformStats.value) : null))
 
 // A 40-tick strip for the status page mockup, red on the row's outage days.
 function ticksFor(down: number[]) {
@@ -304,8 +296,8 @@ useHead({
 
     <!-- Who runs it: a monitoring tool asks for trust, and a named person
          with a track record earns more of it than another feature list.
-         An editorial card, its key facts beside it, the counter among them
-         the checks the service ran. -->
+         An editorial card, its key facts beside it. The checks counter stays
+         under the hero's live strip: beside 23B events a day it looked small. -->
     <section class="py-16 sm:py-20">
       <div class="mx-auto max-w-page px-5 sm:px-10">
         <!-- From lg two columns: the story beside its key facts and links, so
@@ -331,10 +323,7 @@ useHead({
               <p class="text-lead text-[var(--text)]">
                 I'm Andrew Molyuk. I spent eight years as CTO of Vidcrunch, where our systems
                 handled about 23 billion events a day. Checkmeup is the small, boring tool I wanted
-                for my own cron jobs and sites: one Go service, PostgreSQL and one server<template
-                  v-if="checks"
-                  >, with every check it runs counted on this page</template
-                >.
+                for my own cron jobs and sites: one Go service, PostgreSQL and one server.
               </p>
               <p class="text-lead text-[var(--text)]">
                 The code is public on GitHub and licensed for self-hosting, with every architecture
@@ -361,15 +350,6 @@ useHead({
               <div>
                 <dt class="text-xs text-[var(--text-muted)]">If Checkmeup shuts down</dt>
                 <dd class="font-semibold text-[var(--text-strong)]">90 days' notice</dd>
-              </div>
-              <div v-if="checks">
-                <dt class="text-xs text-[var(--text-muted)]">Checks run</dt>
-                <dd
-                  data-testid="founder-checks"
-                  class="font-mono text-ui text-[var(--text-strong)] tabular-nums"
-                >
-                  {{ checks }}
-                </dd>
               </div>
             </dl>
             <div class="flex flex-col gap-2 font-semibold">

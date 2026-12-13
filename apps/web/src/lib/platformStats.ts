@@ -30,10 +30,3 @@ export function statsLine(stats: PlatformStats): string | null {
     ? `${line} · ${fmt(stats.monitors)} monitors running now`
     : line
 }
-
-// The founder card's counter: the checks of the last 30 days, or null below
-// the same threshold the line above uses.
-export function checksLine(stats: PlatformStats): string | null {
-  if (stats.checks30d < thresholds.checks30d) return null
-  return `${stats.checks30d.toLocaleString('en-US')} checks in the last 30 days`
-}

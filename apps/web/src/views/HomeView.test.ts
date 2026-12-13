@@ -361,7 +361,7 @@ describe('HomeView', () => {
     wrapper.unmount()
   })
 
-  it("counts on the founder's card the checks Checkmeup ran in the last 30 days, once there are enough", async () => {
+  it("keeps the checks counter off the founder's card, under the hero's strip only", async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) =>
@@ -378,56 +378,8 @@ describe('HomeView', () => {
     const wrapper = mountHome()
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="founder-checks"]').text()).toBe(
-      '28,396 checks in the last 30 days',
-    )
-    expect(wrapper.text()).toContain(
-      'one Go service, PostgreSQL and one server, with every check it runs counted on this page.',
-    )
-  })
-
-  it("leaves the founder's counter out while the checks are too few to show", async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((url: string) =>
-        Promise.resolve(
-          url === '/api/v1/stats'
-            ? {
-                ok: true,
-                json: async () => ({ monitors: 9, pings30d: 0, checks30d: 900, incidents30d: 0 }),
-              }
-            : { ok: false },
-        ),
-      ),
-    )
-    const wrapper = mountHome()
-    await flushPromises()
-
-    expect(wrapper.find('[data-testid="founder-checks"]').exists()).toBe(false)
-    // The sentence promises the counter, so it goes with it.
-    expect(wrapper.text()).toContain('one Go service, PostgreSQL and one server.')
-    expect(wrapper.text()).not.toContain('counted on this page')
-  })
-
-  it('asks for the platform totals once, though the hero and the founder card both show them', async () => {
-    const fetchMock = vi.fn((url: string) =>
-      Promise.resolve(
-        url === '/api/v1/stats'
-          ? {
-              ok: true,
-              json: async () => ({ monitors: 9, pings30d: 0, checks30d: 28396, incidents30d: 7 }),
-            }
-          : { ok: false },
-      ),
-    )
-    vi.stubGlobal('fetch', fetchMock)
-    const wrapper = mountHome()
-    await flushPromises()
-
-    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/stats')).toHaveLength(1)
     expect(wrapper.text()).toContain('28,396 checks across Checkmeup in the last 30 days')
-    expect(wrapper.find('[data-testid="founder-checks"]').text()).toBe(
-      '28,396 checks in the last 30 days',
-    )
+    expect(wrapper.find('[aria-label="Key facts"]').text()).not.toContain('28,396')
+    expect(wrapper.text()).toContain('one Go service, PostgreSQL and one server.')
   })
 })
