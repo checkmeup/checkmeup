@@ -26,8 +26,8 @@ function findActive() {
   const tops = props.sections.map(
     (s) => document.getElementById(s.id)?.getBoundingClientRect().top ?? Infinity,
   )
-  const i = activeSectionIndex(tops, HEADER_BAND, atEnd)
-  if (i >= 0) active.value = props.sections[i].id
+  const section = props.sections.at(activeSectionIndex(tops, HEADER_BAND, atEnd))
+  if (section) active.value = section.id
 }
 
 function onScroll() {
