@@ -271,18 +271,21 @@ describe('HomeView', () => {
     expect(wrapper.find('[aria-label="1 of the last 40 checks failed"]').exists()).toBe(true)
   })
 
-  it('wraps the badge snippet only after a slash or a space, never mid-word or in a scrollbar', () => {
+  // The status pages block sells what a client sees; the badge's embed
+  // snippet lives in the app, on a status page's own page.
+  it("lists what a client's status page shows, the live badge among them, with no snippet to copy", () => {
     const wrapper = mountHome()
 
-    const snippet = wrapper.findAll('code').find((c) => c.text().includes('badge.svg'))!
-    expect(snippet.text()).toBe(
-      '[![status](https://checkmeup.net/status/checkmeup-net/badge.svg)](https://checkmeup.net/status/checkmeup-net)',
+    const features = wrapper.find('[data-testid="status-features"]')
+    expect(features.text()).toContain('Incidents, with an update each time you post one')
+    expect(features.text()).toContain("A live badge for the client's footer")
+    expect(features.find('img').attributes('src')).toBe(
+      'https://checkmeup.net/status/checkmeup-net/badge.svg',
     )
-    expect(snippet.classes()).not.toContain('break-all')
-    expect(snippet.classes()).not.toContain('overflow-x-auto')
-    expect(snippet.html()).toContain('checkmeup.net/</span><wbr>')
-    expect(snippet.html()).not.toContain('https:/</span><wbr>')
-    expect(snippet.html()).not.toMatch(/badge\.sv<\/span><wbr>/)
+    expect(wrapper.find('button[aria-label="Copy the badge snippet"]').exists()).toBe(false)
+    expect(wrapper.findAll('code').some((c) => c.text().includes('badge.svg'))).toBe(false)
+    // The mockup's red day comes with the incident it was.
+    expect(wrapper.find('[data-testid="mockup-incident"]').text()).toContain('Resolved')
   })
 
   it('marks an included feature in the plan comparison with an icon labelled Included', () => {
@@ -341,28 +344,6 @@ describe('HomeView', () => {
     expect(webhook).toContain('"eventType":"down",')
     expect(webhook).toContain('"monitorType":"uptime",')
     expect(webhook).toContain('"timestamp":"2026-10-15T14:32:30Z"}')
-  })
-
-  it('copies the badge snippet in the chosen format', async () => {
-    const writeText = vi.fn()
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
-    const wrapper = mountHome()
-
-    const copy = wrapper.find('button[aria-label="Copy the badge snippet"]')
-    await copy.trigger('click')
-    expect(writeText).toHaveBeenLastCalledWith(
-      '[![status](https://checkmeup.net/status/checkmeup-net/badge.svg)](https://checkmeup.net/status/checkmeup-net)',
-    )
-    expect(copy.text()).toBe('Copied!')
-
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text() === 'HTML')!
-      .trigger('click')
-    await copy.trigger('click')
-    expect(writeText).toHaveBeenLastCalledWith(
-      '<a href="https://checkmeup.net/status/checkmeup-net"><img src="https://checkmeup.net/status/checkmeup-net/badge.svg" alt="status"></a>',
-    )
   })
 
   it('highlights the smallest plan that fits the monitors picked on the slider', async () => {

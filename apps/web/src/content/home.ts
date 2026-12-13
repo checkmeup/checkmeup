@@ -2,10 +2,19 @@
 // client's page, each with its uptime and the days of its 40-day strip that
 // had an outage. Uptime counts checks, a day turns red for any outage in it,
 // so a short one leaves 99.86% and a red day.
-export const statusRows = [
-  { name: 'acme-shop.com', pct: '99.98%', down: [] as number[] },
-  { name: 'api.client.io', pct: '99.86%', down: [19] },
-  { name: 'backup: nightly', pct: '100%', down: [] as number[] },
+export const statusRows: { name: string; pct: string; down: number[]; incident?: string }[] = [
+  { name: 'acme-shop.com', pct: '99.98%', down: [] },
+  { name: 'api.client.io', pct: '99.86%', down: [19], incident: 'API down for 12 minutes · 3 weeks ago' },
+  { name: 'backup: nightly', pct: '100%', down: [] },
+]
+
+// What a client sees on a status page, beside the mockup: each one a real
+// feature (ADR status-pages, ADR billing). The live badge, the last item, is
+// drawn in the page itself, with the badge beside it.
+export const statusPageFeatures = [
+  'Incidents, with an update each time you post one',
+  'Planned maintenance shown as maintenance, not an outage',
+  'No "Powered by Checkmeup" on paid plans',
 ]
 
 export interface PricingPlan {

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { useHead } from '@unhead/vue'
 import LandingLayout from '@/layouts/LandingLayout.vue'
 import CtaBanner from '@/components/CtaBanner.vue'
@@ -10,33 +9,13 @@ import MonitorBento from '@/components/MonitorBento.vue'
 import AlertChannels from '@/components/AlertChannels.vue'
 import OwnStatusStrip from '@/components/OwnStatusStrip.vue'
 import { useSeo } from '@/composables/useSeo'
-import { statusRows, plans, everyPlan, ownStatusSlug } from '@/content/home'
+import { statusRows, statusPageFeatures, plans, everyPlan, ownStatusSlug } from '@/content/home'
 
-// The live badge of checkmeup.net's own status page, and the snippet that
-// embeds it, in whichever format the visitor picks.
+// The live badge of checkmeup.net's own status page, shown as one of the
+// things a client sees; its embed snippet lives in the app, on a status page's
+// own page, where whoever set the page up copies it.
 const statusUrl = `https://checkmeup.net/status/${ownStatusSlug}`
 const badgeUrl = `${statusUrl}/badge.svg`
-const badgeFormat = ref<'markdown' | 'html'>('markdown')
-const badgeSnippet = computed(() =>
-  badgeFormat.value === 'markdown'
-    ? `[![status](${badgeUrl})](${statusUrl})`
-    : `<a href="${statusUrl}"><img src="${badgeUrl}" alt="status"></a>`,
-)
-// The snippet in pieces, each ending at a path's / or a space and kept
-// whole, so it wraps there and never mid-word (badge.sv / g), inside https:// or in </a>, without a
-// scrollbar to show it all.
-const snippetParts = computed(() => badgeSnippet.value.split(/(?<=(?<![:/<])\/| )/))
-const copied = ref(false)
-let copiedTimer: ReturnType<typeof setTimeout> | undefined
-
-function copyBadgeSnippet() {
-  navigator.clipboard.writeText(badgeSnippet.value)
-  copied.value = true
-  clearTimeout(copiedTimer)
-  copiedTimer = setTimeout(() => {
-    copied.value = false
-  }, 1500)
-}
 
 // A 40-tick strip for the status page mockup, red on the row's outage days.
 function ticksFor(down: number[]) {
@@ -170,6 +149,39 @@ useHead({
               Create a branded status page for every client site. They see uptime, incidents, and
               maintenance windows — you stay in control, and it looks like your work.
             </p>
+            <!-- What the client gets, each item real (ADR status-pages); the
+                 badge shows itself, linked to checkmeup.net's own page. -->
+            <ul class="flex flex-col gap-2.5 text-md text-[var(--text)]" data-testid="status-features">
+              <li v-for="f in statusPageFeatures" :key="f" class="flex items-start gap-2.5">
+                <svg
+                  class="mt-1 h-4 w-4 flex-shrink-0 text-[var(--accent)]"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="M3 8.5l3 3 7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>{{ f }}</span>
+              </li>
+              <li class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                <svg
+                  class="h-4 w-4 flex-shrink-0 text-[var(--accent)]"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="M3 8.5l3 3 7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>A live badge for the client's footer, like ours:</span>
+                <a :href="statusUrl" class="inline-flex max-sm:ml-6.5">
+                  <img :src="badgeUrl" alt="checkmeup.net status" height="20" />
+                </a>
+              </li>
+            </ul>
             <RouterLink
               to="/sign-up"
               class="self-start rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--on-accent)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--accent-hover)]"
@@ -217,62 +229,20 @@ useHead({
                   </span>
                 </div>
                 <CheckStrip size="sm" :checks="ticksFor(row.down)" />
+                <!-- The red day's incident, as the page lists it once resolved. -->
+                <p
+                  v-if="row.incident"
+                  class="flex items-center gap-2 text-ui text-[var(--text-dim)]"
+                  data-testid="mockup-incident"
+                >
+                  <span
+                    class="rounded-full bg-[var(--accent-wash)] px-2 py-px text-xs font-medium text-[var(--accent)]"
+                    >Resolved</span
+                  >
+                  {{ row.incident }}
+                </p>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- checkmeup.net's own badge beside its embed snippet, in the
-             columns of the text and mockup above. Its live strip sits on the
-             founder's card: here it read as a fourth status page. -->
-        <div
-          class="mt-12 grid items-start gap-8 border-t border-[var(--border)] pt-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14"
-        >
-          <div class="flex min-w-0 flex-col gap-3">
-            <p class="text-sm text-[var(--text)]">
-              Every page has a live badge for a README or a client's footer. This one is ours:
-            </p>
-            <a :href="statusUrl" class="self-start">
-              <img :src="badgeUrl" alt="checkmeup.net status" />
-            </a>
-          </div>
-          <div
-              class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]"
-            >
-              <div
-                class="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-1.5"
-              >
-                <div class="flex gap-0.5" role="group" aria-label="Snippet format">
-                  <button
-                    v-for="f in ['markdown', 'html'] as const"
-                    :key="f"
-                    type="button"
-                    class="rounded-md px-2.5 py-1 font-mono text-xs transition-colors hover:cursor-pointer"
-                    :class="
-                      badgeFormat === f
-                        ? 'bg-[var(--surface)] text-[var(--text-strong)] shadow-[var(--shadow-card)]'
-                        : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                    "
-                    :aria-pressed="badgeFormat === f"
-                    @click="badgeFormat = f"
-                  >
-                    {{ f === 'markdown' ? 'Markdown' : 'HTML' }}
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Copy the badge snippet"
-                  class="rounded-md px-2.5 py-1 text-xs font-semibold text-[var(--accent)] transition-colors hover:cursor-pointer hover:bg-[var(--surface)]"
-                  @click="copyBadgeSnippet"
-                >
-                  {{ copied ? 'Copied!' : 'Copy' }}
-                </button>
-              </div>
-              <code
-                class="block px-3 py-2.5 font-mono text-xs leading-relaxed text-[var(--text)]"
-                ><template v-for="(part, i) in snippetParts" :key="i"
-                  ><span class="whitespace-nowrap">{{ part }}</span><wbr /></template
-              ></code>
           </div>
         </div>
       </div>
