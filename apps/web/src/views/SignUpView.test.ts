@@ -176,6 +176,42 @@ describe('SignUpView', () => {
     expect(postMock).toHaveBeenCalledOnce()
   })
 
+  // A paid plan's button on a public page carries the plan here, and on to
+  // that plan's checkout once the account exists (lib/planChoice.ts).
+  it("names the paid plan picked and opens its checkout after sign-up", async () => {
+    routeQuery = { plan: 'solo' }
+    postMock.mockResolvedValueOnce({ id: 'u1', email: 'a@b.com', orgId: 'o1' })
+    const wrapper = mount(SignUpView, {
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+
+    expect(wrapper.find('[data-testid="plan-choice"]').text().replace(/\s+/g, ' ')).toBe(
+      'Free to start, no card. Next, the checkout for Solo, $9 a month.',
+    )
+    await fillForm(wrapper, 'a@b.com', 'password123')
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'billing', query: { upgrade: 'solo' } })
+  })
+
+  it('lets a monitor hand-off win over a plan picked on the way', async () => {
+    routeQuery = { plan: 'solo', monitor: 'dns', target: 'example.com' }
+    postMock.mockResolvedValueOnce({ id: 'u1', email: 'a@b.com', orgId: 'o1' })
+    const wrapper = mount(SignUpView, {
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+
+    await fillForm(wrapper, 'a@b.com', 'password123')
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(pushMock).toHaveBeenCalledExactlyOnceWith({
+      name: 'dashboard',
+      query: { monitor: 'dns', target: 'example.com' },
+    })
+  })
+
   it('shows an account-exists message on a 409 error', async () => {
     postMock.mockRejectedValueOnce(new ApiError(409, 'conflict'))
     const wrapper = mount(SignUpView, {
@@ -323,7 +359,7 @@ describe('SignUpView', () => {
       const wrapper = await signUp()
 
       expect(wrapper.text()).toContain(
-        "We'll check https://example.com/health every 5 minutes and email you if it goes down.",
+        "We'll check https://example.com/health every 5 minutes and email you if it goes down; add Telegram or Slack any time.",
       )
       expect(postMock).toHaveBeenNthCalledWith(
         2,

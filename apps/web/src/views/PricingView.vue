@@ -6,6 +6,7 @@ import CtaBanner from '@/components/CtaBanner.vue'
 import IncludedIcon from '@/components/IncludedIcon.vue'
 import { findFaqCategory } from '@/faq/faqs'
 import { useSeo } from '@/composables/useSeo'
+import { planSignUpLink } from '@/lib/planChoice'
 
 useSeo({
   title: 'Pricing: Free and Paid Monitoring Plans — Checkmeup',
@@ -53,7 +54,7 @@ const plans: Plan[] = [
     annualPrice: 90,
     description: 'A freelancer with a few clients',
     highlight: false,
-    cta: 'Start Solo',
+    cta: 'Choose Solo',
     monitors: '30',
     statusPages: '3',
     checkInterval: '1 min',
@@ -66,7 +67,7 @@ const plans: Plan[] = [
     annualPrice: 290,
     description: 'A small agency',
     highlight: true,
-    cta: 'Start Startup',
+    cta: 'Choose Startup',
     monitors: '100',
     statusPages: '10',
     checkInterval: '1 min',
@@ -79,8 +80,8 @@ const plans: Plan[] = [
     annualPrice: 990,
     description: 'An agency with a page per client',
     highlight: false,
-    cta: 'Start Enterprise',
-    monitors: '1000',
+    cta: 'Choose Enterprise',
+    monitors: '1,000',
     statusPages: '100',
     checkInterval: '1 min',
     notificationChannels: '100',
@@ -98,7 +99,7 @@ interface TableRow {
 }
 
 const featureRows: TableRow[] = [
-  { label: 'Monitors (all types combined)', values: ['10', '30', '100', '1000'] },
+  { label: 'Monitors (all types combined)', values: ['10', '30', '100', '1,000'] },
   { label: 'Uptime check interval', values: ['5 min', '1 min', '1 min', '1 min'] },
   { label: 'Status pages', values: ['1', '3', '10', '100'] },
   { label: 'Notification channels', values: ['5', '20', '50', '100'] },
@@ -330,7 +331,7 @@ const featureRows: TableRow[] = [
           </ul>
 
           <RouterLink
-            to="/sign-up"
+            :to="planSignUpLink(plan.name)"
             class="block rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors"
             :class="
               plan.highlight

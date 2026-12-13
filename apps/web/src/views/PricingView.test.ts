@@ -75,9 +75,9 @@ describe('PricingView', () => {
     const wrapper = mount(PricingView)
 
     expect(wrapper.text()).toContain('Get started free')
-    expect(wrapper.text()).toContain('Start Solo')
-    expect(wrapper.text()).toContain('Start Startup')
-    expect(wrapper.text()).toContain('Start Enterprise')
+    expect(wrapper.text()).toContain('Choose Solo')
+    expect(wrapper.text()).toContain('Choose Startup')
+    expect(wrapper.text()).toContain('Choose Enterprise')
   })
 
   it('renders the full feature comparison table', () => {

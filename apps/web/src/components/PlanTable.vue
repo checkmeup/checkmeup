@@ -3,9 +3,11 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import IncludedIcon from '@/components/IncludedIcon.vue'
 import { plans, planRows } from '@/content/home'
+import { planSignUpLink } from '@/lib/planChoice'
 
 // The plan comparison: one column per plan, one row per thing that differs,
-// with a sign-up button under each plan. The landing page and the monitor
+// with a sign-up button under each plan, which carries a paid plan on to
+// its checkout (lib/planChoice.ts). The landing page and the monitor
 // type pages show the same table. `fits` names the plan to tint instead of
 // the plans' own highlight: the one that fits the landing page's slider.
 const props = defineProps<{ fits?: string }>()
@@ -100,7 +102,7 @@ const chosen = computed(() => plans.find(tinted) ?? plans[0])
               :class="tinted(plan) ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))]' : ''"
             >
               <RouterLink
-                to="/sign-up"
+                :to="planSignUpLink(plan.name)"
                 class="block rounded-lg px-3 py-2 text-center text-sm font-semibold whitespace-nowrap transition-colors"
                 :class="
                   tinted(plan)
@@ -121,7 +123,7 @@ const chosen = computed(() => plans.find(tinted) ?? plans[0])
         {{ chosen.description }}
       </p>
       <RouterLink
-        to="/sign-up"
+        :to="planSignUpLink(chosen.name)"
         class="block rounded-lg bg-[var(--accent)] px-4 py-3 text-center text-md font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
       >
         {{ chosen.cta }}

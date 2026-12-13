@@ -27,7 +27,7 @@ export function signUpMonitorPromise(m: MonitorIntent & { type: CreatedType }): 
     case 'domain':
       return `We'll watch the domain ${m.target} and email you before it expires.`
     case 'uptime':
-      return `We'll check ${m.target} every ${SIGN_UP_UPTIME_INTERVAL_MINS} minutes and email you if it goes down.`
+      return `We'll check ${m.target} every ${SIGN_UP_UPTIME_INTERVAL_MINS} minutes and email you if it goes down; add Telegram or Slack any time.`
   }
 }
 

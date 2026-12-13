@@ -12,6 +12,8 @@ import { createSignUpMonitor, createsOnSignUp, signUpMonitorPromise } from '@/li
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
 import { intentQuery, parseMonitorIntent } from '@/lib/monitorIntent'
+import { parsePlanChoice } from '@/lib/planChoice'
+import { plans } from '@/content/home'
 
 const router = useRouter()
 const route = useRoute()
@@ -20,6 +22,12 @@ const route = useRoute()
 // is kept through sign-up so the dashboard offers its prefilled form.
 const intent = computed(() => parseMonitorIntent(route.query))
 const creates = computed(() => (intent.value && createsOnSignUp(intent.value) ? intent.value : null))
+// A paid plan picked on a public page (lib/planChoice.ts): the account starts
+// on Hobby and goes on to that plan's checkout, unless a monitor hand-off
+// above takes it elsewhere first.
+const plan = computed(() => parsePlanChoice(route.query))
+const planPrice = computed(() => plans.find((p) => p.name.toLowerCase() === plan.value)?.price)
+const planName = computed(() => (plan.value ? plan.value[0].toUpperCase() + plan.value.slice(1) : ''))
 const auth = useAuthStore()
 
 // Counts the form as opened however the visitor got here: a link inside the
@@ -52,7 +60,11 @@ async function submit() {
     auth.setUser(user)
     trackSignUp()
     router.push(
-      creates.value ? await createSignUpMonitor(creates.value) : { name: 'dashboard', query: intentQuery(intent.value) },
+      creates.value
+        ? await createSignUpMonitor(creates.value)
+        : !intent.value && plan.value
+          ? { name: 'billing', query: { upgrade: plan.value } }
+          : { name: 'dashboard', query: intentQuery(intent.value) },
     )
   } catch (err) {
     if (err instanceof ApiError && err.status === 409) {
@@ -76,6 +88,11 @@ async function submit() {
       <p v-else-if="intent" class="text-sm text-[var(--text-dim)]">
         Free, no card. Next, you'll set up the monitor for
         <span class="font-medium text-[var(--text-strong)]">{{ intent.target }}</span>.
+      </p>
+      <p v-else-if="plan" class="text-sm text-[var(--text-dim)]" data-testid="plan-choice">
+        Free to start, no card. Next, the checkout for
+        <span class="font-medium text-[var(--text-strong)]">{{ planName }}</span>, ${{ planPrice }} a
+        month.
       </p>
       <p v-else class="text-sm text-[var(--text-dim)]">Start monitoring your services for free.</p>
     </div>

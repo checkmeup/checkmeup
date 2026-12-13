@@ -29,7 +29,7 @@ describe('signUpMonitorPromise', () => {
       "We'll watch the domain example.com and email you before it expires.",
     )
     expect(signUpMonitorPromise({ type: 'uptime', target: 'https://example.com' })).toBe(
-      "We'll check https://example.com every 5 minutes and email you if it goes down.",
+      "We'll check https://example.com every 5 minutes and email you if it goes down; add Telegram or Slack any time.",
     )
   })
 })
