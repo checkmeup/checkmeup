@@ -128,12 +128,38 @@ describe('BlogPostView', () => {
     const schema = JSON.parse(script!.innerHTML)
     expect(schema['@type']).toBe('Article')
     expect(schema.headline).toBe(meta.title)
-    expect(schema.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+    expect(schema.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(schema.author).toEqual({
       '@type': 'Person',
       name: 'Andrew Molyuk',
       url: 'https://checkmeup.net/about',
     })
+  })
+
+  it("dates the JSON-LD by the post's own day, east of UTC too", async () => {
+    await mountLoaded('mcp-server-monitoring-guide')
+    await flushHead()
+
+    const script = document.head.querySelector('script[type="application/ld+json"]')
+    expect(JSON.parse(script!.innerHTML).datePublished).toBe('2026-12-12')
+  })
+
+  it('keys the JSON-LD script, so the browser takes over the prerendered one', async () => {
+    await mountLoaded('mcp-server-monitoring-guide')
+    await flushHead()
+
+    const scripts = document.head.querySelectorAll('script[type="application/ld+json"]')
+    expect(scripts).toHaveLength(1)
+    expect(scripts[0].getAttribute('data-hid')).toBe('article-schema')
+  })
+
+  it('shows code with its language, a copy button, and focusable for keyboard scrolling', async () => {
+    const wrapper = await mountLoaded('mcp-server-monitoring-guide')
+
+    const block = wrapper.find('[data-test="blog-code"]')
+    expect(block.text()).toContain('Shell')
+    expect(block.find('button').text()).toBe('Copy')
+    expect(block.find('pre').attributes('tabindex')).toBe('0')
   })
 
   const robotsContent = () =>

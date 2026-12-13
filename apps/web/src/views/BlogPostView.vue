@@ -6,9 +6,11 @@ import LandingLayout from '@/layouts/LandingLayout.vue'
 import NotFoundHero from '@/components/NotFoundHero.vue'
 import BlogCta from '@/components/BlogCta.vue'
 import BlogInline from '@/components/BlogInline.vue'
+import BlogCode from '@/components/BlogCode.vue'
 import type { BlogPost } from '@/blog/posts'
 import { articlesMeta, getPost, loadedPost } from '@/blog/posts'
 import { relatedPosts } from '@/lib/relatedPosts'
+import { isoPostDate } from '@/lib/postDate'
 import { socialImageUrl, useSeo } from '@/composables/useSeo'
 
 const route = useRoute()
@@ -93,7 +95,7 @@ const backLink = computed(() =>
 // noindex tag above, nothing to describe.
 const articleSchema = computed(() => {
   if (!post.value) return null
-  const publishedAt = new Date(post.value.date).toISOString()
+  const publishedAt = isoPostDate(post.value.date) ?? undefined
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -118,7 +120,15 @@ const articleSchema = computed(() => {
 useHead({
   script: computed(() =>
     articleSchema.value
-      ? [{ type: 'application/ld+json', innerHTML: JSON.stringify(articleSchema.value) }]
+      ? [
+          {
+            // The key makes the browser take over the prerendered tag rather
+            // than add a second one next to it.
+            key: 'article-schema',
+            type: 'application/ld+json',
+            innerHTML: JSON.stringify(articleSchema.value),
+          },
+        ]
       : [],
   ),
 })
@@ -204,10 +214,11 @@ useHead({
                 {{ block.text }}
               </h3>
 
-              <pre
+              <BlogCode
                 v-else-if="block.type === 'code'"
-                class="overflow-x-auto rounded-xl bg-[var(--terminal-bg)] p-5 font-mono text-ui text-[var(--terminal-text)]"
-              ><code>{{ block.text }}</code></pre>
+                :lang="block.lang"
+                :text="block.text"
+              />
 
               <ul v-else-if="block.type === 'ul'" class="space-y-2 pl-1">
                 <li
