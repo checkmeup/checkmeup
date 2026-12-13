@@ -22,11 +22,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center px-4 bg-[var(--bg)]">
+  <main class="min-h-screen flex items-center justify-center px-4 bg-[var(--bg)]">
     <div class="w-full max-w-narrow space-y-8 py-12">
       <!-- Logo -->
       <div class="flex justify-center">
-        <RouterLink to="/">
+        <RouterLink to="/" class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
           <img :src="logo" alt="Checkmeup" class="h-8" />
         </RouterLink>
       </div>
@@ -38,5 +38,5 @@ onUnmounted(() => {
         <slot />
       </div>
     </div>
-  </div>
+  </main>
 </template>

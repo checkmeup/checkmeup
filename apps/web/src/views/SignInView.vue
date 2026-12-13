@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useHead } from '@unhead/vue'
 import { useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
+import PasswordInput from '@/components/ui/PasswordInput.vue'
 import Label from '@/components/ui/Label.vue'
 import { api, ApiError } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
 import { intentQuery, parseMonitorIntent } from '@/lib/monitorIntent'
-import { providerErrorMessage } from '@/lib/providerSignIn'
+import { providerErrorMessage, withoutProviderError } from '@/lib/providerSignIn'
+import { rememberSignIn } from '@/lib/lastSignIn'
 import ProviderButtons from '@/components/ProviderButtons.vue'
 
 const router = useRouter()
@@ -19,11 +22,17 @@ const route = useRoute()
 const intent = computed(() => parseMonitorIntent(route.query))
 const auth = useAuthStore()
 
+useHead({ title: 'Sign in — Checkmeup' })
+
 const email = ref('')
 const password = ref('')
 // A Google or GitHub sign-in that came back refused says why here.
 const error = ref(providerErrorMessage(route.query))
 const loading = ref(false)
+// Shown once: a refresh or a bookmark doesn't bring the error back (F7).
+onMounted(() => {
+  if (route.query.oauth_error) void router.replace({ query: withoutProviderError(route.query) })
+})
 
 async function submit() {
   error.value = ''
@@ -34,6 +43,7 @@ async function submit() {
       password: password.value,
     })
     auth.setUser(user)
+    rememberSignIn('email')
     router.push({ name: 'dashboard', query: intentQuery(intent.value) })
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) {
@@ -75,25 +85,24 @@ async function submit() {
       </div>
 
       <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-          <Label for="password">Password</Label>
-          <RouterLink
-            to="/forgot-password"
-            class="text-xs text-[var(--text-muted)]"
-          >
-            Forgot password?
-          </RouterLink>
-        </div>
-        <Input
+        <Label for="password">Password</Label>
+        <PasswordInput
           id="password"
           v-model="password"
-          type="password"
-          placeholder="••••••••"
           autocomplete="current-password"
           required
           :aria-invalid="error ? 'true' : undefined"
           :aria-describedby="error ? 'sign-in-error' : undefined"
         />
+        <!-- After the field, so Tab goes from Email straight to Password. -->
+        <div class="flex justify-end">
+          <RouterLink
+            to="/forgot-password"
+            class="hit-area text-ui text-[var(--text-dim)] hover:text-[var(--text-strong)] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
+            Forgot password?
+          </RouterLink>
+        </div>
       </div>
 
       <p v-if="error" id="sign-in-error" role="alert" class="text-sm text-[var(--status-down)]">
@@ -107,7 +116,7 @@ async function submit() {
 
     <p class="text-center text-sm text-[var(--text-muted)]">
       New to Checkmeup?
-      <RouterLink :to="{ path: '/sign-up', query: intentQuery(intent) }" class="font-medium text-[var(--accent)]">
+      <RouterLink :to="{ path: '/sign-up', query: intentQuery(intent) }" class="font-medium text-[var(--accent)] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
         Start free
       </RouterLink>
     </p>

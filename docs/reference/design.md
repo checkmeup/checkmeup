@@ -110,7 +110,7 @@ One class sets size, line height, tracking and, for headings, weight. Never add 
 | `text-2xs` | 11px | 1.45 | — | — | Chart axes, micro metadata |
 | `text-xs` | 12px | 16px | — | — | Captions, badges, table metadata |
 | `text-ui` | 13px | 1.5 | — | — | Dense UI: table cells' second line, tabs, footnotes |
-| `text-sm` | 14px | 20px | — | — | Workspace body, buttons, inputs, table cells |
+| `text-sm` | 14px | 20px | — | — | Workspace body, buttons, inputs (`text-base` below `sm`, so iOS Safari doesn't zoom on focus), table cells |
 | `text-md` | 15px | 1.6 | — | — | Showcase body copy |
 | `text-base` | 16px | 1.6 | — | — | Long-form prose (blog, docs, legal) |
 | `text-lead` | 17px | 1.6 | — | — | Showcase lead paragraph under a hero |

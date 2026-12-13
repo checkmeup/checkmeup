@@ -46,6 +46,13 @@ export function providerErrorMessage(query: LocationQuery): string {
   return `Signing in with ${label} didn't finish. Try again.`
 }
 
+// The page's query without a provider error, for replacing the URL once the
+// error is shown, so a refresh or a bookmark doesn't show it again (F7).
+export function withoutProviderError(query: LocationQuery): LocationQuery {
+  const { oauth_error: _error, provider: _provider, ...rest } = query
+  return rest
+}
+
 // Where the terms page goes once accepted: the page the visitor was headed
 // for, if it is one of the app's own paths, or the dashboard.
 export function nextAfterTerms(query: LocationQuery): string {

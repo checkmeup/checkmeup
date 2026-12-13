@@ -190,7 +190,7 @@ func TestOAuthCallback(t *testing.T) {
 
 		w := signInWith(t, h, "google", "monitor=uptime&target=https%3A%2F%2Fexample.com")
 		loc := location(t, w)
-		if loc.Path != "/auth/complete" || loc.Query().Get("new") != "google" ||
+		if loc.Path != "/auth/complete" || loc.Query().Get("new") != "google" || loc.Query().Get("via") != "google" ||
 			loc.Query().Get("monitor") != "uptime" || loc.Query().Get("target") != "https://example.com" {
 			t.Fatalf("redirect = %s, want /auth/complete with new=google and the hand-off", loc)
 		}

@@ -451,6 +451,9 @@ func (h *AuthHandler) completeURL(st oauthState, provider string, created bool) 
 			q.Set(k, v)
 		}
 	}
+	// via: which provider signed the visitor in, so the sign-in page can mark
+	// it last used; new: an account was made, for the sign_up event.
+	q.Set("via", provider)
 	if created {
 		q.Set("new", provider)
 	}

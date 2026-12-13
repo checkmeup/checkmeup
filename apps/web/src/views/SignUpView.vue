@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useHead } from '@unhead/vue'
 import { useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
+import PasswordInput from '@/components/ui/PasswordInput.vue'
 import Label from '@/components/ui/Label.vue'
 import { api, ApiError } from '@/api/client'
 import { trackSignUp } from '@/lib/analytics'
@@ -15,7 +17,8 @@ import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
 import { intentQuery, parseMonitorIntent } from '@/lib/monitorIntent'
 import { parsePlanChoice } from '@/lib/planChoice'
-import { providerErrorMessage } from '@/lib/providerSignIn'
+import { providerErrorMessage, withoutProviderError } from '@/lib/providerSignIn'
+import { rememberSignIn } from '@/lib/lastSignIn'
 import { plans } from '@/content/home'
 
 const router = useRouter()
@@ -33,9 +36,15 @@ const planPrice = computed(() => plans.find((p) => p.name.toLowerCase() === plan
 const planName = computed(() => (plan.value ? plan.value[0].toUpperCase() + plan.value.slice(1) : ''))
 const auth = useAuthStore()
 
+useHead({ title: 'Create account — Checkmeup' })
+
 // Counts the form as opened however the visitor got here: a link inside the
 // app loads no page the proxy log would show (lib/funnel.ts).
 onMounted(() => countFunnelStep('sign-up'))
+// A provider error is shown once: a refresh doesn't bring it back (F7).
+onMounted(() => {
+  if (route.query.oauth_error) void router.replace({ query: withoutProviderError(route.query) })
+})
 
 const email = ref('')
 const password = ref('')
@@ -62,6 +71,7 @@ async function submit() {
       acceptedTerms: acceptedTerms.value,
     })
     auth.setUser(user)
+    rememberSignIn('email')
     trackSignUp()
     await router.push(await signUpDestination(route.query))
   } catch (err) {
@@ -116,10 +126,9 @@ async function submit() {
 
       <div class="space-y-1.5">
         <Label for="password">Password</Label>
-        <Input
+        <PasswordInput
           id="password"
           v-model="password"
-          type="password"
           placeholder="8+ characters"
           autocomplete="new-password"
           required
@@ -132,11 +141,11 @@ async function submit() {
         <input v-model="acceptedTerms" type="checkbox" class="mt-0.5" />
         <span>
           I agree to the
-          <RouterLink to="/terms" target="_blank" class="underline text-[var(--accent)]"
+          <RouterLink to="/terms" target="_blank" class="underline text-[var(--accent)] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >Terms of Service</RouterLink
           >
           and
-          <RouterLink to="/privacy" target="_blank" class="underline text-[var(--accent)]"
+          <RouterLink to="/privacy" target="_blank" class="underline text-[var(--accent)] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >Privacy Policy</RouterLink
           >.
         </span>
@@ -154,14 +163,14 @@ async function submit() {
 
     <p class="text-center text-sm text-[var(--text-muted)]">
       Already have an account?
-      <RouterLink :to="{ path: '/sign-in', query: intentQuery(intent) }" class="font-medium text-[var(--accent)]">
+      <RouterLink :to="{ path: '/sign-in', query: intentQuery(intent) }" class="font-medium text-[var(--accent)] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
         Sign in
       </RouterLink>
     </p>
 
     <p class="text-center text-xs text-[var(--text-muted)]">
       Questions?
-      <RouterLink class="text-[var(--accent)]" to="/faq#getting-started">
+      <RouterLink class="text-[var(--accent)] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]" to="/faq#getting-started">
         See the FAQ
       </RouterLink>
     </p>

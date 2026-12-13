@@ -8,10 +8,11 @@ vi.mock('@/components/ProviderButtons.vue', () => ({ default: { template: '<div 
 
 
 const pushMock = vi.fn()
+const replaceMock = vi.fn()
 let routeQuery: Record<string, string> = {}
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: pushMock }),
+  useRouter: () => ({ push: pushMock, replace: replaceMock }),
   useRoute: () => ({ params: {}, query: routeQuery }),
 }))
 
@@ -109,6 +110,7 @@ describe('SignUpView', () => {
       global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
     })
     expect(wrapper.find('[role="alert"]').text()).toBe("Signing in with GitHub didn't finish. Try again.")
+    expect(replaceMock).toHaveBeenCalledExactlyOnceWith({ query: {} })
   })
 
   it('shows a validation error when the password is shorter than 8 characters', async () => {

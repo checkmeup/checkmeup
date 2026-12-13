@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { nextAfterTerms, providerErrorMessage, providerStartUrl } from './providerSignIn'
+import {
+  nextAfterTerms,
+  providerErrorMessage,
+  providerStartUrl,
+  withoutProviderError,
+} from './providerSignIn'
 
 describe('providerStartUrl', () => {
   it('carries the monitor hand-off and the plan to the start route', () => {
@@ -40,6 +45,14 @@ describe('providerErrorMessage', () => {
 
   it('says nothing without an error', () => {
     expect(providerErrorMessage({})).toBe('')
+  })
+})
+
+describe('withoutProviderError', () => {
+  it('drops the error and keeps the hand-off', () => {
+    expect(withoutProviderError({ oauth_error: 'failed', provider: 'google', plan: 'solo' })).toEqual({
+      plan: 'solo',
+    })
   })
 })
 
