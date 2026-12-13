@@ -93,7 +93,7 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's DNS monitor supports both expected-value and baseline modes across A, AAAA, CNAME, MX, TXT, and NS records, with old-value/new-value change history and the same consecutive-failure and per-incident alert caps as its other monitor types. The Hobby plan is free for up to 10 monitors of any type, no credit card required.",
+    text: "Checkmeup's DNS monitor supports both expected-value and baseline modes across A, AAAA, CNAME, MX, TXT, and NS records, with old-value/new-value change history and the same consecutive-failure and per-incident alert caps as its other monitor types.",
   },
   {
     type: 'link',
@@ -103,5 +103,12 @@ export const content: ContentBlock[] = [
   {
     type: 'signature',
     text: '— Andrew',
+  },
+  {
+    type: 'cta',
+    title: 'Find out when a record changes, not when traffic drops.',
+    text: 'Watch A, AAAA, CNAME, MX, TXT and NS records against the value you expect, or the one first seen.',
+    to: '/dns-monitoring',
+    linkText: 'How DNS monitoring works',
   },
 ]

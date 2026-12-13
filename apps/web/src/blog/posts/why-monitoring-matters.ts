@@ -105,10 +105,17 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: 'Checkmeup covers the six failure modes above in one place — cron jobs, uptime, SSL expiry, domain expiry, ports, and DNS records — with keyword and JSON assertions on HTTP checks, three tiered advance warnings before a certificate or domain expires, at the days you pick, a tunable failure threshold, full incident history, and alerts to email, Telegram, Slack, SMS, or your own webhook. The Hobby plan is free for up to 10 monitors on a 5-minute check interval, no credit card required.',
+    text: 'Checkmeup covers the six failure modes above in one place — cron jobs, uptime, SSL expiry, domain expiry, ports, and DNS records — with keyword and JSON assertions on HTTP checks, three tiered advance warnings before a certificate or domain expires, at the days you pick, a tunable failure threshold, full incident history, and alerts to email, Telegram, Slack, SMS, or your own webhook.',
   },
   {
     type: 'signature',
     text: '— Andrew',
+  },
+  {
+    type: 'cta',
+    title: 'Hear about the failure before your users do.',
+    text: 'Cron jobs, uptime, SSL, domains, ports and DNS records in one place, with alerts to email, Telegram, Slack, SMS or your own webhook.',
+    to: '/pricing',
+    linkText: 'Compare the plans',
   },
 ]

@@ -4,6 +4,7 @@ import { useRoute, RouterLink } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import LandingLayout from '@/layouts/LandingLayout.vue'
 import NotFoundHero from '@/components/NotFoundHero.vue'
+import BlogCta from '@/components/BlogCta.vue'
 import type { BlogPost } from '@/blog/posts'
 import { getPost, loadedPost } from '@/blog/posts'
 import { socialImageUrl, useSeo } from '@/composables/useSeo'
@@ -51,6 +52,9 @@ useSeo({
 })
 
 const isRelease = computed(() => post.value?.kind === 'release')
+// A post with its own call to action (a `cta` block) doesn't repeat it as the
+// small button at its foot.
+const hasCta = computed(() => post.value?.content.some((b) => b.type === 'cta') ?? false)
 
 // This route always serves HTTP 200 (client-rendered SPA), so an unknown
 // slug would otherwise let a thin "not found" page get indexed. Release
@@ -292,6 +296,14 @@ useHead({
                 >
               </p>
 
+              <BlogCta
+                v-else-if="block.type === 'cta'"
+                :title="block.title"
+                :text="block.text"
+                :to="block.to"
+                :link-text="block.linkText"
+              />
+
               <div
                 v-else-if="block.type === 'divider'"
                 class="border-t my-4 border-[var(--border)]"
@@ -330,6 +342,7 @@ useHead({
               {{ backLink.label }}
             </RouterLink>
             <RouterLink
+              v-if="!hasCta"
               to="/sign-up"
               class="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
             >

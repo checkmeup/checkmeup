@@ -12,6 +12,12 @@ export type ContentBlock =
   // A link on a line of its own, to another page of the site (a free tool,
   // a guide): `text` is the anchor, so say what's there in words people search.
   | { type: 'link'; to: string; text: string }
+  // The post's call to action (BlogCta.vue): a deep green panel with the
+  // sign-up button and "Free for 10 monitors, no card." under it, so `text`
+  // needn't repeat the plan. `title` promises what this post's reader gets,
+  // in a line; `to`/`linkText`, if given, a second way on (the monitor type's
+  // page, the docs). Every article carries one, at its end (BlogPostView.test.ts).
+  | { type: 'cta'; title: string; text: string; to?: string; linkText?: string }
 
 export interface BlogPostMeta {
   slug: string

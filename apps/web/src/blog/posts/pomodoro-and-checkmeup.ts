@@ -55,4 +55,11 @@ export const content: ContentBlock[] = [
     type: 'signature',
     text: '— Andrew',
   },
+  {
+    type: 'cta',
+    title: 'Try what those blocks built.',
+    text: 'Cron, uptime, SSL, domain, port and DNS monitoring for freelancers and agencies.',
+    to: '/about',
+    linkText: 'Who builds Checkmeup',
+  },
 ]

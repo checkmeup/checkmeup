@@ -91,4 +91,11 @@ export const content: ContentBlock[] = [
     type: 'signature',
     text: '— Andrew',
   },
+  {
+    type: 'cta',
+    title: 'One project per client, and every alert names it.',
+    text: "Put each client's monitors in a project of their own, and see which client needs attention at a glance.",
+    to: '/pricing',
+    linkText: 'Compare the plans',
+  },
 ]

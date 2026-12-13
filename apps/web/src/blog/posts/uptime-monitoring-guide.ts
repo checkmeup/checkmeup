@@ -84,10 +84,17 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's uptime monitor covers all of this — configurable check intervals down to 1 minute, keyword and JSON-body assertions so a technically-200 page doesn't slip through, a recheck 30 seconds after any failed check so one dropped request doesn't page you, full incident and response-time history, and a public status page if clients need to see it too. The Hobby plan is free for up to 10 monitors, no credit card required.",
+    text: "Checkmeup's uptime monitor covers all of this — configurable check intervals down to 1 minute, keyword and JSON-body assertions so a technically-200 page doesn't slip through, a recheck 30 seconds after any failed check so one dropped request doesn't page you, full incident and response-time history, and a public status page if clients need to see it too.",
   },
   {
     type: 'signature',
     text: '— Andrew',
+  },
+  {
+    type: 'cta',
+    title: "Catch the page that answers 200 and still doesn't work.",
+    text: 'Check for a keyword or a JSON value, not just the status code, with a recheck before anyone gets paged.',
+    to: '/uptime-monitoring',
+    linkText: 'How uptime monitoring works',
   },
 ]

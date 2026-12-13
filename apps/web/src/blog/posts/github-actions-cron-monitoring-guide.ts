@@ -116,10 +116,17 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's cron monitor is the dead man's switch described above: a cron schedule with its own grace period, an unguessable ping URL that always answers 200, an optional start ping with a maximum duration for jobs that hang, the query string of each ping kept with it, and alerts over Telegram, Slack, email, SMS or webhook — with an option to alert only after several misses in a row, for a schedule that's allowed the occasional slip. The Hobby plan is free for up to 10 monitors, no credit card, which is enough for every scheduled workflow most repositories have.",
+    text: "Checkmeup's cron monitor is the dead man's switch described above: a cron schedule with its own grace period, an unguessable ping URL that always answers 200, an optional start ping with a maximum duration for jobs that hang, the query string of each ping kept with it, and alerts over Telegram, Slack, email, SMS or webhook — with an option to alert only after several misses in a row, for a schedule that's allowed the occasional slip.",
   },
   {
     type: 'signature',
     text: '— Andrew',
+  },
+  {
+    type: 'cta',
+    title: 'Know the day a scheduled workflow stops running.',
+    text: 'One curl at the end of the job; a missed ping alerts you over Telegram, Slack, email, SMS or webhook. Ten monitors cover every scheduled workflow most repositories have.',
+    to: '/cron-monitoring',
+    linkText: 'How cron monitoring works',
   },
 ]

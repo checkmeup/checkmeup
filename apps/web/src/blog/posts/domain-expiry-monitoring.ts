@@ -63,4 +63,11 @@ export const content: ContentBlock[] = [
     type: 'signature',
     text: '— Andrew',
   },
+  {
+    type: 'cta',
+    title: 'Catch an expiring domain before the client does.',
+    text: "Watch every client's domains apart from the registrar's emails and autorenew, with warnings at the days you pick.",
+    to: '/domain-expiry-monitoring',
+    linkText: 'How domain expiry monitoring works',
+  },
 ]

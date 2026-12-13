@@ -71,4 +71,11 @@ export const content: ContentBlock[] = [
     type: 'signature',
     text: '— Andrew',
   },
+  {
+    type: 'cta',
+    title: 'Hear about an expiring certificate weeks ahead, not at 3 AM.',
+    text: 'The SSL monitor checks the certificate visitors actually get, apart from the renewal job, and warns you at the days you pick.',
+    to: '/ssl-monitoring',
+    linkText: 'How SSL monitoring works',
+  },
 ]

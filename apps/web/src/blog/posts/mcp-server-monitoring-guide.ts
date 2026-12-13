@@ -119,10 +119,17 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's MCP server, at https://checkmeup.net/api/v1/mcp, lists and reads monitors of all six types and creates cron, uptime, SSL and domain monitors, putting each in a project you name. A cron monitor comes back with its ping URL and a start URL for timing long runs. Keys are read-only unless you make them read-write, and monitors made through it go through the same validation, plan limits and default notification channels as the web app. It doesn't edit, pause or delete monitors. The Hobby plan is free for up to 10 monitors, no credit card required.",
+    text: "Checkmeup's MCP server, at https://checkmeup.net/api/v1/mcp, lists and reads monitors of all six types and creates cron, uptime, SSL and domain monitors, putting each in a project you name. A cron monitor comes back with its ping URL and a start URL for timing long runs. Keys are read-only unless you make them read-write, and monitors made through it go through the same validation, plan limits and default notification channels as the web app. It doesn't edit, pause or delete monitors.",
   },
   {
     type: 'signature',
     text: '— Andrew',
+  },
+  {
+    type: 'cta',
+    title: 'Create your next monitor without leaving the editor.',
+    text: 'Make a read-write key, add the server to Claude Code or Cursor, and ask for the monitor while the job is still on screen.',
+    to: '/docs#mcp',
+    linkText: 'Set up the MCP server',
   },
 ]

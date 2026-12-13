@@ -108,10 +108,17 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's cron monitor is exactly the dead man's switch described above — unique ping URL, per-job grace period, execution and incident logs, alerts over Telegram, email, SMS, or webhook. The Hobby plan is free for up to 10 monitors, no credit card required, if you want to try it on the job you're least sure is still running.",
+    text: "Checkmeup's cron monitor is exactly the dead man's switch described above — unique ping URL, per-job grace period, execution and incident logs, alerts over Telegram, email, SMS, or webhook.",
   },
   {
     type: 'signature',
     text: '— Andrew',
+  },
+  {
+    type: 'cta',
+    title: "Find out the first night a job doesn't run.",
+    text: "Give the job a ping URL and a grace period; try it on the job you're least sure is still running.",
+    to: '/cron-monitoring',
+    linkText: 'How cron monitoring works',
   },
 ]

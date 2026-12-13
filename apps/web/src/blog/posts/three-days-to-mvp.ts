@@ -115,4 +115,11 @@ export const content: ContentBlock[] = [
     type: 'signature',
     text: '— Andrew',
   },
+  {
+    type: 'cta',
+    title: 'See what those three days grew into.',
+    text: 'Cron, uptime, SSL, domain, port and DNS monitors, status pages and alerts, shipped in small releases ever since.',
+    to: '/changelog',
+    linkText: 'Read the changelog',
+  },
 ]

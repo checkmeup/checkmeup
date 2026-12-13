@@ -148,6 +148,25 @@ describe('BlogPostView', () => {
     expect(canonical?.getAttribute('href')).toBe(`https://checkmeup.net/blog/${meta.slug}`)
   })
 
+  it('ends every article with its own call to action', async () => {
+    for (const meta of articlesMeta) {
+      const post = await getPost(meta.slug)
+      const last = post!.content[post!.content.length - 1]
+      expect(last.type, meta.slug).toBe('cta')
+    }
+  })
+
+  it("shows an article's call to action as a panel with the sign-up and its page, and no second button at the foot", async () => {
+    const wrapper = await mountLoaded('ssl-certificate-expired-story')
+
+    const panel = wrapper.find('[data-test="blog-cta"]')
+    expect(panel.exists()).toBe(true)
+    expect(panel.text()).toContain('Free for 10 monitors, no card.')
+    const targets = wrapper.findAllComponents({ name: 'RouterLink' }).map((l) => l.props('to'))
+    expect(targets.filter((to) => to === '/sign-up')).toHaveLength(1)
+    expect(targets).toContain('/ssl-monitoring')
+  })
+
   it('gives every article a search description of 155 characters or fewer', () => {
     for (const meta of articlesMeta) {
       expect(meta.description?.length ?? 0, meta.slug).toBeGreaterThan(0)
@@ -188,10 +207,14 @@ describe('BlogPostView', () => {
   it('links an article back to the blog list', async () => {
     const wrapper = await mountLoaded(articlesMeta[0].slug)
 
-    const targets = wrapper.findAllComponents({ name: 'RouterLink' }).map((l) => l.props('to'))
-    expect(targets).toContain('/blog')
-    expect(targets).not.toContain('/changelog')
-    expect(wrapper.text()).toContain('All posts')
+    // The back links, top and foot; the post's own text may link anywhere,
+    // the changelog included (three-days-to-mvp's call to action does).
+    const back = wrapper
+      .findAllComponents({ name: 'RouterLink' })
+      .filter((l) => l.text().includes('All posts') || l.text().includes('All releases'))
+    expect(back).toHaveLength(2)
+    expect(back.map((l) => l.props('to'))).toEqual(['/blog', '/blog'])
+    expect(back.every((l) => l.text().includes('All posts'))).toBe(true)
   })
 
   it('links a release-notes post back to the changelog', async () => {

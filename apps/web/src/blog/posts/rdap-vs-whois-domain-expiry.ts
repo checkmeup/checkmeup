@@ -126,4 +126,11 @@ export const content: ContentBlock[] = [
     type: 'signature',
     text: '— Andrew',
   },
+  {
+    type: 'cta',
+    title: 'Get the expiry date even where WHOIS hides it.',
+    text: "The domain monitor reads RDAP, or the registry's own WHOIS, and warns you at the days you pick before a domain lapses.",
+    to: '/domain-expiry-monitoring',
+    linkText: 'How domain expiry monitoring works',
+  },
 ]

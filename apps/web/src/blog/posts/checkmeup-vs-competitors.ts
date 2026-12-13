@@ -129,4 +129,11 @@ export const content: ContentBlock[] = [
     type: 'signature',
     text: '— Andrew',
   },
+  {
+    type: 'cta',
+    title: 'See if it fits your jobs.',
+    text: "Try it on the cron job or the site you're least sure about.",
+    to: '/pricing',
+    linkText: 'Compare the plans',
+  },
 ]

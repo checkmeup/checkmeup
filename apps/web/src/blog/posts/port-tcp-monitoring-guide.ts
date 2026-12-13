@@ -84,10 +84,17 @@ export const content: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: "Checkmeup's port monitor covers both directions — open or closed expected state, configurable check intervals, a 30-second recheck before any failed connection counts, a consecutive-failure threshold, and full incident history. The Hobby plan is free for up to 10 monitors of any type, no credit card required.",
+    text: "Checkmeup's port monitor covers both directions — open or closed expected state, configurable check intervals, a 30-second recheck before any failed connection counts, a consecutive-failure threshold, and full incident history.",
   },
   {
     type: 'signature',
     text: '— Andrew',
+  },
+  {
+    type: 'cta',
+    title: "Know when a port closes, or opens when it shouldn't.",
+    text: 'Check a database, a mail server or any TCP service that has no URL, with a recheck before a failure counts.',
+    to: '/port-monitoring',
+    linkText: 'How port monitoring works',
   },
 ]
