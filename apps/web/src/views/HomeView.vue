@@ -98,20 +98,24 @@ useHead({
          heading that runs the column's width, as over the monitor types. -->
     <section class="py-12 sm:py-14">
       <div class="mx-auto max-w-page px-4 sm:px-6">
-        <div class="mb-10 max-w-reading">
-          <h2
-            class="mb-3 text-page font-semibold text-[var(--text-strong)]"
-          >
-            What you get when a client's site goes down.
-          </h2>
-          <p class="text-lead text-[var(--text)]">
-            The acme-shop.com outage from the top of the page, as each channel shows it.
-            <RouterLink
-              to="/docs"
-              class="whitespace-nowrap text-[var(--accent)] hover:underline"
-              >How each channel works →</RouterLink
+        <!-- The docs link stands apart, semibold, as pricing's beside its heading. -->
+        <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div class="flex max-w-reading flex-col gap-3">
+            <h2
+              class="text-page font-semibold text-[var(--text-strong)]"
             >
-          </p>
+              What you get when a client's site goes down.
+            </h2>
+            <p class="text-lead text-[var(--text)]">
+              The acme-shop.com outage from the top of the page, as each channel shows it.
+            </p>
+          </div>
+          <RouterLink
+            to="/docs"
+            class="text-sm font-semibold text-[var(--accent)] hover:underline"
+          >
+            How each channel works →
+          </RouterLink>
         </div>
         <AlertChannels />
       </div>
@@ -234,7 +238,7 @@ useHead({
          one line under it. The slider tints the plan that fits. -->
     <section class="py-12 sm:py-14">
       <div class="mx-auto max-w-page px-4 sm:px-6">
-        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div class="flex max-w-reading flex-col gap-3">
             <h2
               class="text-page font-semibold text-[var(--text-strong)]"
