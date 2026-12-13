@@ -21,7 +21,7 @@ const chosen = computed(() => plans.find(tinted) ?? plans[0])
 
 <template>
   <div class="flex flex-col gap-3">
-    <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+    <div class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-card)]">
       <!-- Fixed layout so the four plan columns are equal, whatever their
          descriptions' lengths; the label column takes a set share. On
          phones the label column collapses and each label gets its own
@@ -47,7 +47,7 @@ const chosen = computed(() => plans.find(tinted) ?? plans[0])
               :key="plan.name"
               scope="col"
               class="px-2 py-4 font-normal transition-colors sm:px-5"
-              :class="tinted(plan) ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--bg))]' : ''"
+              :class="tinted(plan) ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))]' : ''"
               :data-fits="fits !== undefined && plan.name === fits ? '' : undefined"
             >
               <span class="block text-xs font-semibold text-[var(--text-strong)] sm:text-sm">{{
@@ -83,7 +83,7 @@ const chosen = computed(() => plans.find(tinted) ?? plans[0])
                 :key="i"
                 class="px-2 py-3 font-mono text-[var(--text-strong)] transition-colors sm:px-5"
                 :class="
-                  tinted(plans[i]) ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--bg))]' : ''
+                  tinted(plans[i]) ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))]' : ''
                 "
               >
                 <IncludedIcon v-if="value === '✓'" class="align-middle" />
@@ -97,7 +97,7 @@ const chosen = computed(() => plans.find(tinted) ?? plans[0])
               v-for="plan in plans"
               :key="plan.name"
               class="px-5 py-4 transition-colors"
-              :class="tinted(plan) ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--bg))]' : ''"
+              :class="tinted(plan) ? 'bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))]' : ''"
             >
               <RouterLink
                 to="/sign-up"
