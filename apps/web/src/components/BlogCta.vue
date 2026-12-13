@@ -25,14 +25,14 @@ defineProps<{
       <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
         <RouterLink
           to="/sign-up"
-          class="rounded-lg bg-[var(--surface)] px-6 py-3 text-md font-semibold text-[var(--color-green-900)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--surface)]/88"
+          class="rounded-lg bg-[var(--surface)] px-6 py-3 text-md font-semibold text-[var(--color-green-900)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--surface)]/88 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green-100)]"
         >
           Start free
         </RouterLink>
         <RouterLink
           v-if="to && linkText"
           :to="to"
-          class="text-sm text-[var(--color-green-100)]/80 hover:text-[var(--color-green-100)] hover:underline hit-area"
+          class="text-sm text-[var(--color-green-100)]/80 hover:text-[var(--color-green-100)] hover:underline hit-area focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green-100)]"
           >{{ linkText }} →</RouterLink
         >
       </div>
