@@ -5,32 +5,50 @@ import CheckStrip from '@/components/CheckStrip.vue'
 
 // The hero's sandbox (Design System v4): the crontab line that makes a job
 // report to Checkmeup, tonight's run either pinging on time or missing, and
-// what each looks like in Checkmeup. An example, not live data: the live strip of
-// checkmeup.net's own status page sits under the hero.
+// what each looks like in Checkmeup. An example, not live data: the live strip
+// of checkmeup.net's own status page sits under the hero.
 //
-// The server and the prerendered page render the miss, the point of the
-// sandbox, so the HTML never shows an empty or in-between state.
+// The server and the prerendered page render tonight's run still waiting,
+// the alert's text in the HTML but hidden, so the browser never shows the
+// alert and then takes it back: that blinked as the page came alive.
 type Outcome = 'waiting' | 'ok' | 'missed'
-const outcome = ref<Outcome>('missed')
+const outcome = ref<Outcome>('waiting')
 
-// Once a visitor's browser mounts it, tonight's run plays out once: 03:05
-// passes with no ping, then the miss lands. Reduced motion keeps the miss
-// as rendered.
+// Tonight's run plays out once, when at least half the sandbox first comes
+// into view: 03:05 passes with no ping, then the miss lands. Below the fold,
+// as on phones, it waits for the visitor to get there. Reduced motion, or a
+// browser without IntersectionObserver, shows the miss at once.
 const REPLAY_DELAY_MS = 1200
+const root = ref<HTMLElement | null>(null)
 let replayTimer: ReturnType<typeof setTimeout> | undefined
+let observer: IntersectionObserver | undefined
+
+function miss() {
+  outcome.value = 'missed'
+}
 
 onMounted(() => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  outcome.value = 'waiting'
-  replayTimer = setTimeout(() => {
-    outcome.value = 'missed'
-  }, REPLAY_DELAY_MS)
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduced || typeof IntersectionObserver === 'undefined' || !root.value) {
+    miss()
+    return
+  }
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return
+      observer?.disconnect()
+      replayTimer = setTimeout(miss, REPLAY_DELAY_MS)
+    },
+    { threshold: 0.5 },
+  )
+  observer.observe(root.value)
 })
 
 // A single-choice group always has one pressed: clicking the pressed item
 // again would otherwise clear it. A choice stops the replay for good.
 function choose(value: string | string[] | undefined) {
   if (value !== 'ok' && value !== 'missed') return
+  observer?.disconnect()
   clearTimeout(replayTimer)
   outcome.value = value
 }
@@ -58,6 +76,7 @@ async function copyCronLine() {
 }
 
 onUnmounted(() => {
+  observer?.disconnect()
   clearTimeout(replayTimer)
   clearTimeout(copiedTimer)
 })
@@ -80,6 +99,7 @@ const checks = computed(() =>
 
 <template>
   <div
+    ref="root"
     role="group"
     aria-label="Example: a cron job and its missed-ping alert"
     class="flex min-w-0 flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5"

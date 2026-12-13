@@ -27,10 +27,34 @@ function prefersReducedMotion(matches: boolean) {
   }))
 }
 
+// An IntersectionObserver the test drives: comeIntoView() reports the
+// sandbox in view to every observer still watching.
+let observers: { callback: IntersectionObserverCallback; disconnected: boolean }[] = []
+class FakeIntersectionObserver {
+  record: (typeof observers)[number]
+  constructor(callback: IntersectionObserverCallback) {
+    this.record = { callback, disconnected: false }
+    observers.push(this.record)
+  }
+  observe() {}
+  disconnect() {
+    this.record.disconnected = true
+  }
+}
+function comeIntoView() {
+  for (const o of observers.filter((o) => !o.disconnected))
+    o.callback(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    )
+}
+
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   prefersReducedMotion(false)
+  observers = []
+  vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
 })
 
 afterEach(() => {
@@ -39,16 +63,18 @@ afterEach(() => {
 })
 
 describe('PingSimulator', () => {
-  // The prerendered page has no onMounted: its HTML must already show the miss.
-  it('renders the missed run on the server', async () => {
+  // The prerendered page has no onMounted: its HTML shows tonight's run still
+  // waiting, the alert there but hidden, so the browser never takes back an
+  // alert it showed.
+  it('renders tonight still waiting on the server, the alert hidden', async () => {
     const html = await renderToString(createSSRApp(PingSimulator))
-
-    expect(html).toContain('03:00 + 5 min grace, no ping · down')
-    expect(html).toMatch(/data-testid="alert" aria-hidden="false"/)
-    expect(html).toMatch(/data-testid="standby" aria-hidden="true"/)
+    expect(html).toContain('03:05:00 UTC · waiting for ping...')
+    expect(html).toMatch(/data-testid="standby" aria-hidden="false"/)
+    expect(html).toMatch(/data-testid="alert" aria-hidden="true"/)
+    expect(html).toContain('nightly-backup missed its ping')
   })
 
-  it('replays tonight once mounted: waiting for the ping, then the miss 1.2s later', async () => {
+  it('waits for the sandbox to come into view, then lands the miss 1.2s later, once', async () => {
     vi.useFakeTimers()
     const wrapper = mount(PingSimulator)
     await wrapper.vm.$nextTick()
@@ -56,19 +82,32 @@ describe('PingSimulator', () => {
     const status = () => wrapper.find('[data-testid="ping-status"]')
     const alert = () => wrapper.find('[data-testid="alert"]')
     const tonight = () => strip(wrapper).findAll('span')[89]
+    await vi.advanceTimersByTimeAsync(5000)
     expect(status().text()).toContain('03:05:00 UTC · waiting for ping...')
     expect(wrapper.find('[data-testid="standby"]').attributes('aria-hidden')).toBe('false')
     expect(alert().attributes('aria-hidden')).toBe('true')
     expect(alert().classes()).toEqual(expect.arrayContaining(['opacity-0', 'translate-y-1.5']))
     expect(tonight().attributes('style')).toContain('var(--tick-empty)')
 
-    await vi.advanceTimersByTimeAsync(1200)
+    comeIntoView()
+    await vi.advanceTimersByTimeAsync(1199)
+    expect(status().text()).toContain('waiting for ping...')
+    await vi.advanceTimersByTimeAsync(1)
 
     expect(status().text()).toContain('03:00 + 5 min grace, no ping')
     expect(status().attributes('class')).toContain('var(--status-down)')
     expect(tonight().attributes('style')).toContain('var(--status-down)')
     expect(alert().attributes('aria-hidden')).toBe('false')
     expect(alert().classes()).toEqual(expect.arrayContaining(['opacity-100', 'translate-y-0']))
+    expect(observers.every((o) => o.disconnected)).toBe(true)
+  })
+
+  it('shows the miss at once without IntersectionObserver', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined)
+    const wrapper = mount(PingSimulator)
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('[data-testid="ping-status"]').text()).toContain('no ping · down')
   })
 
   it('skips the replay for a visitor who prefers reduced motion', async () => {
@@ -83,6 +122,7 @@ describe('PingSimulator', () => {
   it('hands control to the visitor who clicks the toggle during the replay', async () => {
     vi.useFakeTimers()
     const wrapper = mount(PingSimulator)
+    comeIntoView()
     await vi.advanceTimersByTimeAsync(500)
 
     await toggle(wrapper, 'Ping OK')
