@@ -104,7 +104,7 @@ useHead({
       <div class="mx-auto max-w-page px-5 sm:px-10">
         <div class="mb-10 max-w-reading">
           <h2
-            class="mb-3 text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold text-[var(--text-strong)]"
+            class="mb-3 text-page font-semibold text-[var(--text-strong)]"
           >
             Six monitor types, one dashboard.
           </h2>
@@ -142,7 +142,7 @@ useHead({
       <div class="mx-auto max-w-page px-5 sm:px-10">
         <div class="mb-10 max-w-reading">
           <h2
-            class="mb-3 text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold text-[var(--text-strong)]"
+            class="mb-3 text-page font-semibold text-[var(--text-strong)]"
           >
             What the 03:00 backup's alert looks like.
           </h2>
@@ -165,7 +165,7 @@ useHead({
         <div class="flex min-w-0 flex-col gap-5">
           <p class="font-mono text-xs text-[var(--accent)]">Status pages</p>
           <h2
-            class="text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold text-[var(--text-strong)]"
+            class="text-page font-semibold text-[var(--text-strong)]"
           >
             Give your clients a page they can bookmark.
           </h2>
@@ -280,7 +280,7 @@ useHead({
         <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div class="flex max-w-reading flex-col gap-3">
             <h2
-              class="text-[length:clamp(1.75rem,3vw,2.25rem)] leading-[1.15] font-semibold text-[var(--text-strong)]"
+              class="text-page font-semibold text-[var(--text-strong)]"
             >
               Pay for monitors, not seats.
             </h2>

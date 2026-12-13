@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 const SRC = __dirname
 
 const RULES: { name: string; pattern: RegExp }[] = [
-  { name: 'literal font size', pattern: /\btext-\[(?:length:)?[0-9.]+(?:px|rem)\]/g },
+  { name: 'literal font size', pattern: /\btext-\[(?:length:[^\]]+|[0-9.]+(?:px|rem))\]/g },
   { name: 'literal tracking', pattern: /\btracking-\[[^\]]+\]/g },
   { name: 'literal radius', pattern: /\brounded(?:-[a-z]{1,2})?-\[[^\]]+\]/g },
   { name: 'literal shadow', pattern: /\bshadow-\[(?!var\()[^\]]+\]/g },
@@ -16,8 +16,12 @@ const RULES: { name: string; pattern: RegExp }[] = [
   { name: 'hex color', pattern: /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])/g },
 ]
 
-// The 404 numeral is the one display size outside the scale (design.md §3).
-const ALLOWED = new Set(['components/NotFoundHero.vue: literal tracking: tracking-[-0.06em]'])
+// The two sizes outside the scale (design.md §3): the 404 numeral, and the
+// sandbox's crontab line, which scales with its panel to stay on one line.
+const ALLOWED = new Set([
+  'components/NotFoundHero.vue: literal tracking: tracking-[-0.06em]',
+  'components/PingSimulator.vue: literal font size: text-[length:clamp(10px,2.3cqi,13px)]',
+])
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
