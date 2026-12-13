@@ -23,7 +23,7 @@ withDefaults(
       class="grid items-center gap-8 rounded-2xl lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12 bg-[image:var(--cta-panel)] px-6 py-10 sm:px-12 sm:py-12"
     >
       <div class="flex max-w-reading flex-col gap-3">
-        <h2 class="text-hero font-semibold text-[var(--terminal-text)]">
+        <h2 class="text-hero font-semibold text-[var(--surface)]">
           {{ title }}
         </h2>
         <p class="text-lead text-[var(--color-green-100)]/80">{{ subtitle }}</p>
@@ -37,7 +37,7 @@ withDefaults(
         />
         <RouterLink
           to="/sign-up"
-          class="self-start text-sm font-semibold text-[var(--color-green-100)] hover:underline hit-area"
+          class="self-start text-sm text-[var(--color-green-100)]/80 hover:text-[var(--color-green-100)] hover:underline hit-area"
           >Cron job? Get its ping URL →</RouterLink
         >
       </div>

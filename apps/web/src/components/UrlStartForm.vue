@@ -60,7 +60,7 @@ const noteId = `${props.inputId}-note`
         autocomplete="url"
         :class="
           dark
-            ? 'h-11 border-[var(--color-green-100)]/25 bg-[var(--color-green-100)]/10 text-base text-[var(--color-green-100)] placeholder:text-[var(--color-green-100)]/45 focus:ring-[var(--color-green-300)] aria-invalid:border-[var(--terminal-down)] sm:flex-1'
+            ? 'h-11 border-transparent bg-[var(--surface)] text-base text-[var(--text-strong)] placeholder:text-[var(--text-muted)] focus:ring-[var(--color-green-300)] aria-invalid:border-[var(--terminal-down)] sm:flex-1'
             : 'h-11 bg-[var(--surface)] text-base shadow-[var(--shadow-card)] aria-invalid:border-[var(--status-down)] sm:flex-1'
         "
         :aria-invalid="urlError ? 'true' : undefined"
@@ -71,7 +71,7 @@ const noteId = `${props.inputId}-note`
         size="lg"
         :class="
           dark
-            ? 'px-6 text-md bg-[var(--surface)] text-[var(--color-green-900)] shadow-[var(--shadow-card)] hover:bg-[var(--surface)]/88 focus-visible:ring-[var(--color-green-300)] focus-visible:ring-offset-[var(--color-green-900)]'
+            ? 'px-6 text-md bg-[var(--color-green-300)] text-[var(--color-green-900)] hover:bg-[var(--color-green-300)]/88 focus-visible:ring-[var(--color-green-100)] focus-visible:ring-offset-[var(--color-green-900)]'
             : 'px-6 text-md'
         "
         >Start monitoring</Button
