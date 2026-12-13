@@ -118,8 +118,10 @@ One class sets size, line height, tracking and, for headings, weight. Never add 
 
 `text-page`, `text-hero` and `text-display` are fluid (`clamp()` between the two sizes, over 390 →
 1200px viewport), so a heading needs no breakpoint variant. `text-lg` (18px), `text-xl` (20px) and
-Tailwind's larger steps are not part of the scale; the 404 page's numeral (`text-8xl`) is the one
-exception. A heading's measure is `max-w-4xl`.
+Tailwind's larger steps are not part of the scale. Two sizes sit outside it: the 404 page's numeral
+(`text-8xl`), and the hero sandbox's crontab line, which scales with its panel (`cqi`) to stay on
+one line. A heading's measure is `max-w-4xl`, and an `h2` that wraps balances its lines
+(`text-wrap: balance` in `style.css`), so none ends on a lone word.
 
 ### Weights
 
