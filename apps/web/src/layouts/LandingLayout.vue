@@ -70,7 +70,7 @@ const footerColumns = [
     <header
       class="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--nav-bg)] backdrop-blur-md"
     >
-      <div class="max-w-page mx-auto px-4 sm:px-6 flex items-center gap-8 h-16">
+      <div class="max-w-page mx-auto px-4 sm:px-6 flex items-center gap-4 md:gap-8 h-16">
         <RouterLink to="/" class="flex-shrink-0">
           <img :src="logo" alt="Checkmeup" class="h-6" />
         </RouterLink>
@@ -124,8 +124,19 @@ const footerColumns = [
           </RouterLink>
         </div>
 
+        <!-- On a phone the sign-up stays in the sticky bar, not only in the
+             menu: a reader halfway down a post can act without hunting for it.
+             Under 360px it no longer fits beside the logo, and stays in the menu. -->
+        <RouterLink
+          to="/sign-up"
+          class="hidden min-[360px]:block md:hidden ml-auto whitespace-nowrap text-sm font-semibold px-3.5 py-2 rounded-lg transition-colors hover:bg-[var(--accent-hover)] bg-[var(--accent)] text-[var(--on-accent)] hit-area"
+          data-test="mobile-start-free"
+        >
+          Start free
+        </RouterLink>
+
         <button
-          class="md:hidden p-2 rounded-lg ml-auto text-[var(--text-muted)]"
+          class="md:hidden ml-auto min-[360px]:-ml-2 p-2.5 rounded-lg text-[var(--text-muted)]"
           aria-label="Toggle menu"
           aria-controls="mobile-menu"
           :aria-expanded="mobileMenuOpen"

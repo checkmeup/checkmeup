@@ -44,6 +44,15 @@ describe('LandingLayout', () => {
     expect(signUp.every((t) => t === 'Start free')).toBe(true)
   })
 
+  it('keeps Start free in the bar on a phone, outside the closed menu', async () => {
+    const wrapper = await mountAt('/blog/some-post')
+    expect(wrapper.find('#mobile-menu').exists()).toBe(false)
+    const startFree = wrapper.find('[data-test="mobile-start-free"]')
+    expect(startFree.attributes('href')).toBe('/sign-up')
+    expect(startFree.classes()).toContain('md:hidden')
+    expect(startFree.classes()).toContain('min-[360px]:block')
+  })
+
   it('highlights Blog in the nav on a blog post', async () => {
     const wrapper = await mountAt('/blog/some-post')
     expect(navLink(wrapper, 'Blog').classes()).toContain('font-medium')
