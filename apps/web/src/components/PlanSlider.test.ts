@@ -36,4 +36,19 @@ describe('PlanSlider', () => {
 
     expect(wrapper.find('thead tr').classes()).toContain('align-top')
   })
+
+  // Phones hide the table's descriptions and buttons; the plan that fits
+  // keeps both under it, and the handle is named and big enough to tap.
+  it('gives phones the fitting plan\'s description and button under the table', async () => {
+    const wrapper = mount(PlanSlider, { global: { plugins: [router()] } })
+    await nextTick()
+
+    const cta = wrapper.find('[data-testid="plan-phone-cta"]')
+    expect(cta.classes()).toContain('sm:hidden')
+    expect(cta.text()).toContain('Solo:')
+    expect(cta.find('a').text()).toBe('Start Solo')
+    const thumb = wrapper.find('[role="slider"]')
+    expect(thumb.attributes('aria-label')).toBe('Monitors you need')
+    expect(thumb.classes()).toContain('h-6')
+  })
 })

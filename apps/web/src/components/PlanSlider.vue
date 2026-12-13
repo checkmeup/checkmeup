@@ -46,21 +46,22 @@ const filled = computed(() => (stop.value[0] / (STOPS.length - 1)) * 100)
         :max="STOPS.length - 1"
         :step="1"
         aria-labelledby="plan-slider-label"
-        class="relative flex h-5 w-full touch-none items-center select-none"
+        class="relative flex h-6 w-full touch-none items-center select-none"
       >
         <SliderTrack class="relative h-1.5 grow rounded-full bg-[var(--surface-subtle)]">
           <SliderRange class="absolute h-full rounded-full bg-[var(--accent)]" />
         </SliderTrack>
         <SliderThumb
+          aria-label="Monitors you need"
           :aria-valuetext="`${monitors} monitors`"
-          class="block h-5 w-5 rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] shadow-[var(--shadow-card)] hover:cursor-grab focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
+          class="block h-6 w-6 rounded-full border-2 border-[var(--accent)] bg-[var(--surface)] shadow-[var(--shadow-card)] hover:cursor-grab focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
         />
       </SliderRoot>
       <div
         v-else
         data-testid="plan-slider-still"
         aria-hidden="true"
-        class="relative flex h-5 w-full items-center"
+        class="relative flex h-6 w-full items-center"
       >
         <div class="relative h-1.5 grow rounded-full bg-[var(--surface-subtle)]">
           <div
