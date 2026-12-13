@@ -135,15 +135,14 @@ const sparkline = latencies
           </div>
         </template>
 
-        <!-- Port (TCP): the connect log. -->
+        <!-- Port (TCP): the connect log, on the same light panel as the other
+             previews (a dark one stood out in the row for no reason). -->
         <template v-else-if="m.id === 'port'">
-          <div
-            class="-mx-3.5 flex h-[104px] flex-col justify-center gap-0.5 rounded-lg bg-[var(--terminal-bg)] px-3.5 text-2xs text-[var(--terminal-text)]"
-          >
-            <div class="text-[var(--terminal-dim)]">mail.acme-shop.com:587 -> OPEN (5ms)</div>
-            <div class="text-[var(--terminal-dim)]">mail.acme-shop.com:587 -> OPEN (3ms)</div>
+          <div class="flex flex-col gap-0.5 text-2xs text-[var(--text)]">
+            <div class="text-[var(--text-muted)]">mail.acme-shop.com:587 -> OPEN (5ms)</div>
+            <div class="text-[var(--text-muted)]">mail.acme-shop.com:587 -> OPEN (3ms)</div>
             <div>
-              mail.acme-shop.com:587 -> <span class="text-[var(--terminal-accent)]">OPEN (4ms)</span>
+              mail.acme-shop.com:587 -> <span class="text-[var(--accent)]">OPEN (4ms)</span>
             </div>
           </div>
         </template>

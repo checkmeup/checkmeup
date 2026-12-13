@@ -239,17 +239,17 @@ const bodyEntries = Object.entries(sampleWebhook.body)
           <span class="font-mono text-xs text-[var(--text-muted)]">HMAC-SHA256 of the body</span>
         </div>
         <div
-          class="flex flex-1 flex-col gap-3 rounded-xl bg-[var(--terminal-bg)] px-5 py-4 font-mono text-ui leading-[1.7] text-[var(--terminal-text)]"
+          class="flex flex-1 flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-4 font-mono text-ui leading-[1.7] text-[var(--text)] shadow-[var(--shadow-card)]"
         >
           <pre
             class="font-mono whitespace-pre-wrap [overflow-wrap:anywhere]"
-          ><span class="font-semibold">{{ sampleWebhook.requestLine }}</span>
-<template v-for="(h, i) in sampleWebhook.headers" :key="h.name"><span class="text-[var(--terminal-dim)]">{{ h.name }}:</span> {{ h.value }}<template v-if="i < sampleWebhook.headers.length - 1">
+          ><span class="font-semibold text-[var(--text-strong)]">{{ sampleWebhook.requestLine }}</span>
+<template v-for="(h, i) in sampleWebhook.headers" :key="h.name"><span class="text-[var(--text-muted)]">{{ h.name }}:</span> {{ h.value }}<template v-if="i < sampleWebhook.headers.length - 1">
 </template></template></pre>
           <pre
             data-testid="webhook-body"
-            class="border-t border-[rgb(255_255_255/10%)] pt-3 font-mono whitespace-pre-wrap [overflow-wrap:anywhere]"
-          >{<template v-for="([key, value], i) in bodyEntries" :key="key"><span class="text-[var(--terminal-accent)]">"{{ key }}"</span>:"{{ value }}"{{ i < bodyEntries.length - 1 ? ',' : '' }}</template>}</pre>
+            class="border-t border-[var(--border)] pt-3 font-mono whitespace-pre-wrap [overflow-wrap:anywhere]"
+          >{<template v-for="([key, value], i) in bodyEntries" :key="key"><span class="text-[var(--accent)]">"{{ key }}"</span>:"{{ value }}"{{ i < bodyEntries.length - 1 ? ',' : '' }}</template>}</pre>
         </div>
       </div>
     </div>
