@@ -76,7 +76,8 @@ export const everyPlan =
 // show them. Intervals and thresholds match DocsView — keep the two in sync.
 // `id` is the card's anchor, which the hero's eyebrow links to. `summary` is
 // the card's two lines, `badge` how often it looks, in the card's corner:
-// mono only when it's a value (`1 min`), not a phrase. The type pages show
+// mono only when it's a value (`1 min`), not a phrase, and `tool` the free
+// checker its card links to, where there is one. The type pages show
 // `watches`, `often` and `alerts` in full.
 export const monitorTypes = [
   {
@@ -88,6 +89,7 @@ export const monitorTypes = [
     often: 'Your schedule + grace window',
     oftenNote: 'e.g. alert if a 5-min job hangs',
     alerts: 'A ping is later than the grace period you chose, or a started run never finishes',
+    tool: { to: '/tools/cron-expression', label: 'Try the free cron explainer' },
   },
   {
     id: 'uptime',
@@ -98,6 +100,7 @@ export const monitorTypes = [
     often: '1 min',
     oftenNote: '5 min on Hobby',
     alerts: 'The response is an error, too slow, or missing what you expect',
+    tool: null,
   },
   {
     id: 'ssl',
@@ -108,6 +111,7 @@ export const monitorTypes = [
     often: 'daily',
     oftenNote: null,
     alerts: 'It expires in 14, 7 or 3 days (or the days you pick), or is already invalid',
+    tool: { to: '/tools/ssl-checker', label: 'Try the free SSL checker' },
   },
   {
     id: 'domain',
@@ -118,6 +122,7 @@ export const monitorTypes = [
     often: 'daily',
     oftenNote: null,
     alerts: 'It expires in 30, 14 or 7 days (or the days you pick), or already has',
+    tool: { to: '/tools/domain-expiry-checker', label: 'Try the free domain checker' },
   },
   {
     id: 'port',
@@ -128,6 +133,7 @@ export const monitorTypes = [
     often: '1 min',
     oftenNote: '5 min on Hobby',
     alerts: 'The port stops answering — or, for one that should stay closed, starts',
+    tool: null,
   },
   {
     id: 'dns',
@@ -138,6 +144,7 @@ export const monitorTypes = [
     often: '1 min',
     oftenNote: '5 min on Hobby',
     alerts: 'The record changes or stops resolving',
+    tool: { to: '/tools/dns-lookup', label: 'Try the free DNS lookup' },
   },
 ]
 

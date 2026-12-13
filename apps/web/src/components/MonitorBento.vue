@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { monitorTypes } from '@/content/home'
 
 // The six monitor types as a 3×2 bento (Design System v4): each card its name
 // with how often it looks in the corner, a miniature of what that monitor
-// shows, and two lines on what it watches and when it alerts. The previews
-// are drawings of example data, not live checks. `id` is the anchor the
+// shows, and two lines on what it watches and when it alerts; at its foot,
+// where one exists, the free checker that does the same check once, no
+// sign-up. The previews are drawings of example data, not live checks. `id` is the anchor the
 // hero's eyebrow scrolls to.
 
 // The uptime sparkline: response times in ms, oldest first, drawn into a
@@ -161,6 +163,13 @@ const sparkline = latencies
       </div>
 
       <p class="text-sm text-[var(--text)]">{{ m.summary }}</p>
+      <!-- Pushed to the card's foot, so the links line up across a row. -->
+      <RouterLink
+        v-if="m.tool"
+        :to="m.tool.to"
+        class="mt-auto self-start text-sm font-semibold text-[var(--accent)] hover:underline"
+        >{{ m.tool.label }} →</RouterLink
+      >
     </article>
   </div>
 </template>

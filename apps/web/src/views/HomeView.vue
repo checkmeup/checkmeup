@@ -90,24 +90,6 @@ useHead({
         </div>
 
         <MonitorBento />
-
-        <p
-          data-testid="free-tools"
-          class="mt-6 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text)]"
-        >
-          Test a client domain right now, no signup required:
-          <RouterLink to="/tools/ssl-checker" class="text-[var(--accent)] hover:underline"
-            >SSL certificate checker</RouterLink
-          >
-          ·
-          <RouterLink to="/tools/domain-expiry-checker" class="text-[var(--accent)] hover:underline"
-            >Domain expiry checker</RouterLink
-          >
-          ·
-          <RouterLink to="/tools/dns-lookup" class="text-[var(--accent)] hover:underline"
-            >DNS lookup</RouterLink
-          >.
-        </p>
       </div>
     </section>
 

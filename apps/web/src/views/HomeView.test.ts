@@ -109,22 +109,25 @@ describe('HomeView', () => {
     expect(sent.classes().join(' ')).not.toContain('status-down')
   })
 
-  it('links the three free tools from a note under the monitor cards', () => {
+  // Each free checker sits at the foot of the card for the same check,
+  // where the reader has just read about it, not in a note of its own.
+  it('links each free tool from the foot of its monitor card', () => {
     const wrapper = mountHome()
 
-    const note = wrapper.find('[data-testid="free-tools"]').text().replace(/\s+/g, ' ')
-    expect(note).toBe(
-      'Test a client domain right now, no signup required: SSL certificate checker · Domain expiry checker · DNS lookup.',
-    )
-
-    const targets = wrapper.findAllComponents({ name: 'RouterLink' }).map((c) => c.props('to'))
-    expect(targets).toEqual(
-      expect.arrayContaining([
-        '/tools/ssl-checker',
-        '/tools/domain-expiry-checker',
-        '/tools/dns-lookup',
-      ]),
-    )
+    expect(wrapper.find('[data-testid="free-tools"]').exists()).toBe(false)
+    const toolOf = (id: string) =>
+      wrapper
+        .findAllComponents({ name: 'RouterLink' })
+        .filter((c) => c.element.closest(`article#${id}`))
+        .map((c) => [c.text(), c.props('to')])
+    expect(toolOf('cron')).toEqual([['Try the free cron explainer →', '/tools/cron-expression']])
+    expect(toolOf('ssl')).toEqual([['Try the free SSL checker →', '/tools/ssl-checker']])
+    expect(toolOf('domain')).toEqual([
+      ['Try the free domain checker →', '/tools/domain-expiry-checker'],
+    ])
+    expect(toolOf('dns')).toEqual([['Try the free DNS lookup →', '/tools/dns-lookup']])
+    expect(toolOf('uptime')).toEqual([])
+    expect(toolOf('port')).toEqual([])
   })
 
   it('renders the status pages highlight section', () => {
