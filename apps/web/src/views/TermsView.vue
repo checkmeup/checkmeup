@@ -19,7 +19,7 @@ const effectiveDate = '2026-06-17'
     <PageHero title="Terms of Service">Effective {{ effectiveDate }}</PageHero>
 
     <div
-      class="mx-auto max-w-page px-4 pb-24 text-md text-[var(--text-dim)] sm:px-6"
+      class="mx-auto max-w-page px-4 pb-24 text-base text-[var(--text)] sm:px-6"
     >
       <LabeledSection title="1. The service">
         <div class="max-w-reading space-y-3">

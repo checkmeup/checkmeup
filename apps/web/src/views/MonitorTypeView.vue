@@ -65,13 +65,13 @@ useSeo({
       </LabeledSection>
 
       <LabeledSection title="How it works">
-        <div class="max-w-reading space-y-4 text-md text-[var(--text-dim)]">
+        <div class="max-w-reading space-y-4 text-md text-[var(--text)]">
           <p v-for="(paragraph, i) in page.how" :key="i">{{ paragraph }}</p>
         </div>
       </LabeledSection>
 
       <LabeledSection title="Alerts">
-        <p class="max-w-reading text-md text-[var(--text-dim)]">
+        <p class="max-w-reading text-md text-[var(--text)]">
           Down and recovery alerts go to email, Telegram, Slack or a signed webhook on every plan,
           and by SMS on paid plans. A monitor with nowhere else to alert emails everyone in your
           account, so an alert is never lost.
@@ -79,7 +79,7 @@ useSeo({
       </LabeledSection>
 
       <LabeledSection title="What it doesn't tell you">
-        <p class="max-w-reading text-md text-[var(--text-dim)]">
+        <p class="max-w-reading text-md text-[var(--text)]">
           {{ page.limits }}
         </p>
       </LabeledSection>
@@ -102,7 +102,7 @@ useSeo({
         >
           Plans
         </h2>
-        <p class="mb-8 max-w-reading text-md text-[var(--text-dim)]">{{ everyPlan }}</p>
+        <p class="mb-8 max-w-reading text-md text-[var(--text)]">{{ everyPlan }}</p>
         <PlanTable />
       </div>
     </section>

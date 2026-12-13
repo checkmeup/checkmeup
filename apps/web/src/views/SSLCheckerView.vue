@@ -37,7 +37,7 @@ useSeo({
         />
       </div>
 
-      <div class="mt-16 max-w-reading space-y-10 text-md text-[var(--text-dim)]">
+      <div class="mt-16 max-w-reading space-y-10 text-md text-[var(--text)]">
         <section>
           <h2 class="mb-3 text-title font-semibold text-[var(--text-strong)]">
             What it checks

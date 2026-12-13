@@ -175,7 +175,7 @@ useHead({
           <!-- Content -->
           <article class="space-y-5">
             <template v-for="(block, i) in post.content" :key="i">
-              <p v-if="block.type === 'p'" class="text-base text-[var(--text-dim)]">
+              <p v-if="block.type === 'p'" class="text-base text-[var(--text)]">
                 {{ block.text }}
               </p>
 
@@ -202,7 +202,7 @@ useHead({
                 <li
                   v-for="item in block.items"
                   :key="item"
-                  class="flex items-start gap-3 text-base text-[var(--text-dim)]"
+                  class="flex items-start gap-3 text-base text-[var(--text)]"
                 >
                   <span
                     class="mt-2.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--accent)]"
@@ -300,7 +300,7 @@ useHead({
           </article>
 
           <!-- License note -->
-          <p class="mt-16 text-xs leading-relaxed text-[var(--text-muted)]">
+          <p class="mt-16 text-xs text-[var(--text-muted)]">
             This work is licensed under a
             <a
               href="https://creativecommons.org/licenses/by-nc-sa/4.0/"

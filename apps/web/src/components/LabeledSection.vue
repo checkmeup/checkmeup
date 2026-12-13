@@ -16,7 +16,7 @@ defineProps<{
       <h2 class="text-title font-semibold text-[var(--text-strong)]">
         {{ title }}
       </h2>
-      <div v-if="$slots.description" class="text-sm leading-relaxed text-[var(--text-dim)]">
+      <div v-if="$slots.description" class="text-sm text-[var(--text-dim)]">
         <slot name="description" />
       </div>
     </div>

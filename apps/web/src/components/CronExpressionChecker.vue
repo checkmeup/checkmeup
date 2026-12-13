@@ -102,7 +102,7 @@ function inLocal(run: string) {
 </script>
 
 <template>
-  <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-5 sm:p-6">
+  <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
     <label class="flex flex-col gap-2 text-sm font-medium text-[var(--text-strong)]">
       Cron expression
       <Input v-model="value" placeholder="*/5 * * * *" autocomplete="off" class="font-mono" />

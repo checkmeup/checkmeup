@@ -182,7 +182,7 @@ const bodyEntries = Object.entries(sampleWebhook.body)
           </div>
           <div class="flex flex-col gap-2 px-5 py-4 text-sm text-[var(--text)]">
             <p class="text-[var(--text-strong)]">{{ sampleEmail.headline }}</p>
-            <p class="font-mono text-ui leading-relaxed">
+            <p class="font-mono text-ui">
               <template v-for="(line, i) in sampleEmail.details" :key="line"
                 ><br v-if="i > 0" />{{ line }}</template
               >

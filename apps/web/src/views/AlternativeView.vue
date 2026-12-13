@@ -84,7 +84,7 @@ useSeo({
 
       <LabeledSection title="Why switch">
         <ul
-          class="max-w-reading list-disc space-y-2 pl-5 text-md text-[var(--text-dim)]"
+          class="max-w-reading list-disc space-y-2 pl-5 text-md text-[var(--text)]"
         >
           <li v-for="(reason, i) in page.reasons" :key="i">{{ reason }}</li>
         </ul>
@@ -92,7 +92,7 @@ useSeo({
 
       <LabeledSection :title="`When ${page.name} is the better choice`">
         <ul
-          class="max-w-reading list-disc space-y-2 pl-5 text-md text-[var(--text-dim)]"
+          class="max-w-reading list-disc space-y-2 pl-5 text-md text-[var(--text)]"
         >
           <li v-for="(reason, i) in page.theyWin" :key="i">{{ reason }}</li>
         </ul>
@@ -100,7 +100,7 @@ useSeo({
 
       <LabeledSection title="Switching">
         <ol
-          class="max-w-reading list-decimal space-y-2 pl-5 text-md text-[var(--text-dim)]"
+          class="max-w-reading list-decimal space-y-2 pl-5 text-md text-[var(--text)]"
         >
           <li v-for="(step, i) in page.switching" :key="i">{{ step }}</li>
         </ol>
