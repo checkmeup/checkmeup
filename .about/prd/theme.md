@@ -17,7 +17,7 @@ In the app the chosen theme applies everywhere instantly and is still there on t
 - A light palette for every neutral, accent and status design token, each status color readable as text (WCAG AA) on its theme's background; only the raw brand green scale is the same in both themes.
 - The public pages are always light, whatever theme the visitor saved or their OS prefers: home, pricing, docs, FAQ, blog and its posts, changelog, about, the legal pages, the free tools, the monitor-type and "alternative to" pages, and the 404 page. They use the light theme with the neutrals of Design System v4's showcase palette ("Light Theme Neutrals" in `docs/reference/design.md`) and its terminal colors; status and accent colors stay the light theme's. Their prerendered HTML must already be light, with the light logo.
 - A switch in Settings, in the app shell and on the public status page; the marketing header has none.
-- The choice kept per browser; first-time visitors follow the OS setting. It applies to the app, the sign-in and sign-up pages, and the public status page.
+- The choice kept per browser; first-time visitors follow the OS setting. It applies to the app, the accept-terms page and the public status page. The sign-up, sign-in and password pages are light like the public pages, the step after them (since 2026-12-13: a dark sign-up after a light homepage broke the funnel's look).
 
 ## Non-goals
 

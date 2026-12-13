@@ -42,7 +42,7 @@ async function signOut() {
 </script>
 
 <template>
-  <AuthLayout>
+  <AuthLayout :showcase="false">
     <div class="space-y-1">
       <h1 class="text-title font-semibold text-[var(--text-strong)]">
         {{ isReaccept ? "We've updated our Terms and Privacy Policy" : 'One more thing' }}

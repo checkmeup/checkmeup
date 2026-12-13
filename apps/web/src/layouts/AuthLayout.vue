@@ -1,7 +1,21 @@
 <script setup lang="ts">
-import { useTheme } from '@/lib/theme'
+import { onMounted, onUnmounted } from 'vue'
+import { enterShowcase, leaveShowcase, useTheme } from '@/lib/theme'
+
+// The sign-up, sign-in and password pages are the step after a public page,
+// so they keep its light showcase look (PRD theme) rather than switching to
+// the visitor's dark theme mid-funnel; public/theme-init.js paints them light
+// before the first paint. Accepting new terms happens inside the app, signed
+// in, so it keeps the visitor's own theme.
+const props = withDefaults(defineProps<{ showcase?: boolean }>(), { showcase: true })
 
 const { logo } = useTheme()
+onMounted(() => {
+  if (props.showcase) enterShowcase()
+})
+onUnmounted(() => {
+  if (props.showcase) leaveShowcase()
+})
 </script>
 
 <template>

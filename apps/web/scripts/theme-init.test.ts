@@ -50,6 +50,18 @@ describe('theme-init.js', () => {
       expect(script!.hasAttribute(attribute)).toBe(false)
   })
 
+  it('paints the sign-up, sign-in and password pages light, whatever the saved theme', () => {
+    localStorage.setItem('theme', 'dark')
+    for (const path of ['/sign-up', '/sign-in', '/forgot-password', '/reset-password']) {
+      history.replaceState(null, '', path)
+      expect(boot(false)).toBe('light')
+      expect(document.documentElement.dataset.showcase).toBe(path)
+      delete document.documentElement.dataset.showcase
+    }
+    history.replaceState(null, '', '/accept-terms')
+    expect(boot(false)).toBe('dark')
+  })
+
   it("gives a returning visitor their saved theme, whatever the OS's preference", () => {
     localStorage.setItem('theme', 'light')
     expect(boot(false)).toBe('light')
