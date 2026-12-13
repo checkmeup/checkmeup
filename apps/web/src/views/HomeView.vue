@@ -8,6 +8,7 @@ import CheckStrip from '@/components/CheckStrip.vue'
 import MonitorBento from '@/components/MonitorBento.vue'
 import AlertChannels from '@/components/AlertChannels.vue'
 import OwnStatusStrip from '@/components/OwnStatusStrip.vue'
+import McpSession from '@/components/McpSession.vue'
 import { useSeo } from '@/composables/useSeo'
 import {
   statusRows,
@@ -16,6 +17,7 @@ import {
   everyPlan,
   ownStatusSlug,
   vsUptimeRobot,
+  mcpPoints,
 } from '@/content/home'
 
 // The live badge of checkmeup.net's own status page, shown as one of the
@@ -242,6 +244,47 @@ useHead({
         </div>
 
         <MonitorBento />
+      </div>
+    </section>
+
+    <!-- From the editor: the MCP server, after the monitor types it creates.
+         The session shows the workflow, the copy what it takes and what it
+         won't do; the setup is in the docs. -->
+    <section class="py-12 sm:py-14">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+          <div class="flex min-w-0 flex-col gap-5">
+            <h2 class="text-page font-semibold text-[var(--text-strong)]">
+              Add the monitor while you write the job.
+            </h2>
+            <p class="text-lead text-[var(--text)]">
+              Checkmeup has an MCP server. Ask the assistant in your editor to watch the cron job you
+              just wrote, and it creates the monitor and puts the ping in the script.
+            </p>
+            <ul class="flex flex-col gap-2.5 text-md text-[var(--text)]" data-testid="mcp-points">
+              <li v-for="point in mcpPoints" :key="point" class="flex items-start gap-2.5">
+                <svg
+                  class="mt-1 h-4 w-4 flex-shrink-0 text-[var(--accent)]"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="M3 8.5l3 3 7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>{{ point }}</span>
+              </li>
+            </ul>
+            <RouterLink
+              to="/docs#mcp"
+              class="text-sm font-semibold text-[var(--accent)] hover:underline hit-area self-start"
+            >
+              How to connect it →
+            </RouterLink>
+          </div>
+          <McpSession />
+        </div>
       </div>
     </section>
 

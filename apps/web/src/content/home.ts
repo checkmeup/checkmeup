@@ -82,6 +82,14 @@ export const vsUptimeRobot = [
   'Status pages without our branding from $9 a month, for pages you give clients.',
 ]
 
+// The MCP server, as the home page's editor section says it (DocsMcp holds
+// the setup). Each point is something the server really does (mcp.go).
+export const mcpPoints = [
+  'Cursor, Claude Code and any MCP client, with an API key from Settings.',
+  'Monitors made this way get the same checks, limits and alert channels as the app.',
+  'A read-only key answers "is anything down?" and can change nothing.',
+]
+
 // The monitor types, as the landing page's cards and the monitor type pages
 // show them. Intervals and thresholds match DocsView — keep the two in sync.
 // `id` is the card's anchor, which the hero's eyebrow links to. `summary` is

@@ -300,6 +300,22 @@ describe('HomeView', () => {
     expect(block.findComponent({ name: 'RouterLink' }).props('to')).toBe('/alternatives/uptimerobot')
   })
 
+  it('shows the MCP server after the monitor types, linking its setup', () => {
+    const wrapper = mountHome()
+
+    const points = wrapper.find('[data-testid="mcp-points"]')
+    expect(points.findAll('li')).toHaveLength(3)
+    const section = points.element.closest('section')!
+    expect(section.textContent).toContain('create_cron_monitor')
+    expect(
+      wrapper.findAllComponents({ name: 'RouterLink' }).some((l) => l.props('to') === '/docs#mcp'),
+    ).toBe(true)
+    const sections = Array.from((wrapper.element as HTMLElement).querySelectorAll('section'))
+    expect(sections.indexOf(section)).toBe(
+      sections.findIndex((s) => s.id === 'monitor-types') + 1,
+    )
+  })
+
   it('follows the hero with the outage, then what the client sees, then the monitor types', () => {
     const wrapper = mountHome()
 
