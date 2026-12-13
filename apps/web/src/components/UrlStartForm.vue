@@ -56,11 +56,11 @@ const noteId = `${props.inputId}-note`
         v-model="url"
         @input="urlError = ''"
         type="url"
-        placeholder="yourclient.com"
+        placeholder="Site URL, e.g. yourclient.com"
         autocomplete="url"
         :class="
           dark
-            ? 'h-11 border-[var(--color-green-100)]/25 bg-[var(--color-green-100)]/10 text-base text-[var(--color-green-100)] placeholder:text-[var(--color-green-100)]/60 focus:ring-[var(--color-green-300)] aria-invalid:border-[var(--terminal-down)] sm:flex-1'
+            ? 'h-11 border-[var(--color-green-100)]/25 bg-[var(--color-green-100)]/10 text-base text-[var(--color-green-100)] placeholder:text-[var(--color-green-100)]/45 focus:ring-[var(--color-green-300)] aria-invalid:border-[var(--terminal-down)] sm:flex-1'
             : 'h-11 bg-[var(--surface)] text-base shadow-[var(--shadow-card)] aria-invalid:border-[var(--status-down)] sm:flex-1'
         "
         :aria-invalid="urlError ? 'true' : undefined"
