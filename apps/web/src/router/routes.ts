@@ -386,6 +386,13 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/AcceptTermsView.vue'),
     meta: { requiresAuth: true },
   },
+  // Back from Google or GitHub, signed in (PRD accounts): on to the hand-off.
+  {
+    path: '/auth/complete',
+    name: 'auth-complete',
+    component: () => import('@/views/AuthCompleteView.vue'),
+    meta: { requiresAuth: true },
+  },
   // Catch-all — must stay last so every named route above matches first.
   {
     path: '/:pathMatch(.*)*',

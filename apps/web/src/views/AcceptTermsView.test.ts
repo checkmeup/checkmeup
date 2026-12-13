@@ -100,7 +100,7 @@ describe('AcceptTermsView', () => {
 
     expect(postMock).toHaveBeenCalledExactlyOnceWith('/api/v1/auth/accept-terms', {})
     expect(authStoreMock.setUser).toHaveBeenCalledExactlyOnceWith(user)
-    expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: 'dashboard' })
+    expect(pushMock).toHaveBeenCalledExactlyOnceWith('/dashboard')
   })
 
   it('does not submit when the checkbox is unchecked', async () => {

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import Button from '@/components/ui/Button.vue'
 import { api } from '@/api/client'
+import { nextAfterTerms } from '@/lib/providerSignIn'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
 
 const agreed = ref(false)
@@ -23,7 +25,7 @@ async function accept() {
   try {
     const user = await api.post<User>('/api/v1/auth/accept-terms', {})
     auth.setUser(user)
-    router.push({ name: 'dashboard' })
+    router.push(nextAfterTerms(route.query))
   } catch {
     error.value = 'Something went wrong. Please try again.'
   } finally {

@@ -41,7 +41,8 @@ router.beforeEach(async (to) => {
     auth.user?.needsTermsAcceptance &&
     to.name !== 'accept-terms'
   ) {
-    return { name: 'accept-terms' }
+    // Back to where the visitor was headed once accepted (AcceptTermsView).
+    return { name: 'accept-terms', query: { next: to.fullPath } }
   }
 
   if (to.meta.guest && auth.isAuthenticated) {

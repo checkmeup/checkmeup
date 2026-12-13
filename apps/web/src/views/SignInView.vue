@@ -9,6 +9,8 @@ import { api, ApiError } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
 import { intentQuery, parseMonitorIntent } from '@/lib/monitorIntent'
+import { providerErrorMessage } from '@/lib/providerSignIn'
+import ProviderButtons from '@/components/ProviderButtons.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -19,7 +21,8 @@ const auth = useAuthStore()
 
 const email = ref('')
 const password = ref('')
-const error = ref('')
+// A Google or GitHub sign-in that came back refused says why here.
+const error = ref(providerErrorMessage(route.query))
 const loading = ref(false)
 
 async function submit() {
@@ -50,6 +53,8 @@ async function submit() {
       <h1 class="text-heading font-semibold text-[var(--text-strong)]">Sign in</h1>
       <p class="text-sm text-[var(--text-dim)]">Enter your credentials to continue.</p>
     </div>
+
+    <ProviderButtons />
 
     <form class="space-y-4" @submit.prevent="submit">
       <div class="space-y-1.5">

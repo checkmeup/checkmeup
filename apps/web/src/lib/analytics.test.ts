@@ -71,4 +71,12 @@ describe('analytics', () => {
     trackSignUp()
     expect(window.dataLayer?.at(-1)).toEqual({ event: 'sign_up', method: 'email' })
   })
+
+  it('trackSignUp() names the provider an account was made through', async () => {
+    vi.stubEnv('VITE_GTM_ID', 'GTM-TEST123')
+    const { loadGtm, trackSignUp } = await loadAnalytics()
+    loadGtm()
+    trackSignUp('github')
+    expect(window.dataLayer?.at(-1)).toEqual({ event: 'sign_up', method: 'github' })
+  })
 })

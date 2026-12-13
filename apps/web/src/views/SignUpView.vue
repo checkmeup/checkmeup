@@ -8,7 +8,9 @@ import Label from '@/components/ui/Label.vue'
 import { api, ApiError } from '@/api/client'
 import { trackSignUp } from '@/lib/analytics'
 import { countFunnelStep } from '@/lib/funnel'
-import { createSignUpMonitor, createsOnSignUp, signUpMonitorPromise } from '@/lib/signUpMonitor'
+import { createsOnSignUp, signUpMonitorPromise } from '@/lib/signUpMonitor'
+import { signUpDestination } from '@/lib/signUpDestination'
+import ProviderButtons from '@/components/ProviderButtons.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
 import { intentQuery, parseMonitorIntent } from '@/lib/monitorIntent'
@@ -59,13 +61,7 @@ async function submit() {
     })
     auth.setUser(user)
     trackSignUp()
-    router.push(
-      creates.value
-        ? await createSignUpMonitor(creates.value)
-        : !intent.value && plan.value
-          ? { name: 'billing', query: { upgrade: plan.value } }
-          : { name: 'dashboard', query: intentQuery(intent.value) },
-    )
+    router.push(await signUpDestination(route.query))
   } catch (err) {
     if (err instanceof ApiError && err.status === 409) {
       error.value = 'An account with this email already exists.'
@@ -96,6 +92,8 @@ async function submit() {
       </p>
       <p v-else class="text-sm text-[var(--text-dim)]">Start monitoring your services for free.</p>
     </div>
+
+    <ProviderButtons />
 
     <form class="space-y-4" @submit.prevent="submit">
       <div class="space-y-1.5">

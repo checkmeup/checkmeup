@@ -3,6 +3,10 @@ import { mount, flushPromises } from '@vue/test-utils'
 import SignUpView from './SignUpView.vue'
 import { findFaqCategory } from '@/faq/faqs'
 
+// The provider buttons fetch through vue-query; ProviderButtons.test.ts covers them.
+vi.mock('@/components/ProviderButtons.vue', () => ({ default: { template: '<div />' } }))
+
+
 const pushMock = vi.fn()
 let routeQuery: Record<string, string> = {}
 

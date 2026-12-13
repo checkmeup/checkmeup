@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import SignInView from './SignInView.vue'
 
+// The provider buttons fetch through vue-query; ProviderButtons.test.ts covers them.
+vi.mock('@/components/ProviderButtons.vue', () => ({ default: { template: '<div />' } }))
+
+
 const pushMock = vi.fn()
 
 vi.mock('vue-router', () => ({

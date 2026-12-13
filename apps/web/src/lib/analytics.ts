@@ -34,9 +34,10 @@ export function trackPageview(path: string) {
 // A completed sign-up, so GA4 can count it as a key event. GTM forwards it to
 // GA4 through a tag on the `sign_up` custom event. Email is the only sign-up
 // method there is.
-export function trackSignUp() {
+// method: how the account was made, 'email' or a sign-in provider (PRD accounts).
+export function trackSignUp(method: 'email' | 'google' | 'github' = 'email') {
   if (!loaded) return
-  window.dataLayer?.push({ event: 'sign_up', method: 'email' })
+  window.dataLayer?.push({ event: 'sign_up', method })
 }
 
 // A run of a free checker (PRD free-tools), so GA4 can count tool use beside
