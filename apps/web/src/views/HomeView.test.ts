@@ -272,15 +272,14 @@ describe('HomeView', () => {
     wrapper.unmount()
   })
 
-  it('shows the same missed ping as Telegram, a signed webhook, Slack, email and SMS send it, all at once', () => {
+  it('shows the same missed ping as Telegram, a signed webhook, Slack, email and SMS send it', () => {
     const wrapper = mountHome()
     const channel = (name: string) =>
       wrapper
         .findAll('h3')
         .find((h) => h.text() === name)!
-        .element.closest('div.flex-col')!.textContent
+        .element.closest('[role="tabpanel"]')!.textContent
 
-    expect(wrapper.find('[role="tablist"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('The same miss, as it reaches each channel.')
     expect(channel('Telegram')).toContain('nightly-backup missed its ping')
     expect(channel('Telegram')).toContain('0 3 * * *')
