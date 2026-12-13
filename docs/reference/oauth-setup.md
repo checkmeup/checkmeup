@@ -26,7 +26,7 @@ The callback URL is `<APP_URL>/api/v1/auth/oauth/<provider>/callback`:
 ## GitHub
 
 1. Under the `checkmeup` organization (so the consent screen says Checkmeup, not a person): **Settings → Developer settings → OAuth Apps → New OAuth App**. Homepage `https://checkmeup.net`, callback the production GitHub URL above. GitHub allows one callback URL per app, so make a second app for local dev with the localhost URL.
-2. **Generate a new client secret**; copy the client ID and secret into `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. The app asks for `user:email` at sign-in, to read the verified primary email.
+2. **Generate a new client secret**; copy the client ID and secret into `GH_CLIENT_ID` and `GH_CLIENT_SECRET`. Not `GITHUB_…`: GitHub refuses Actions secrets whose names start with `GITHUB_`. The app asks for `user:email` at sign-in, to read the verified primary email.
 
 ## Where the values go
 

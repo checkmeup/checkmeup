@@ -78,8 +78,8 @@ func Load() *Config {
 		PaddleEnterpriseAnnualPriceID: getEnv("PADDLE_ENTERPRISE_ANNUAL_PRICE_ID", ""),
 		GoogleClientID:                getEnv("GOOGLE_CLIENT_ID", ""),
 		GoogleClientSecret:            getEnv("GOOGLE_CLIENT_SECRET", ""),
-		GitHubClientID:                getEnv("GITHUB_CLIENT_ID", ""),
-		GitHubClientSecret:            getEnv("GITHUB_CLIENT_SECRET", ""),
+		GitHubClientID:                getEnv("GH_CLIENT_ID", ""),
+		GitHubClientSecret:            getEnv("GH_CLIENT_SECRET", ""),
 	}
 	if cfg.TelegramBotToken != "" {
 		h := sha256.Sum256([]byte(cfg.TelegramBotToken))
