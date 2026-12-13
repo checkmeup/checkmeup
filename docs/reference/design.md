@@ -15,7 +15,8 @@ no `tracking-[…]` (CLAUDE.md, Don't). A value the scale lacks is a change to t
 
 ## 1. Two surfaces
 
-- **Showcase**: the public pages, every page in `LandingLayout`. Always light ([PRD theme](../../.about/prd/theme.md)):
+- **Showcase**: the public pages, every page in `LandingLayout`, and the sign-up, sign-in and
+  password pages in `AuthLayout`. Always light ([PRD theme](../../.about/prd/theme.md)):
   `<html>` carries `data-theme="light"` and `data-showcase`, set in the prerendered HTML by
   `scripts/prerender.mts` and on mount by `lib/theme.ts`. A cool slate palette, elevated white cards
   with soft shadows, the product shown in mini-UIs.
@@ -175,9 +176,15 @@ alpha).
   green, not the terminal's navy, which read as a black slab at the page's foot. Its one bright
   thing is a white button with `--color-green-900` text, dimmed on hover; on the homepage the
   hero's URL field again, translucent (`--color-green-100` at 10%, its border at 25%), with the
-  hero's note and cron link under it, text in `--color-green-100`. The feature section is a grid of elevated cards, each holding a
-  small real UI (cron grace timeline, latency sparkline, SSL countdown, port log, DNS diff),
-  never an icon.
+  hero's note and cron link under it, text in `--color-green-100`. The feature section is a grid
+  of elevated cards, each holding a small real UI (cron grace timeline, latency sparkline, SSL
+  countdown, port log, DNS diff), never an icon.
+- **Homepage order** follows the hero's outage (ADR product): the hero, what the outage sends
+  (alerts), what the client sees of it (status page), the six monitor types, pricing, the founder,
+  the closing banner. Under the pricing table, after the line on what every plan has, a card
+  answers the comparison a freelancer makes first, "Coming from UptimeRobot?": three reasons in a
+  row (a column on phones) beside a "Full comparison →" link, the reasons copied from
+  `content/alternatives.ts`, whose sources date them.
 - **Prerender safety**: public pages prerender to static HTML at `vite build`; browser-only timers
   and observers start in `onMounted()`.
 
@@ -201,6 +208,10 @@ Patterns too varied in layout for a component are recipes, written out in full:
 - **Segmented control**: a `rounded-lg bg-[var(--surface-subtle)] p-1` track; segments
   `rounded-md text-ui`, the selected one `bg-[var(--bg)] shadow-[var(--shadow-sm)]`.
 - **Inline code**: the `inline-code` utility in `style.css`.
+- **Hit area**: the `hit-area` utility in `style.css` grows a text link's tap target to about 40px
+  tall (WCAG 2.5.8) with an invisible box 10px above and below, without moving anything; put it
+  on every standalone "… →" link and on small controls such as a slider thumb. A segment in a
+  segmented control is `min-h-10` on phones instead.
 
 ## 8. Logo
 
@@ -209,6 +220,9 @@ Files in `apps/web/public/img/` and `apps/web/src/assets/`, never redrawn:
 - `public/img/logo-light.svg`: light surfaces (wordmark `#333333`).
 - `public/img/logo-dark.svg`: dark surfaces and terminal panels (wordmark `#DDDDDD`).
 - `assets/logo-icon.svg`: favicon and square placements (`#1D9E75` check, `#0F6E56` bracket).
+- The status badge (`apps/api/internal/handler/status_public_badges.go`) carries the same mark
+  in white, 14px, on its `--color-green-900` label segment: an SVG served on its own can't link a
+  file, so the paths are copied there. Change them together.
 
 ## 9. Checking
 

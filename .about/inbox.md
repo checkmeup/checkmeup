@@ -1,5 +1,11 @@
 # Inbox
 
+## Custom domains for status pages
+
+2026-12-13 · homepage review · in progress
+
+The pricing table promises "White-label status pages" from Solo up, but a page lives at `checkmeup.net/status/<slug>`: an agency that buys a plan for white-label gets our URL. An independent review of the homepage on 2026-12-13 flagged it as a promise the product doesn't keep. ADR status-pages now allows a page on a custom domain (`status.client.com`), and ADR product lets copy say white-label for it. Taken into work on 2026-12-13. Settled when custom domains ship, or, if they slip, by renaming the pricing row to "Status pages without our branding".
+
 ## Free tools without sign-up
 
 2026-10-17 · traffic review · kept 2026-12-12
@@ -61,3 +67,21 @@ Built on 2026-12-12 as `/llms.txt` alone, written by the prerender step from the
 2026-12-12 · a reader comment on the dev.to cron guide
 
 A cron monitor takes only `/ping/<token>` and `/ping/<token>/start` (`apps/api/internal/server/server.go:158`), so a job that knows it failed has no way to say so: the alert waits for the grace period to run out, and the usual `job && curl …` pings anyway when a script exits 0 after failing. Healthchecks.io takes `/fail` and `/<exit-code>`, so `job; curl …/ping/<token>/$?` reports every run and alerts on a failure at once. Ping recording and incidents already exist. Settled by deciding whether it goes into PRD cron-monitoring, with the path form (`/fail`, an exit code, or both) and whether a non-zero code opens an incident straight away.
+
+## Proof on the homepage
+
+2026-12-13 · homepage review
+
+The homepage shows no sign that anyone else uses Checkmeup: no quotes, no counts, no "used by". Its only proof is the founder's own status strip, whose 4 ms response times come from the server checking itself, which an expert reader notices. An independent review of the page on 2026-12-13 ranked it the biggest gap for a cold visitor. A strip under the hero or above pricing could show what is true today: sites and cron jobs watched and checks run this week, from the database (the stats `apps/web/src/lib/platformStats.ts` holds back until they pass their thresholds), or one or two quotes from early users with a first name and their kind of work. Settled when the homepage shows one, or when it is decided to wait for enough users to quote.
+
+## Even out the monitor type cards
+
+2026-12-13 · homepage review
+
+The six monitor cards on the homepage (`apps/web/src/components/MonitorBento.vue`) don't match: Uptime and Port have no link at their foot, since they have no free checker, and end on empty space beside their row-mates; Port's preview is a dark terminal panel where the other five are light; Cron's corner chip, "Schedule + grace", is sans-serif text where the others are monospace values ("1 min", "daily"). The review of 2026-12-13 suggests the same three slots on every card, a link to the type's page or docs where there is no checker, and one chip style. Settled when the cards match, or when the differences are kept on purpose.
+
+## Sign-in drops the plan picked on a public page
+
+2026-12-13 · homepage review
+
+A paid plan's button on a public page goes to `/sign-up?plan=<plan>`, and sign-up then opens that plan's checkout (`apps/web/src/lib/planChoice.ts`, BillingView's `?upgrade=`). The "Sign in" link on the sign-up page carries a monitor hand-off but not the plan, so someone who already has an account and signs in from there lands on the dashboard, the plan forgotten. Sign-in could take `?plan=` too and go on to `/billing?upgrade=<plan>`. Settled when sign-in carries the plan, or when sign-ins from a plan button turn out too rare to matter.
