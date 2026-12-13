@@ -59,7 +59,7 @@ describe('AboutView', () => {
 
     const cta = wrapper
       .findAllComponents({ name: 'RouterLink' })
-      .find((c) => c.text().includes('Create free account'))
+      .find((c) => c.text().includes('Start free'))
     expect(cta).toBeTruthy()
     expect(cta!.props('to')).toBe('/sign-up')
   })

@@ -202,10 +202,13 @@ describe('HomeView', () => {
     const wrapper = mountHome()
 
     expect(wrapper.text()).toContain("Find out whether tonight's backup ran.")
-    const links = wrapper.findAllComponents({ name: 'RouterLink' })
-    const ctas = links.filter((c) => c.text().includes('Create free account'))
-    expect(ctas.length).toBeGreaterThan(0)
-    expect(ctas[0].props('to')).toBe('/sign-up')
+    // One wording for signing up: "Start free" here and in the header, the
+    // hero's adding "no credit card".
+    const cta = wrapper
+      .findComponent({ name: 'CtaBanner' })
+      .findAllComponents({ name: 'RouterLink' })
+      .find((c) => c.text() === 'Start free')!
+    expect(cta.props('to')).toBe('/sign-up')
   })
 
   it("shows the cron line once, in the hero's terminal, and the alert it produces once the run misses", async () => {

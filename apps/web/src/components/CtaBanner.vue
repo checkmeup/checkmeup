@@ -29,7 +29,7 @@ defineProps<{
         to="/sign-up"
         class="rounded-lg bg-[var(--accent)] px-7 py-3 text-md font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
       >
-        Create free account →
+        Start free
       </RouterLink>
     </div>
   </section>

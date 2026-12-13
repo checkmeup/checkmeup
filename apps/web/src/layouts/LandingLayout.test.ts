@@ -36,6 +36,14 @@ const navLink = (wrapper: Awaited<ReturnType<typeof mountAt>>, label: string) =>
   wrapper.findAll('header nav a').find((a) => a.text() === label)!
 
 describe('LandingLayout', () => {
+  // One wording for signing up across the public pages' buttons.
+  it('names the header\'s sign-up button Start free', async () => {
+    const wrapper = await mountAt('/')
+    const signUp = wrapper.findAll('header a[href="/sign-up"]').map((a) => a.text())
+    expect(signUp.length).toBeGreaterThan(0)
+    expect(signUp.every((t) => t === 'Start free')).toBe(true)
+  })
+
   it('highlights Blog in the nav on a blog post', async () => {
     const wrapper = await mountAt('/blog/some-post')
     expect(navLink(wrapper, 'Blog').classes()).toContain('font-medium')
