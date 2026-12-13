@@ -47,7 +47,10 @@ describe('HomeView', () => {
     const wrapper = mountHome()
 
     expect(wrapper.find('h1').text()).toBe('Know before your client does.')
-    expect(wrapper.text()).toContain('Add one line to the end of a cron job')
+    // The lead names what it monitors, and for whom.
+    expect(wrapper.text()).toContain(
+      'Uptime, cron job, SSL and domain monitoring for the sites you look after.',
+    )
   })
 
   it('renders the hero CTA links', () => {
@@ -207,7 +210,10 @@ describe('HomeView', () => {
   it('renders the closing CTA banner', () => {
     const wrapper = mountHome()
 
-    expect(wrapper.text()).toContain("Find out whether tonight's backup ran.")
+    // The page ends on the promise it opens with.
+    expect(wrapper.findComponent({ name: 'CtaBanner' }).text()).toContain(
+      'Know before your client does.',
+    )
     // One wording for signing up: "Start free" here and in the header, the
     // hero's adding "no credit card".
     const cta = wrapper
@@ -217,20 +223,26 @@ describe('HomeView', () => {
     expect(cta.props('to')).toBe('/sign-up')
   })
 
-  it("shows the cron line once, in the hero's terminal, and the alert it produces once the run misses", async () => {
+  // One story from the headline down: a client's site goes down, and the
+  // hero's sandbox shows it first, the cron job a tab away.
+  it("opens the hero's sandbox on a website going down, the cron job on its own tab", async () => {
     const wrapper = mountHome()
-
-    expect(wrapper.text().split('curl -fsS checkmeup.net/ping/')).toHaveLength(2)
-    // The hero's replay unpresses the toggle on mount; radix sees it a tick later.
     await flushPromises()
-    const example = wrapper.find('[aria-label="Example: a cron job and its missed-ping alert"]')
+
+    const example = wrapper.find('[aria-label="Example: a website and its downtime alert"]')
     await example
       .findAll('button')
-      .find((b) => b.text().includes('Missed +18s'))!
+      .find((b) => b.text() === 'HTTP 503')!
       .trigger('click')
-    expect(example.text()).toContain('curl -fsS checkmeup.net/ping/')
+    expect(example.text()).toContain('acme-shop.com is down')
+    expect(example.text()).not.toContain('curl -fsS')
+
+    await example
+      .findAll('button')
+      .find((b) => b.text() === 'Cron job')!
+      .trigger('click')
+    expect(wrapper.text().split('curl -fsS checkmeup.net/ping/')).toHaveLength(2)
     expect(example.text()).toContain('nightly-backup missed its ping')
-    expect(example.text()).toContain('03:00 + 5 min grace, no ping')
   })
 
   it("ends the example strip on tonight's miss, matching the alert above it", async () => {
@@ -301,7 +313,7 @@ describe('HomeView', () => {
     wrapper.unmount()
   })
 
-  it('shows the same missed ping as Telegram, a signed webhook, Slack, email and SMS send it', () => {
+  it("shows the sandbox's outage as Telegram, a signed webhook, Slack, email and SMS send it", () => {
     const wrapper = mountHome()
     const channel = (name: string) =>
       wrapper
@@ -309,20 +321,21 @@ describe('HomeView', () => {
         .find((h) => h.text() === name)!
         .element.closest('[role="tabpanel"]')!.textContent
 
-    expect(wrapper.text()).toContain('The same miss, as it reaches each channel.')
-    expect(channel('Telegram')).toContain('nightly-backup missed its ping')
-    expect(channel('Telegram')).toContain('0 3 * * *')
-    expect(channel('Slack')).toContain('🔴 nightly-backup is down')
-    expect(channel('Slack')).toContain('missed its ping — expected at 03:05:00 UTC, missed by 18s')
-    expect(channel('Email')).toContain('DOWN: nightly-backup missed its ping')
-    expect(channel('Email')).toContain('Expected at: 03:05:00 UTC')
-    expect(channel('SMS')).toContain('Checkmeup: nightly-backup is DOWN (missed its ping')
+    expect(wrapper.text()).toContain("What you get when a client's site goes down.")
+    expect(channel('Telegram')).toContain('acme-shop.com is down')
+    expect(channel('Telegram')).toContain('https://acme-shop.com')
+    expect(channel('Slack')).toContain('🔴 acme-shop.com is down')
+    expect(channel('Slack')).toContain('uptime')
+    expect(channel('Email')).toContain('DOWN: acme-shop.com')
+    expect(channel('Email')).toContain('Reason: HTTP 503')
+    expect(channel('SMS')).toContain('Checkmeup: acme-shop.com is DOWN (HTTP 503)')
 
     const webhook = channel('Signed Webhook')
     expect(webhook).toContain('POST /hooks/checkmeup HTTP/1.1')
     expect(webhook).toContain('X-Checkmeup-Signature: 7c1e9a…f03b')
     expect(webhook).toContain('"eventType": "down",')
-    expect(webhook).toContain('"timestamp": "2026-10-15T03:05:18Z"\n}')
+    expect(webhook).toContain('"monitorType": "uptime",')
+    expect(webhook).toContain('"timestamp": "2026-10-15T14:32:30Z"\n}')
   })
 
   it('copies the badge snippet in the chosen format', async () => {

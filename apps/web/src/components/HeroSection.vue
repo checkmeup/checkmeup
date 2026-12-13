@@ -73,8 +73,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <!-- The hero shows the product's one moment of value: the line you add to a
-       cron job, and what happens when that job stops. The mesh is the one
+  <!-- The hero shows the product's one moment of value: a client's site, or a
+       cron job, stops, and you hear about it first. The mesh is the one
        atmosphere Design System v4 allows: a faint wash, top right. -->
   <section class="border-b border-[var(--border)] bg-[image:var(--hero-mesh)] pt-14 pb-16 md:pt-20">
     <div class="mx-auto max-w-page px-4 sm:px-6">
@@ -105,8 +105,9 @@ onMounted(async () => {
             </h1>
           </div>
           <p class="max-w-[480px] text-lead text-[var(--text)]">
-            Add one line to the end of a cron job, or paste a URL. When something stops, you hear
-            about it on Telegram, Slack or email — before the person who pays you does.
+            Uptime, cron job, SSL and domain monitoring for the sites you look after. When one
+            breaks, you hear about it on Telegram, Slack or email — before the person who pays you
+            does.
           </p>
           <form
             class="flex max-w-[480px] flex-col gap-2.5"

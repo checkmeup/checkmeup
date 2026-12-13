@@ -61,7 +61,7 @@ describe('AlertChannels', () => {
     const sms = wrapper.find('[data-testid="sms"]')
 
     expect(sms.text()).toContain(
-      'Checkmeup: nightly-backup is DOWN (missed its ping - expected at 03:05:00 UTC, missed by 18s)',
+      'Checkmeup: acme-shop.com is DOWN (HTTP 503)',
     )
     expect(sms.text()).toContain('Paid plans')
   })

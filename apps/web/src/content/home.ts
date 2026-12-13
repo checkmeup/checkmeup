@@ -132,19 +132,18 @@ export const monitorTypes = [
   },
 ]
 
-// What a missed ping actually sends, as the landing page shows it under the
-// spec table. The text mirrors buildOverdueAlert and buildAlert in
-// apps/api/internal/worker — keep them in sync. The expected time already
-// includes the grace period, so a 03:00 job with 5 minutes' grace is
-// expected at 03:05.
+// What a website going down actually sends, as the landing page shows it
+// under the monitor cards: the hero sandbox's acme-shop.com, its check failed
+// at 14:32 and again on the recheck 30 seconds later. The text mirrors
+// buildUptimeDownAlert and buildAlert in apps/api/internal/worker — keep
+// them in sync.
 export const sampleTelegram = {
-  name: 'nightly-backup',
-  headline: 'missed its ping',
-  time: '03:05',
+  name: 'acme-shop.com',
+  headline: 'is down',
+  time: '14:32',
   details: [
-    { label: 'Schedule', value: '0 3 * * *', code: true },
-    { label: 'Expected at', value: '03:05:00 UTC', code: false },
-    { label: 'Missed by', value: '18s', code: false },
+    { label: 'URL', value: 'https://acme-shop.com', code: true },
+    { label: 'Reason', value: 'HTTP 503', code: false },
   ],
 }
 
@@ -156,36 +155,35 @@ export const sampleWebhook = {
   ],
   body: {
     eventType: 'down',
-    monitorName: 'nightly-backup',
-    monitorType: 'cron',
-    reason: 'missed its ping — expected at 03:05:00 UTC, missed by 18s',
-    timestamp: '2026-10-15T03:05:18Z',
+    monitorName: 'acme-shop.com',
+    monitorType: 'uptime',
+    reason: 'HTTP 503',
+    timestamp: '2026-10-15T14:32:30Z',
   },
 }
 
-// The same miss as Slack and email carry it: slack.DownMessage in
+// The same outage as Slack and email carry it: slack.DownMessage in
 // apps/api/internal/slack and buildAlert's email in apps/api/internal/worker
 // — keep them in sync.
 export const sampleSlack = {
-  header: '🔴 nightly-backup is down',
+  header: '🔴 acme-shop.com is down',
   fields: [
-    { label: 'Monitor', value: 'nightly-backup' },
-    { label: 'Type', value: 'cron' },
+    { label: 'Monitor', value: 'acme-shop.com' },
+    { label: 'Type', value: 'uptime' },
     { label: 'Reason', value: sampleWebhook.body.reason },
   ],
 }
 
 export const sampleEmail = {
-  subject: 'DOWN: nightly-backup missed its ping',
-  headline: '🔴 nightly-backup missed its ping',
-  details: ['Schedule: 0 3 * * *', 'Expected at: 03:05:00 UTC', 'Missed by: 18s'],
+  subject: 'DOWN: acme-shop.com',
+  headline: '🔴 acme-shop.com is down',
+  details: ['URL: https://acme-shop.com', 'Reason: HTTP 503'],
 }
 
-// The same miss as an SMS: buildOverdueAlert's SMS line in
-// apps/api/internal/worker/worker_cron.go, prefixed by buildAlert — keep them
-// in sync.
-export const sampleSms =
-  'Checkmeup: nightly-backup is DOWN (missed its ping - expected at 03:05:00 UTC, missed by 18s)'
+// The same outage as an SMS: buildUptimeDownAlert's SMS line in
+// apps/api/internal/worker/worker_uptime.go, prefixed by buildAlert — keep
+// them in sync.
+export const sampleSms = 'Checkmeup: acme-shop.com is DOWN (HTTP 503)'
 
 // The production status page of checkmeup.net itself; the landing hero shows
 // its live 90-day strip.

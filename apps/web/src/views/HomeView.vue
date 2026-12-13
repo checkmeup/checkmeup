@@ -100,7 +100,7 @@ useHead({
           >
             Six monitor types, one dashboard.
           </h2>
-          <p class="text-base text-[var(--text)]">
+          <p class="text-lead text-[var(--text)]">
             What each one watches, how often it looks, and when it wakes you up.
           </p>
         </div>
@@ -127,7 +127,7 @@ useHead({
       </div>
     </section>
 
-    <!-- What a missed ping actually sends: the real message and payload,
+    <!-- What an outage actually sends: the real message and payload,
          not a description of them, every channel side by side under a
          heading that runs the column's width, as over the monitor types. -->
     <section class="border-b border-[var(--border)] py-16 sm:py-20">
@@ -136,10 +136,10 @@ useHead({
           <h2
             class="mb-3 text-page font-semibold text-[var(--text-strong)]"
           >
-            What the 03:00 backup's alert looks like.
+            What you get when a client's site goes down.
           </h2>
-          <p class="text-base text-[var(--text)]">
-            The same miss, as it reaches each channel.
+          <p class="text-lead text-[var(--text)]">
+            The sandbox's acme-shop.com, as its outage reaches each channel.
             <RouterLink to="/docs" class="text-[var(--accent)] hover:underline"
               >How each channel works →</RouterLink
             >
@@ -368,8 +368,8 @@ useHead({
     </section>
 
     <CtaBanner
-      title="Find out whether tonight's backup ran."
-      subtitle="Free for 10 monitors, no credit card. Paste the curl line and you're done."
+      title="Know before your client does."
+      subtitle="Free for 10 monitors, no credit card. Paste a URL and it's watched a minute later."
     />
   </LandingLayout>
 </template>
