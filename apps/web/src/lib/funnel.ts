@@ -4,8 +4,9 @@
 // request of its own; this sends one, a bodiless POST the API answers with
 // 204. The count is kamal-proxy's log line for it, read by `mise run traffic`
 // (scripts/proxy-traffic.py): it carries the step and, for a checker, which
-// one, and nothing about the visitor.
-export type FunnelStep = 'sign-up' | 'checker-sign-up'
+// one, and nothing about the visitor. `hero-sign-up` is the homepage hero's
+// URL field sending its URL on to sign-up.
+export type FunnelStep = 'sign-up' | 'checker-sign-up' | 'hero-sign-up'
 
 export function countFunnelStep(step: FunnelStep, tool?: string) {
   if (typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') return

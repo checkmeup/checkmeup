@@ -316,6 +316,26 @@ describe('SignUpView', () => {
       })
     })
 
+    it('creates the uptime monitor right after the account and opens it', async () => {
+      routeQuery = { monitor: 'uptime', target: 'https://example.com/health' }
+      postMock.mockResolvedValueOnce(user).mockResolvedValueOnce({ id: 'm3' })
+
+      const wrapper = await signUp()
+
+      expect(wrapper.text()).toContain(
+        "We'll check https://example.com/health every 5 minutes and email you if it goes down.",
+      )
+      expect(postMock).toHaveBeenNthCalledWith(
+        2,
+        '/api/v1/monitors/uptime/',
+        expect.objectContaining({ url: 'https://example.com/health', intervalMins: 5 }),
+      )
+      expect(pushMock).toHaveBeenCalledExactlyOnceWith({
+        name: 'uptime-monitor-detail',
+        params: { id: 'm3' },
+      })
+    })
+
     it('opens the dashboard with the hand-off when the monitor cannot be created', async () => {
       routeQuery = { monitor: 'domain', target: 'www.example.com' }
       postMock
@@ -335,7 +355,7 @@ describe('SignUpView', () => {
     it('ignores a monitor that is not a hostname or of an unknown type', async () => {
       for (const query of [
         { monitor: 'domain', target: 'not a host' },
-        { monitor: 'uptime', target: 'example.com' },
+        { monitor: 'port', target: 'example.com' },
         { monitor: 'ssl', target: 'localhost' },
       ]) {
         routeQuery = query

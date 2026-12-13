@@ -1,22 +1,24 @@
-// What a free checker hands to sign-up: the monitor type and the host or
-// cron expression the visitor just checked, so the first monitor after the
+// What a free checker or the homepage hero hands to sign-up: the monitor type
+// and the host, URL or cron expression the visitor just typed, so the first monitor after the
 // account is one click instead of a blank form (Inbox "Free checker visitors
 // don't sign up"). It travels as `?monitor=<type>&target=<value>` from the
 // checker to /sign-up (or /sign-in) and on to the dashboard, and as
 // `?target=<value>` to the monitor's create form.
 import type { LocationQuery, LocationQueryRaw } from 'vue-router'
 
-export type IntentType = 'ssl' | 'domain' | 'dns' | 'cron'
+export type IntentType = 'ssl' | 'domain' | 'dns' | 'cron' | 'uptime'
 
 export interface MonitorIntent {
   type: IntentType
   target: string
 }
 
-const intentTypes: readonly IntentType[] = ['ssl', 'domain', 'dns', 'cron']
+const intentTypes: readonly IntentType[] = ['ssl', 'domain', 'dns', 'cron', 'uptime']
 
-// The longest a hostname can be; a cron expression is far shorter.
+// The longest a hostname can be; a cron expression is far shorter. A URL may
+// be longer, up to what browsers and the uptime form keep.
 const MAX_TARGET = 253
+const MAX_URL = 2048
 
 function first(value: LocationQuery[string] | undefined): string {
   if (Array.isArray(value)) return value[0] ?? ''
@@ -37,9 +39,32 @@ export function normalizeHost(raw: string): string {
   return host.includes('.') && hostnamePattern.test(host) ? host : ''
 }
 
+// normalizeUrl keeps an http(s) URL whose host is a dotted hostname, adding
+// https:// when the visitor left the scheme out: "Example.com/health" becomes
+// "https://example.com/health". It drops the fragment and a bare trailing
+// slash, and returns '' for anything else.
+export function normalizeUrl(raw: string): string {
+  let text = raw.trim()
+  if (!text || text.length > MAX_URL || /\s/.test(text)) return ''
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = `https://${text}`
+  let url: URL
+  try {
+    url = new URL(text)
+  } catch {
+    return ''
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return ''
+  if (url.username || url.password) return ''
+  const host = url.hostname.replace(/\.$/, '')
+  if (!host.includes('.') || !hostnamePattern.test(host)) return ''
+  const path = url.pathname === '/' ? '' : url.pathname
+  return `${url.protocol}//${host}${url.port ? `:${url.port}` : ''}${path}${url.search}`
+}
+
 // cleanTarget returns the target as the create form should take it, or ''
 // when it isn't one.
 export function cleanTarget(type: IntentType, raw: string): string {
+  if (type === 'uptime') return normalizeUrl(raw)
   if (raw.length > MAX_TARGET) return ''
   if (type === 'cron') {
     const expr = raw.trim().replace(/\s+/g, ' ')
@@ -76,5 +101,7 @@ export function intentLabel(intent: MonitorIntent): string {
       return `Watch the DNS records of ${intent.target}`
     case 'cron':
       return `Watch a job that runs on ${intent.target}`
+    case 'uptime':
+      return `Watch ${intent.target}`
   }
 }

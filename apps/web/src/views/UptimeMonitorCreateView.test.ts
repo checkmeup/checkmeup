@@ -4,10 +4,11 @@ import { ref } from 'vue'
 import UptimeMonitorCreateView from './UptimeMonitorCreateView.vue'
 
 const pushMock = vi.fn()
+const routeQuery: Record<string, string> = {}
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: pushMock }),
-  useRoute: () => ({ params: {} }),
+  useRoute: () => ({ params: {}, query: routeQuery }),
   RouterLink: { name: 'RouterLink', template: '<a><slot /></a>' },
 }))
 
@@ -65,6 +66,17 @@ afterEach(() => {
 })
 
 describe('UptimeMonitorCreateView', () => {
+  it('prefills the URL and name from a hand-off', () => {
+    routeQuery.target = 'Example.com/health'
+    const wrapper = mount(UptimeMonitorCreateView)
+    delete routeQuery.target
+
+    expect((wrapper.find('#url').element as HTMLInputElement).value).toBe(
+      'https://example.com/health',
+    )
+    expect((wrapper.find('#name').element as HTMLInputElement).value).toBe('example.com/health')
+  })
+
   it('renders the form with default values', () => {
     const wrapper = mount(UptimeMonitorCreateView)
 

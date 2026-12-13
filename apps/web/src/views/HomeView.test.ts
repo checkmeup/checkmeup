@@ -54,8 +54,8 @@ describe('HomeView', () => {
     const wrapper = mountHome()
 
     const links = wrapper.findAllComponents({ name: 'RouterLink' })
-    const signUp = links.find((c) => c.text().includes('Start free'))
-    const docs = links.find((c) => c.text().includes('Read the docs'))
+    const signUp = links.find((c) => c.text().includes('or monitor a cron job'))
+    const docs = links.find((c) => c.text().includes('read the docs'))
 
     expect(signUp).toBeTruthy()
     expect(signUp!.props('to')).toBe('/sign-up')

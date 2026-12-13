@@ -1,10 +1,16 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import HeroSection from './HeroSection.vue'
 import type { StatusSummary } from '@/lib/statusSummary'
 
 const RouterLinkStub = { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' }
+
+const pushMock = vi.fn()
+vi.mock('vue-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('vue-router')>()),
+  useRouter: () => ({ push: pushMock }),
+}))
 
 function mountHero() {
   return mount(HeroSection, {
@@ -93,5 +99,44 @@ describe('HeroSection status strip', () => {
     expect(wrapper.text()).toContain('nightly-backup · Cron · example')
     expect(wrapper.text()).toContain('Down')
     expect(wrapper.text()).not.toContain('90-day history')
+  })
+})
+
+describe('HeroSection URL field', () => {
+  beforeEach(() => {
+    pushMock.mockClear()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    )
+  })
+
+  it('hands the URL typed on to sign-up as an uptime monitor', async () => {
+    const sendBeacon = vi.fn(() => true)
+    vi.stubGlobal('navigator', { sendBeacon })
+    const wrapper = mountHero()
+
+    await wrapper.find('#hero-url').setValue('YourClient.com/health')
+    await wrapper.find('[data-test="hero-url-form"]').trigger('submit')
+
+    expect(pushMock).toHaveBeenCalledExactlyOnceWith({
+      path: '/sign-up',
+      query: { monitor: 'uptime', target: 'https://yourclient.com/health' },
+    })
+    expect(sendBeacon).toHaveBeenCalledWith('/api/v1/hit?step=hero-sign-up')
+    expect(wrapper.find('[data-test="hero-url-error"]').exists()).toBe(false)
+  })
+
+  it('says what is wrong with a field that is not a URL', async () => {
+    const wrapper = mountHero()
+
+    await wrapper.find('#hero-url').setValue('my website')
+    await wrapper.find('[data-test="hero-url-form"]').trigger('submit')
+
+    expect(pushMock).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-test="hero-url-error"]').text()).toBe(
+      'Type a website address, like yourclient.com.',
+    )
+    expect(wrapper.find('#hero-url').attributes('aria-invalid')).toBe('true')
   })
 })

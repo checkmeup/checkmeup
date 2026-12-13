@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { monitorsApi } from '@/api/monitors'
 import { ApiError } from '@/api/client'
 import MonitorFormPage from '@/components/MonitorFormPage.vue'
@@ -11,10 +11,19 @@ import {
   uptimeMonitorFormPayload,
   validateUptimeMonitorForm,
 } from '@/lib/uptimeMonitorForm'
+import { prefillTarget } from '@/lib/monitorIntent'
 
 const router = useRouter()
+const route = useRoute()
 
 const form = ref(createUptimeMonitorFormState())
+// The homepage hero's hand-off, when sign-up couldn't create the monitor
+// itself (PRD onboarding).
+const prefill = prefillTarget('uptime', route.query)
+if (prefill) {
+  form.value.url = prefill
+  form.value.name = prefill.replace(/^https?:\/\//, '')
+}
 const submitting = ref(false)
 const error = ref('')
 const limitReached = ref(false)

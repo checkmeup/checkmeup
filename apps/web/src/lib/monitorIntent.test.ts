@@ -45,8 +45,21 @@ describe('parseMonitorIntent', () => {
     })
   })
 
+  it('reads an uptime hand-off as a full URL', () => {
+    const uptime = (target: string) => parseMonitorIntent({ monitor: 'uptime', target })?.target
+    expect(uptime('Example.com')).toBe('https://example.com')
+    expect(uptime('example.com/health?full=1#top')).toBe('https://example.com/health?full=1')
+    expect(uptime('http://api.example.com:8443/')).toBe('http://api.example.com:8443')
+    expect(uptime('  https://example.com/  ')).toBe('https://example.com')
+    expect(uptime('localhost')).toBeUndefined()
+    expect(uptime('ftp://example.com')).toBeUndefined()
+    expect(uptime('https://user@example.com')).toBeUndefined()
+    expect(uptime('not a url')).toBeUndefined()
+    expect(uptime(`https://example.com/${'a'.repeat(2048)}`)).toBeUndefined()
+  })
+
   it('returns null for an unknown type, an empty target or no query', () => {
-    expect(parseMonitorIntent({ monitor: 'uptime', target: 'example.com' })).toBeNull()
+    expect(parseMonitorIntent({ monitor: 'port', target: 'example.com' })).toBeNull()
     expect(parseMonitorIntent({ monitor: 'ssl', target: '' })).toBeNull()
     expect(parseMonitorIntent({})).toBeNull()
     expect(parseMonitorIntent(undefined)).toBeNull()

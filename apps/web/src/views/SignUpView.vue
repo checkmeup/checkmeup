@@ -8,7 +8,7 @@ import Label from '@/components/ui/Label.vue'
 import { api, ApiError } from '@/api/client'
 import { trackSignUp } from '@/lib/analytics'
 import { countFunnelStep } from '@/lib/funnel'
-import { createSignUpMonitor, createsOnSignUp, signUpMonitorLabel } from '@/lib/signUpMonitor'
+import { createSignUpMonitor, createsOnSignUp, signUpMonitorPromise } from '@/lib/signUpMonitor'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/stores/auth'
 import { intentQuery, parseMonitorIntent } from '@/lib/monitorIntent'
@@ -71,7 +71,7 @@ async function submit() {
     <div class="space-y-1">
       <h1 class="text-heading font-semibold text-[var(--text-strong)]">Create account</h1>
       <p v-if="creates" class="text-sm text-[var(--text-dim)]">
-        We'll watch {{ signUpMonitorLabel(creates) }} and email you before it expires.
+        {{ signUpMonitorPromise(creates) }}
       </p>
       <p v-else-if="intent" class="text-sm text-[var(--text-dim)]">
         Free, no card. Next, you'll set up the monitor for

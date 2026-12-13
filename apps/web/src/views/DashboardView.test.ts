@@ -192,7 +192,7 @@ describe('DashboardView', () => {
   })
 
   it('ignores a hand-off it does not know', () => {
-    routeQuery.monitor = 'uptime'
+    routeQuery.monitor = 'port'
     routeQuery.target = 'example.com'
     const wrapper = mountView()
 

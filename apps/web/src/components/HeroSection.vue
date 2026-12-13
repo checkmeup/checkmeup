@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
+import Button from '@/components/ui/Button.vue'
+import Input from '@/components/ui/Input.vue'
 import CheckStrip from '@/components/CheckStrip.vue'
 import PingSimulator from '@/components/PingSimulator.vue'
 import StatusLabel from '@/components/StatusLabel.vue'
@@ -8,6 +10,8 @@ import { monitorTypes, ownStatusSlug, ownStatusTitle } from '@/content/home'
 import { liveStrip, stripTotals, type StatusSummary } from '@/lib/statusSummary'
 import { statsLine } from '@/lib/platformStats'
 import { usePlatformStats } from '@/composables/usePlatformStats'
+import { normalizeUrl } from '@/lib/monitorIntent'
+import { countFunnelStep } from '@/lib/funnel'
 
 // The strip shows checkmeup.net's own status page, live. While it loads
 // (and in the prerendered HTML, which has no backend) it's a skeleton of the
@@ -35,6 +39,23 @@ const totals = computed(() =>
 // Under the strip: Checkmeup's platform totals, where they're big enough.
 const { data: platformStats } = usePlatformStats()
 const stats = computed(() => (platformStats.value ? statsLine(platformStats.value) : null))
+
+// The hero's call to action (PRD onboarding): the URL typed goes on to
+// sign-up, which starts the account with an uptime monitor on it.
+const router = useRouter()
+const url = ref('')
+const urlError = ref('')
+
+function startMonitoring() {
+  const target = normalizeUrl(url.value)
+  if (!target) {
+    urlError.value = 'Type a website address, like yourclient.com.'
+    return
+  }
+  urlError.value = ''
+  countFunnelStep('hero-sign-up')
+  void router.push({ path: '/sign-up', query: { monitor: 'uptime', target } })
+}
 
 function scrollToRow(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
@@ -87,20 +108,45 @@ onMounted(async () => {
             Add one line to the end of a cron job, or paste a URL. When something stops, you hear
             about it on Telegram, Slack or email — before the person who pays you does.
           </p>
-          <div class="flex flex-col gap-3 sm:flex-row">
-            <RouterLink
-              to="/sign-up"
-              class="rounded-lg bg-[var(--accent)] px-5 py-2.5 text-center text-md font-semibold text-[var(--on-accent)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--accent-hover)]"
+          <form
+            class="flex max-w-[480px] flex-col gap-2.5"
+            novalidate
+            data-test="hero-url-form"
+            @submit.prevent="startMonitoring"
+          >
+            <label for="hero-url" class="sr-only">Your website's address</label>
+            <div class="flex flex-col gap-2 sm:flex-row">
+              <Input
+                id="hero-url"
+                v-model="url"
+                type="url"
+                placeholder="yourclient.com"
+                autocomplete="url"
+                class="h-11 bg-[var(--surface)] text-base shadow-[var(--shadow-card)] aria-invalid:border-[var(--status-down)] sm:flex-1"
+                :aria-invalid="urlError ? 'true' : undefined"
+                aria-describedby="hero-url-note"
+              />
+              <Button type="submit" size="lg" class="px-6 text-md">Start monitoring</Button>
+            </div>
+            <p
+              v-if="urlError"
+              role="alert"
+              class="text-ui text-[var(--status-down)]"
+              data-test="hero-url-error"
             >
-              Start free — no credit card
-            </RouterLink>
-            <RouterLink
-              to="/docs"
-              class="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-center text-md font-medium text-[var(--text-strong)] transition-colors hover:bg-[var(--surface-subtle)]"
-            >
-              Read the docs
-            </RouterLink>
-          </div>
+              {{ urlError }}
+            </p>
+            <p id="hero-url-note" class="text-ui text-[var(--text-dim)]">
+              Free, no card ·
+              <RouterLink to="/sign-up" class="text-[var(--accent)] hover:underline"
+                >or monitor a cron job</RouterLink
+              >
+              ·
+              <RouterLink to="/docs" class="text-[var(--accent)] hover:underline"
+                >read the docs</RouterLink
+              >
+            </p>
+          </form>
         </div>
 
         <PingSimulator />
