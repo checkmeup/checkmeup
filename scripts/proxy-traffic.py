@@ -28,7 +28,8 @@
 # /api/v1/tools/<tool>), clicked "Monitor it free" under its result (/api/v1/hit?step=
 # checker-sign-up&tool=<tool>), and of those who clicked, who opened /sign-up, sent the form
 # and got an account (201), with runs and clicks per checker. The homepage hero's URL field
-# (/api/v1/hit?step=hero-sign-up) is counted as one more row, "hero", with no runs.
+# (/api/v1/hit?step=hero-sign-up) is counted as one more row, "hero", with no runs, and the same
+# field in the homepage's closing banner (step=banner-sign-up) as another, "banner".
 #
 # Each IP that sent the form also gets its trail that UTC day, saved with the day so it outlives
 # the log: the first page it loaded (with its utm_* parameters), the first other site that sent it,
@@ -109,6 +110,8 @@ for line in sys.stdin:
                 clicked[day][q.get("tool") or "-"].add(ip)
             elif q.get("step") == "hero-sign-up":  # the homepage hero's URL field, a row of its own
                 clicked[day]["hero"].add(ip)
+            elif q.get("step") == "banner-sign-up":  # the same field in the closing banner
+                clicked[day]["banner"].add(ip)
     if ref:
         u = urlparse(ref)
         trail.append((r.get("time"), "page" if u.netloc == "checkmeup.net" else "from", u.path if u.netloc == "checkmeup.net" else u.netloc))

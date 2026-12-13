@@ -28,7 +28,13 @@ withDefaults(
         </h2>
         <p class="text-lead text-[var(--terminal-dim)]">{{ subtitle }}</p>
       </div>
-      <UrlStartForm v-if="urlForm" input-id="cta-url" dark class="lg:w-[440px]" />
+      <UrlStartForm
+        v-if="urlForm"
+        input-id="cta-url"
+        step="banner-sign-up"
+        dark
+        class="lg:w-[440px]"
+      />
       <RouterLink
         v-else
         to="/sign-up"

@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import { normalizeUrl } from '@/lib/monitorIntent'
-import { countFunnelStep } from '@/lib/funnel'
+import { countFunnelStep, type FunnelStep } from '@/lib/funnel'
 
 // The homepage's call to action (PRD onboarding): the URL typed goes on to
 // sign-up, which starts the account with an uptime monitor on it. The hero
@@ -13,6 +13,8 @@ const props = withDefaults(
   defineProps<{
     // The input's id, unique on the page.
     inputId: string
+    // The funnel step a sent URL counts as: the hero's and the banner's apart.
+    step: Extract<FunnelStep, 'hero-sign-up' | 'banner-sign-up'>
     // On the closing banner's dark panel: a light button and error text.
     dark?: boolean
     // The line under the field, if any.
@@ -32,7 +34,7 @@ function startMonitoring() {
     return
   }
   urlError.value = ''
-  countFunnelStep('hero-sign-up')
+  countFunnelStep(props.step)
   void router.push({ path: '/sign-up', query: { monitor: 'uptime', target } })
 }
 

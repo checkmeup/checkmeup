@@ -46,7 +46,7 @@ function scrollToRow(id: string) {
             breaks, you hear about it on Telegram, Slack or email — before the person who pays you
             does.
           </p>
-          <UrlStartForm input-id="hero-url" note="Free for 10 monitors, no card." />
+          <UrlStartForm input-id="hero-url" step="hero-sign-up" note="Free for 10 monitors, no card." />
           <!-- The other way in, for a job rather than a site: its own line,
                not small print beside the price. -->
           <RouterLink
