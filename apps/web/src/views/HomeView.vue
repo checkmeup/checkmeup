@@ -97,7 +97,7 @@ useHead({
     <HeroSection />
 
     <!-- Monitor types: a card each, with a miniature of what it shows. -->
-    <section class="border-b border-[var(--border)] py-16 sm:py-20">
+    <section class="py-12 sm:py-14">
       <div class="mx-auto max-w-page px-4 sm:px-6">
         <div class="mb-10 max-w-reading">
           <h2
@@ -135,7 +135,7 @@ useHead({
     <!-- What an outage actually sends: the real message and payload,
          not a description of them, every channel side by side under a
          heading that runs the column's width, as over the monitor types. -->
-    <section class="border-b border-[var(--border)] py-16 sm:py-20">
+    <section class="py-12 sm:py-14">
       <div class="mx-auto max-w-page px-4 sm:px-6">
         <div class="mb-10 max-w-reading">
           <h2
@@ -157,7 +157,7 @@ useHead({
     </section>
 
     <!-- Status pages highlight -->
-    <section class="border-b border-[var(--border)] py-16 sm:py-20">
+    <section class="py-12 sm:py-14">
       <div class="mx-auto max-w-page px-4 sm:px-6">
         <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
           <div class="flex min-w-0 flex-col gap-5">
@@ -280,7 +280,7 @@ useHead({
 
     <!-- Pricing: one table of what differs between plans; what doesn't is
          one line under it. The slider tints the plan that fits. -->
-    <section class="border-b border-[var(--border)] py-16 sm:py-20">
+    <section class="py-12 sm:py-14">
       <div class="mx-auto max-w-page px-4 sm:px-6">
         <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div class="flex max-w-reading flex-col gap-3">
@@ -312,7 +312,7 @@ useHead({
          An editorial card, its key facts beside it, each said once: the
          story holds what the column doesn't. Across the card's foot,
          checkmeup.net's own live strip: the one server, watched in the open. -->
-    <section class="py-16 sm:py-20">
+    <section class="pt-12 pb-16 sm:pt-14 sm:pb-20">
       <div class="mx-auto max-w-page px-4 sm:px-6">
         <!-- From lg two columns: the story beside its key facts and links, so
              the card has no empty right third; stacked on phones. -->

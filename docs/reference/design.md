@@ -84,7 +84,7 @@ light values; change them there in the same commit.
 
 | Token | Role | Dark | Light | Showcase |
 |---|---|---|---|---|
-| `--terminal-bg` | Code and terminal panels, dark in every theme | `#1a201e` | `#111714` | `#0a2540` |
+| `--terminal-bg` | Code and terminal panels, and the closing CTA banner's panel; dark in every theme | `#1a201e` | `#111714` | `#0a2540` |
 | `--terminal-header` | The panel's title bar | `#232a27` | `#1c2220` | `#1e293b` |
 | `--terminal-text` | Code | `#ecf0ee` | same | `#e2e8f0` |
 | `--terminal-dim` | Comments, prompts | `#9aa39e` | same | same |
@@ -152,7 +152,7 @@ A nested element's radius is smaller than its container's.
 | `--shadow-card` | `0 2px 5px -1px rgb(10 37 64 / 5%), 0 1px 3px -1px rgb(10 37 64 / 4%)` | Showcase cards at rest |
 | `--shadow-card-hover` | `0 10px 25px -5px rgb(10 37 64 / 8%), 0 4px 10px -3px rgb(10 37 64 / 4%)` | Showcase cards on hover |
 | `--shadow-pop` | `0 16px 40px rgb(0 0 0 / 18%)` | Menus, popovers, dialogs, the cookie banner |
-| `--hero-mesh` | radial green wash at 85% 15% | The home hero's background only |
+| `--hero-mesh` | a faint green tint, a wash behind the sandbox and a fainter one under the headline (anchored to the 1200px column, not the window), fading into `--bg` at the bottom | The home hero's background only |
 
 In the workspace `--shadow-card` and `--shadow-card-hover` are `none`: workspace cards are flat with
 a border. `--shadow-sm` and `--shadow-pop` exist in every theme (dark values use black at a higher
@@ -164,9 +164,16 @@ alpha).
   `max-w-reading` (680px) for reading columns, leads and forms; `max-w-narrow` (560px) for auth
   cards and dialogs. Tailwind's `max-w-prose` (65ch) is not used.
 - **Spacing** is Tailwind's 4px scale; a card's padding is `p-5`, `p-6` for a showcase feature card.
-- **Showcase grid**: sections sit inside `max-w-page` with horizontal dividers; the feature section
-  is a grid of elevated cards, each holding a small real UI (cron grace timeline, latency sparkline,
-  SSL countdown, port log, DNS diff), never an icon.
+- **Showcase grid**: sections sit inside `max-w-page` on the one `--bg`, set apart by spacing and
+  their headings, with no hairline between them: a full-width line on the same background drew
+  the eye to the empty margins and, with each section's own padding, left a blank band. Hairlines
+  stay where they group content inside a block (table rows, a card's header, the rows of an
+  editorial list such as About or Terms), under the sticky header and over the footer, which sits
+  on `--surface` to end the page. On the homepage the gap between two sections' content is 112px
+  (`py-12 sm:py-14` each). The page closes on `CtaBanner`, a `--terminal-bg` panel with a
+  `--color-green-300` button. The feature section is a grid of elevated cards, each holding a
+  small real UI (cron grace timeline, latency sparkline, SSL countdown, port log, DNS diff),
+  never an icon.
 - **Prerender safety**: public pages prerender to static HTML at `vite build`; browser-only timers
   and observers start in `onMounted()`.
 

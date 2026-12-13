@@ -13,7 +13,7 @@ function scrollToRow(id: string) {
   <!-- The hero shows the product's one moment of value: a client's site, or a
        cron job, stops, and you hear about it first. The mesh is the one
        atmosphere Design System v4 allows: a faint wash, top right. -->
-  <section class="border-b border-[var(--border)] bg-[image:var(--hero-mesh)] pt-14 pb-16 md:pt-20">
+  <section class="bg-[image:var(--hero-mesh)] pt-14 pb-12 md:pt-20 md:pb-14">
     <div class="mx-auto max-w-page px-4 sm:px-6">
       <!-- Top-aligned, so the sandbox growing or not never moves the copy. -->
       <div class="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14">

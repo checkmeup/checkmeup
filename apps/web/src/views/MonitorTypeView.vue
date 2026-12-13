@@ -41,7 +41,7 @@ useSeo({
       </div>
     </PageHero>
 
-    <div class="mx-auto max-w-page px-4 pb-16 sm:px-6">
+    <div class="mx-auto max-w-page px-4 pb-2 sm:px-6">
       <LabeledSection title="At a glance">
         <dl class="grid gap-4 text-md sm:grid-cols-3">
           <div>
@@ -95,7 +95,7 @@ useSeo({
       </LabeledSection>
     </div>
 
-    <section class="border-t border-[var(--border)]">
+    <section>
       <div class="mx-auto max-w-page px-4 py-16 sm:px-6">
         <h2
           class="mb-3 text-page font-semibold text-[var(--text-strong)]"
