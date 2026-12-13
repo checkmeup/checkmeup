@@ -1,8 +1,8 @@
 # Who Checkmeup is for, and its license
 
-Date: 2026-11-20
+Date: 2026-12-13
 
-The primary customer is the freelance web developer or solo agency operator who builds and maintains sites for small local businesses: technical enough to set up monitors alone, and hurt in reputation when a client's SSL or domain expires or the site goes down unnoticed. Copy speaks to "give your clients a professional status page", not to white-label. A broad developer audience (Hacker News, Indie Hackers, r/webdev, r/selfhosted) is a second, free-tier channel for volume and feedback, not the paid path.
+The primary customer is the freelance web developer or solo agency operator who builds and maintains sites for small local businesses: technical enough to set up monitors alone, and hurt in reputation when a client's SSL or domain expires or the site goes down unnoticed. Copy speaks to "give your clients a professional status page", not to white-label. The homepage tells one story, a client's site going down: the hero's lead names the product (uptime, cron job, SSL and domain monitoring) and who it is for, the sandbox opens on a site answering HTTP 503 with a cron job on a second tab, the alerts block shows that same outage in every channel, and the final banner repeats the headline's promise ("Know before your client does."). Cron keeps its own way in under the hero's URL field. The audience is called "freelancers and agencies" everywhere on the site. A broad developer audience (Hacker News, Indie Hackers, r/webdev, r/selfhosted) is a second, free-tier channel for volume and feedback, not the paid path.
 
 The source is public under the Business Source License 1.1: any use is allowed, including production use and monitoring clients' systems, except offering the software as a hosted monitoring service that competes with checkmeup.net. On 2030-07-01 it converts to Apache 2.0 by itself. No CLA; contributions come in under the same terms.
 
