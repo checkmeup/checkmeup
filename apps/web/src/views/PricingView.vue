@@ -131,8 +131,9 @@ const featureRows: TableRow[] = [
         Priced by monitors, not seats.
       </h1>
       <p class="max-w-xl text-lead text-[var(--text-dim)]">
-        Hobby is free for 10 monitors with 5-minute checks, no card. Paid plans check every minute
-        and add status pages, channels and SMS — billed monthly or yearly.
+        Hobby is free: 10 monitors, 5-minute checks and a status page, no card. Paid plans, from $9
+        a month, take you to 30–1,000 monitors with 1-minute checks, more status pages without our
+        branding, and SMS alerts, billed monthly or yearly.
       </p>
 
       <div class="inline-flex gap-0.5 rounded-lg bg-[var(--surface-raised)] p-[3px]">

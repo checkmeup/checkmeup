@@ -246,8 +246,9 @@ useHead({
               Pay for monitors, not seats.
             </h2>
             <p class="text-lead text-[var(--text)]">
-              Hobby is free for 10 monitors, no card. Paid plans check every minute and add status
-              pages, channels and SMS.
+              Hobby is free: 10 monitors, 5-minute checks and a status page, no card. Paid plans, from
+              $9 a month, take you to 30–1,000 monitors with 1-minute checks, more status pages
+              without our branding, and SMS alerts.
             </p>
           </div>
           <RouterLink
