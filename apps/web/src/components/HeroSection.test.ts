@@ -58,5 +58,11 @@ describe('HeroSection URL field', () => {
       'Type a website address, like yourclient.com.',
     )
     expect(wrapper.find('#hero-url').attributes('aria-invalid')).toBe('true')
+
+    // Typing again takes the error back, rather than leaving it under a
+    // valid address until the next submit.
+    await wrapper.find('#hero-url').setValue('yourclient.com')
+    expect(wrapper.find('[data-test="hero-url-error"]').exists()).toBe(false)
+    expect(wrapper.find('#hero-url').attributes('aria-invalid')).toBeUndefined()
   })
 })

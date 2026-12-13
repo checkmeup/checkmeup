@@ -44,7 +44,7 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
     <div
       role="tablist"
       aria-label="Alert channel"
-      class="-mx-5 flex gap-1 overflow-x-auto px-5 lg:hidden"
+      class="-mx-4 flex gap-1 overflow-x-auto px-4 lg:hidden"
     >
       <button
         v-for="(c, i) in channels"
@@ -56,7 +56,7 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
         :aria-selected="active === c.key"
         :aria-controls="`channel-${c.key}`"
         :tabindex="active === c.key ? 0 : -1"
-        class="flex-shrink-0 rounded-full border px-3 py-1.5 font-mono text-xs whitespace-nowrap transition-colors hover:cursor-pointer"
+        class="flex-shrink-0 rounded-full border px-3.5 py-2.5 font-mono text-xs whitespace-nowrap transition-colors hover:cursor-pointer"
         :class="
           active === c.key
             ? 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-strong)] shadow-[var(--shadow-card)]'
@@ -185,7 +185,7 @@ const lastBodyKey = Object.keys(sampleWebhook.body).at(-1)
         <div class="flex items-baseline justify-between gap-3 max-lg:justify-end">
           <h3 class="font-mono text-xs text-[var(--text-muted)] max-lg:sr-only">SMS</h3>
           <span
-            class="rounded-full border border-[var(--border-strong)] px-2 py-px text-xs text-[var(--text)]"
+            class="-my-1 rounded-full border border-[var(--border-strong)] px-2 py-px text-xs text-[var(--text)]"
             >Paid plans</span
           >
         </div>

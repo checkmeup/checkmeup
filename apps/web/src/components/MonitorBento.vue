@@ -24,13 +24,16 @@ const sparkline = latencies
        than six cards stacked 2000px deep; from sm a grid, 3×2 from lg. The
        row bleeds to the screen's edges and snaps each card to the column. -->
   <div
-    class="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
+    :tabindex="0"
+    role="region"
+    aria-label="Monitor types"
+    class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
   >
     <article
       v-for="m in monitorTypes"
       :id="m.id"
       :key="m.id"
-      class="flex w-[82%] flex-shrink-0 scroll-mt-24 snap-start flex-col gap-4 rounded-xl sm:w-auto border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-card-hover)]"
+      class="flex w-[82%] flex-shrink-0 scroll-mt-24 snap-start flex-col gap-4 rounded-xl sm:w-auto border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-card-hover)]"
     >
       <div class="flex items-start justify-between gap-3">
         <h3 class="text-md font-semibold text-[var(--text-strong)]">{{ m.name }}</h3>

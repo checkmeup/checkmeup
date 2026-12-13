@@ -221,7 +221,7 @@ const footerColumns = [
           <div class="max-w-[260px]">
             <img :src="logo" alt="Checkmeup" class="h-6 mb-2" />
             <p class="text-ui leading-relaxed text-[var(--text-dim)]">
-              Cron, uptime, SSL, domain, port, and DNS monitoring for freelancers and solo devs.
+              Cron, uptime, SSL, domain, port, and DNS monitoring for freelancers and agencies.
             </p>
           </div>
           <div class="grid w-full grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4 lg:w-auto lg:gap-x-14">

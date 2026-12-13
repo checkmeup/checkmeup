@@ -50,7 +50,7 @@ function scrollToRow(id: string) {
                 ><span v-if="i > 0" aria-hidden="true"> · </span
                 ><a
                   :href="`#${m.id}`"
-                  class="transition-colors hover:text-[var(--accent)]"
+                  class="-my-2 inline-block py-2 transition-colors hover:text-[var(--accent)]"
                   @click.prevent="scrollToRow(m.id)"
                   >{{ m.id }}</a
                 ></template
@@ -78,6 +78,7 @@ function scrollToRow(id: string) {
               <Input
                 id="hero-url"
                 v-model="url"
+                @input="urlError = ''"
                 type="url"
                 placeholder="yourclient.com"
                 autocomplete="url"

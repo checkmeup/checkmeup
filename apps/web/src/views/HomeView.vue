@@ -68,7 +68,7 @@ const softwareApplicationSchema = {
   operatingSystem: 'Web',
   url: 'https://checkmeup.net',
   description:
-    'Cron, uptime, SSL, domain expiry, port (TCP), and DNS record monitors with execution logs, Telegram alerts, and branded status pages — built for freelancers and solo devs managing client sites.',
+    'Cron, uptime, SSL, domain expiry, port (TCP), and DNS record monitors with execution logs, Telegram alerts, and branded status pages — built for freelancers and agencies managing client sites.',
   offers: plans.map((plan) => ({
     '@type': 'Offer',
     name: plan.name,
@@ -155,7 +155,6 @@ useHead({
       <div class="mx-auto max-w-page px-4 sm:px-6">
         <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
           <div class="flex min-w-0 flex-col gap-5">
-            <p class="font-mono text-xs text-[var(--accent)]">Status pages</p>
             <h2
               class="text-page font-semibold text-[var(--text-strong)]"
             >
@@ -176,7 +175,7 @@ useHead({
           <!-- Status page mockup: mirrors the real public page's layout, with
                the kind of client brand and monitors a freelancer would show. -->
           <div
-            class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card-hover)] sm:p-8"
+            class="flex flex-col gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8"
           >
             <span class="text-lead font-semibold text-[var(--text-strong)]"
               >Acme Shop <span class="font-normal text-[var(--text-muted)]">status</span></span
