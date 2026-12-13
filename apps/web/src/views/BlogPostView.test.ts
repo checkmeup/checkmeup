@@ -167,6 +167,30 @@ describe('BlogPostView', () => {
     expect(targets).toContain('/ssl-monitoring')
   })
 
+  it('gives every article a topic, for its Read next', () => {
+    for (const meta of articlesMeta) expect(meta.topic, meta.slug).toBeTruthy()
+  })
+
+  it('lists three more articles under an article, on its topic first', async () => {
+    const wrapper = await mountLoaded('github-actions-cron-monitoring-guide')
+
+    const next = wrapper.findAll('[data-test="read-next"]')
+    expect(next).toHaveLength(3)
+    const targets = wrapper
+      .findAllComponents({ name: 'RouterLink' })
+      .filter((l) => l.attributes('data-test') === 'read-next')
+      .map((l) => l.props('to'))
+    expect(targets).toContain('/blog/cron-job-monitoring-guide')
+    expect(targets).toContain('/blog/mcp-server-monitoring-guide')
+    expect(targets).not.toContain('/blog/github-actions-cron-monitoring-guide')
+  })
+
+  it('lists no Read next under a release-notes post', async () => {
+    const wrapper = await mountLoaded(releasesMeta[0].slug)
+
+    expect(wrapper.find('[data-test="read-next"]').exists()).toBe(false)
+  })
+
   it('gives every article a search description of 155 characters or fewer', () => {
     for (const meta of articlesMeta) {
       expect(meta.description?.length ?? 0, meta.slug).toBeGreaterThan(0)

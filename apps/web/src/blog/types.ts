@@ -19,6 +19,17 @@ export type ContentBlock =
   // page, the docs). Every article carries one, at its end (BlogPostView.test.ts).
   | { type: 'cta'; title: string; text: string; to?: string; linkText?: string }
 
+export type BlogTopic =
+  | 'cron'
+  | 'uptime'
+  | 'ssl'
+  | 'domain'
+  | 'port'
+  | 'dns'
+  | 'clients'
+  | 'general'
+  | 'building'
+
 export interface BlogPostMeta {
   slug: string
   // Keep to 52 characters or fewer, for every post (release notes and
@@ -37,6 +48,10 @@ export interface BlogPostMeta {
   // engines rate the whole site; only 'article' posts (guides, essays) are
   // pages people actually search for.
   kind: 'article' | 'release'
+  // What an article is about, for the "Read next" under it (lib/relatedPosts.ts):
+  // posts on the same topic come first. Every article has one
+  // (BlogPostView.test.ts); a release post has none.
+  topic?: BlogTopic
   date: string
   readTime: string
   excerpt: string

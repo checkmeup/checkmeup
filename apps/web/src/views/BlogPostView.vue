@@ -6,7 +6,8 @@ import LandingLayout from '@/layouts/LandingLayout.vue'
 import NotFoundHero from '@/components/NotFoundHero.vue'
 import BlogCta from '@/components/BlogCta.vue'
 import type { BlogPost } from '@/blog/posts'
-import { getPost, loadedPost } from '@/blog/posts'
+import { articlesMeta, getPost, loadedPost } from '@/blog/posts'
+import { relatedPosts } from '@/lib/relatedPosts'
 import { socialImageUrl, useSeo } from '@/composables/useSeo'
 
 const route = useRoute()
@@ -55,6 +56,11 @@ const isRelease = computed(() => post.value?.kind === 'release')
 // A post with its own call to action (a `cta` block) doesn't repeat it as the
 // small button at its foot.
 const hasCta = computed(() => post.value?.content.some((b) => b.type === 'cta') ?? false)
+// Three more articles under an article, its topic's first; none under a
+// release post, which the changelog links on from.
+const readNext = computed(() =>
+  post.value && !isRelease.value ? relatedPosts(post.value, articlesMeta) : [],
+)
 
 // This route always serves HTTP 200 (client-rendered SPA), so an unknown
 // slug would otherwise let a thin "not found" page get indexed. Release
@@ -310,6 +316,30 @@ useHead({
               ></div>
             </template>
           </article>
+
+          <!-- Read next -->
+          <nav v-if="readNext.length" aria-labelledby="read-next" class="mt-10">
+            <h2 id="read-next" class="mb-3 text-title font-semibold text-[var(--text-strong)]">
+              Read next
+            </h2>
+            <RouterLink
+              v-for="next in readNext"
+              :key="next.slug"
+              :to="`/blog/${next.slug}`"
+              class="group block border-t border-[var(--border)] py-5"
+              data-test="read-next"
+            >
+              <p class="text-ui text-[var(--text-muted)]">{{ next.date }} · {{ next.readTime }}</p>
+              <p
+                class="mt-1 text-lead font-semibold text-[var(--text-strong)] decoration-[var(--accent)] underline-offset-4 group-hover:underline"
+              >
+                {{ next.title }}
+              </p>
+              <p class="mt-1 text-md text-[var(--text-dim)]">
+                {{ next.description ?? next.excerpt }}
+              </p>
+            </RouterLink>
+          </nav>
 
           <!-- License note -->
           <p class="mt-16 text-xs text-[var(--text-muted)]">
