@@ -10,23 +10,47 @@ vi.mock('@/layouts/LandingLayout.vue', () => ({
   default: { name: 'LandingLayout', template: '<div><slot /></div>' },
 }))
 
+// The live strip fetches checkmeup.net's status and platform stats; it has
+// tests of its own.
+vi.mock('@/components/OwnStatusStrip.vue', () => ({
+  default: { name: 'OwnStatusStrip', props: ['exampleOnFailure'], template: '<div />' },
+}))
+
 describe('AboutView', () => {
   it('mounts without throwing', () => {
     expect(() => mount(AboutView)).not.toThrow()
   })
 
-  it('renders the hero heading', () => {
+  it('renders the hero heading, naming who it is for', () => {
     const wrapper = mount(AboutView)
 
-    expect(wrapper.text()).toContain('Built by a developer')
-    expect(wrapper.text()).toContain('who got paged at 2')
+    expect(wrapper.find('h1').text()).toBe(
+      "Built by one developer, for people who look after other people's sites.",
+    )
   })
 
-  it('renders the founder name and bio', () => {
+  it('speaks as one person, not a team', () => {
+    const text = mount(AboutView).text()
+
+    expect(text).not.toMatch(/\b(we|We|we'd|We'd|our|Our)\b/)
+    expect(text).toContain("Things I won't do")
+  })
+
+  it('renders the founder name, record and labelled links', () => {
     const wrapper = mount(AboutView)
 
-    expect(wrapper.text()).toContain('Andrew Molyuk')
-    expect(wrapper.text()).toContain('Writing software since 1991')
+    expect(wrapper.find('h2#founder').text()).toBe('Andrew Molyuk')
+    expect(wrapper.text()).toContain('writing software since 1991')
+    expect(wrapper.text()).toContain('23B events a day')
+    const github = wrapper.find('a[href="https://github.com/andrewmolyuk"]')
+    expect(github.text()).toBe('GitHub')
+  })
+
+  it("shows Checkmeup's own live status, without an example on failure", () => {
+    const strip = mount(AboutView).findComponent({ name: 'OwnStatusStrip' })
+
+    expect(strip.exists()).toBe(true)
+    expect(strip.props('exampleOnFailure')).toBe(false)
   })
 
   it('renders the stack list', () => {
@@ -36,7 +60,7 @@ describe('AboutView', () => {
     expect(wrapper.text()).toContain('PostgreSQL')
   })
 
-  it('renders the license note', () => {
+  it('renders the license note and the changelog link', () => {
     const wrapper = mount(AboutView)
 
     expect(wrapper.text()).toContain('Business Source License')
@@ -44,14 +68,20 @@ describe('AboutView', () => {
       'a[href="https://github.com/checkmeup/checkmeup/blob/main/LICENSE.md"]',
     )
     expect(licenseLink.exists()).toBe(true)
+    const changelog = wrapper
+      .findAllComponents({ name: 'RouterLink' })
+      .find((c) => c.text() === 'changelog')
+    expect(changelog!.props('to')).toBe('/changelog')
   })
 
-  it('renders the values section', () => {
-    const wrapper = mount(AboutView)
+  it('leads every promise with its negation, the shutdown one last', () => {
+    const leads = mount(AboutView)
+      .findAll('li strong')
+      .map((s) => s.text())
 
-    expect(wrapper.text()).toContain('Built by developers, for developers')
-    expect(wrapper.text()).toContain('Transparency by default')
-    expect(wrapper.text()).toContain('Shared success')
+    expect(leads.length).toBe(5)
+    for (const lead of leads) expect(lead).toMatch(/^No /)
+    expect(leads.at(-1)).toBe('No shutdown without warning.')
   })
 
   it('renders the final CTA linking to sign-up', () => {

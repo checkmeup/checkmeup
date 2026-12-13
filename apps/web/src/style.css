@@ -278,7 +278,9 @@
   }
 
   /* A heading that wraps splits its words evenly over its lines, so none
-     ends on a lone word ("like." under "What the 03:00 backup's alert looks"). */
+     ends on a lone word ("like." under "What the 03:00 backup's alert looks",
+     a phone-width hero's "am."). */
+  h1,
   h2 {
     text-wrap: balance;
   }
