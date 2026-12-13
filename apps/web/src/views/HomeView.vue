@@ -296,7 +296,8 @@ useHead({
 
     <!-- Who runs it: a monitoring tool asks for trust, and a named person
          with a track record earns more of it than another feature list.
-         An editorial card, its key facts beside it. The checks counter stays
+         An editorial card, its key facts beside it, each said once: the
+         story holds what the column doesn't. The checks counter stays
          under the hero's live strip: beside 23B events a day it looked small. -->
     <section class="py-16 sm:py-20">
       <div class="mx-auto max-w-page px-4 sm:px-6">
@@ -321,15 +322,12 @@ useHead({
                 Run by an engineer who has kept systems up since 1991.
               </h2>
               <p class="text-lead text-[var(--text)]">
-                I'm Andrew Molyuk. I spent eight years as CTO of Vidcrunch, where our systems
-                handled about 23 billion events a day. Checkmeup is the small, boring tool I wanted
-                for my own cron jobs and sites: one Go service, PostgreSQL and one server.
+                I'm Andrew Molyuk. Checkmeup is the small, boring tool I wanted for my own cron
+                jobs and sites: one Go service, PostgreSQL and one server.
               </p>
               <p class="text-lead text-[var(--text)]">
-                The code is public on GitHub and licensed for self-hosting, with every architecture
-                decision written down next to it. If Checkmeup ever shuts down, you get 90 days'
-                notice and can keep your monitors running on your own server. If something breaks,
-                you'll hear it from me.
+                The code is public on GitHub, with every architecture decision written down next
+                to it. If something breaks, you'll hear it from me.
               </p>
             </div>
           </div>
@@ -340,16 +338,16 @@ useHead({
           >
             <dl class="flex flex-col gap-4">
               <div>
-                <dt class="text-xs text-[var(--text-muted)]">Keeping systems up</dt>
-                <dd class="font-semibold text-[var(--text-strong)]">since 1991</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-[var(--text-muted)]">At Vidcrunch, as CTO</dt>
+                <dt class="text-xs text-[var(--text-muted)]">8 years CTO of Vidcrunch</dt>
                 <dd class="font-semibold text-[var(--text-strong)]">About 23B events a day</dd>
               </div>
               <div>
                 <dt class="text-xs text-[var(--text-muted)]">If Checkmeup shuts down</dt>
                 <dd class="font-semibold text-[var(--text-strong)]">90 days' notice</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-[var(--text-muted)]">The code</dt>
+                <dd class="font-semibold text-[var(--text-strong)]">Licensed for self-hosting</dd>
               </div>
             </dl>
             <div class="flex flex-col gap-2 font-semibold">

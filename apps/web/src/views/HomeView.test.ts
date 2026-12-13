@@ -184,7 +184,13 @@ describe('HomeView', () => {
     expect(links.find((c) => c.text().includes('More about me'))!.props('to')).toBe('/about')
     // Its key facts and links in a column beside the story.
     const facts = wrapper.find('article aside[aria-label="Key facts"]')
-    expect(facts.text()).toContain('since 1991')
+    expect(facts.text()).toContain('About 23B events a day')
+    // Each fact said once, in the story or the column.
+    for (const fact of ['since 1991', '23B', "90 days' notice"]) {
+      const card = wrapper.findAll('article').find((a) => a.text().includes("I'm Andrew"))!
+      const text = card.text().replace(/\s+/g, ' ')
+      expect(text.split(fact).length - 1, fact).toBe(1)
+    }
     expect(facts.text()).toContain('More about me')
     expect(facts.text()).toContain('Source on GitHub')
   })
