@@ -959,3 +959,11 @@ type User struct {
 	TermsAcceptedAt          pgtype.Timestamptz `json:"terms_accepted_at"`
 	OnboardingReminderSentAt pgtype.Timestamptz `json:"onboarding_reminder_sent_at"`
 }
+
+type UserIdentity struct {
+	ID             uuid.UUID          `json:"id"`
+	UserID         uuid.UUID          `json:"user_id"`
+	Provider       string             `json:"provider"`
+	ProviderUserID string             `json:"provider_user_id"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+}

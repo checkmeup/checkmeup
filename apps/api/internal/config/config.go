@@ -38,6 +38,12 @@ type Config struct {
 	PaddleSoloAnnualPriceID       string // Paddle price ID for Solo plan (annual)
 	PaddleStartupAnnualPriceID    string // Paddle price ID for Startup plan (annual)
 	PaddleEnterpriseAnnualPriceID string // Paddle price ID for Enterprise plan (annual)
+	// Google and GitHub sign-in (PRD accounts, ADR auth): a provider is on only
+	// when both its client ID and secret are set.
+	GoogleClientID     string
+	GoogleClientSecret string
+	GitHubClientID     string
+	GitHubClientSecret string
 }
 
 func Load() *Config {
@@ -70,6 +76,10 @@ func Load() *Config {
 		PaddleSoloAnnualPriceID:       getEnv("PADDLE_SOLO_ANNUAL_PRICE_ID", ""),
 		PaddleStartupAnnualPriceID:    getEnv("PADDLE_STARTUP_ANNUAL_PRICE_ID", ""),
 		PaddleEnterpriseAnnualPriceID: getEnv("PADDLE_ENTERPRISE_ANNUAL_PRICE_ID", ""),
+		GoogleClientID:                getEnv("GOOGLE_CLIENT_ID", ""),
+		GoogleClientSecret:            getEnv("GOOGLE_CLIENT_SECRET", ""),
+		GitHubClientID:                getEnv("GITHUB_CLIENT_ID", ""),
+		GitHubClientSecret:            getEnv("GITHUB_CLIENT_SECRET", ""),
 	}
 	if cfg.TelegramBotToken != "" {
 		h := sha256.Sum256([]byte(cfg.TelegramBotToken))

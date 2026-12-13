@@ -33,10 +33,15 @@ type AuthHandler struct {
 	db      *pgxpool.Pool
 	queries *db.Queries
 	mailer  *email.Sender
+	// The sign-in providers that are on, by name (oauth.go).
+	oauth map[string]*oauthProvider
 }
 
 func NewAuthHandler(cfg *config.Config, pool *pgxpool.Pool) *AuthHandler {
-	return &AuthHandler{cfg: cfg, db: pool, queries: db.New(pool), mailer: email.NewSender(cfg.ResendAPIKey)}
+	return &AuthHandler{
+		cfg: cfg, db: pool, queries: db.New(pool), mailer: email.NewSender(cfg.ResendAPIKey),
+		oauth: buildOAuthProviders(cfg, defaultOAuthEndpoints),
+	}
 }
 
 type forgotPasswordRequest struct {

@@ -196,6 +196,11 @@ func (s *Server) buildRouter() *chi.Mux {
 			r.With(httprate.LimitBy(30, time.Minute, clientIPKey)).Post("/refresh", auth.Refresh)
 			r.With(httprate.LimitBy(3, 10*time.Minute, clientIPKey)).Post("/forgot-password", auth.ForgotPassword)
 			r.With(httprate.LimitBy(10, time.Hour, clientIPKey)).Post("/reset-password", auth.ResetPassword)
+			// Google and GitHub sign-in (PRD accounts): limits of their own,
+			// beside the password sign-in's.
+			r.With(httprate.LimitBy(30, time.Minute, clientIPKey)).Get("/providers", auth.OAuthProviders)
+			r.With(httprate.LimitBy(10, 10*time.Minute, clientIPKey)).Get("/oauth/{provider}/start", auth.OAuthStart)
+			r.With(httprate.LimitBy(10, 10*time.Minute, clientIPKey)).Get("/oauth/{provider}/callback", auth.OAuthCallback)
 		})
 
 		r.Group(func(r chi.Router) {

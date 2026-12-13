@@ -38,6 +38,16 @@ func (q *Queries) AcceptUserTerms(ctx context.Context, arg AcceptUserTermsParams
 	return i, err
 }
 
+const clearUserPassword = `-- name: ClearUserPassword :exec
+UPDATE users SET password_hash = '', updated_at = NOW() WHERE id = $1
+`
+
+// ADR auth: linking a provider by email removes a password the email never proved.
+func (q *Queries) ClearUserPassword(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, clearUserPassword, id)
+	return err
+}
+
 const createOrg = `-- name: CreateOrg :one
 INSERT INTO orgs (name)
 VALUES ($1)
@@ -86,6 +96,34 @@ func (q *Queries) CreatePasswordResetToken(ctx context.Context, arg CreatePasswo
 		&i.TokenHash,
 		&i.ExpiresAt,
 		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const createProviderUser = `-- name: CreateProviderUser :one
+INSERT INTO users (org_id, email, password_hash) VALUES ($1, $2, '') RETURNING id, org_id, email, password_hash, created_at, updated_at, terms_version, terms_accepted_at, onboarding_reminder_sent_at
+`
+
+type CreateProviderUserParams struct {
+	OrgID uuid.UUID `json:"org_id"`
+	Email string    `json:"email"`
+}
+
+// PRD accounts: an account made through Google or GitHub has no password and
+// no accepted terms yet; the app's terms page asks for them next.
+func (q *Queries) CreateProviderUser(ctx context.Context, arg CreateProviderUserParams) (User, error) {
+	row := q.db.QueryRow(ctx, createProviderUser, arg.OrgID, arg.Email)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.OrgID,
+		&i.Email,
+		&i.PasswordHash,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.TermsVersion,
+		&i.TermsAcceptedAt,
+		&i.OnboardingReminderSentAt,
 	)
 	return i, err
 }
@@ -148,6 +186,21 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.OnboardingReminderSentAt,
 	)
 	return i, err
+}
+
+const createUserIdentity = `-- name: CreateUserIdentity :exec
+INSERT INTO user_identities (user_id, provider, provider_user_id) VALUES ($1, $2, $3)
+`
+
+type CreateUserIdentityParams struct {
+	UserID         uuid.UUID `json:"user_id"`
+	Provider       string    `json:"provider"`
+	ProviderUserID string    `json:"provider_user_id"`
+}
+
+func (q *Queries) CreateUserIdentity(ctx context.Context, arg CreateUserIdentityParams) error {
+	_, err := q.db.Exec(ctx, createUserIdentity, arg.UserID, arg.Provider, arg.ProviderUserID)
+	return err
 }
 
 const deletePasswordResetToken = `-- name: DeletePasswordResetToken :exec
@@ -258,6 +311,57 @@ func (q *Queries) GetUserByID(ctx context.Context, id uuid.UUID) (User, error) {
 		&i.TermsVersion,
 		&i.TermsAcceptedAt,
 		&i.OnboardingReminderSentAt,
+	)
+	return i, err
+}
+
+const getUserByIdentity = `-- name: GetUserByIdentity :one
+SELECT u.id, u.org_id, u.email, u.password_hash, u.created_at, u.updated_at, u.terms_version, u.terms_accepted_at, u.onboarding_reminder_sent_at FROM users u
+JOIN user_identities i ON i.user_id = u.id
+WHERE i.provider = $1 AND i.provider_user_id = $2
+`
+
+type GetUserByIdentityParams struct {
+	Provider       string `json:"provider"`
+	ProviderUserID string `json:"provider_user_id"`
+}
+
+// PRD accounts: a provider sign-in finds its user by the provider's user ID.
+func (q *Queries) GetUserByIdentity(ctx context.Context, arg GetUserByIdentityParams) (User, error) {
+	row := q.db.QueryRow(ctx, getUserByIdentity, arg.Provider, arg.ProviderUserID)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.OrgID,
+		&i.Email,
+		&i.PasswordHash,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.TermsVersion,
+		&i.TermsAcceptedAt,
+		&i.OnboardingReminderSentAt,
+	)
+	return i, err
+}
+
+const getUserIdentityByProvider = `-- name: GetUserIdentityByProvider :one
+SELECT id, user_id, provider, provider_user_id, created_at FROM user_identities WHERE user_id = $1 AND provider = $2
+`
+
+type GetUserIdentityByProviderParams struct {
+	UserID   uuid.UUID `json:"user_id"`
+	Provider string    `json:"provider"`
+}
+
+func (q *Queries) GetUserIdentityByProvider(ctx context.Context, arg GetUserIdentityByProviderParams) (UserIdentity, error) {
+	row := q.db.QueryRow(ctx, getUserIdentityByProvider, arg.UserID, arg.Provider)
+	var i UserIdentity
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Provider,
+		&i.ProviderUserID,
+		&i.CreatedAt,
 	)
 	return i, err
 }

@@ -877,6 +877,19 @@ func TestRoutes_AuthEndpointsAreRateLimitedPerIP(t *testing.T) {
 	}
 }
 
+// PRD accounts: Google and GitHub sign-in have limits of their own. With no
+// provider configured the routes answer 404, which the limiter counts as well.
+func TestRoutes_ProviderSignInIsRateLimitedPerIP(t *testing.T) {
+	for _, path := range []string{"/api/v1/auth/oauth/google/start", "/api/v1/auth/oauth/google/callback"} {
+		t.Run("an eleventh request within 10 minutes gets 429: "+path, func(t *testing.T) {
+			srv, _ := testServer(t, nil)
+			assertLimitedAfter(t, 10, func() *httptest.ResponseRecorder {
+				return serve(srv, http.MethodGet, path, "203.0.113.30", nil, nil)
+			})
+		})
+	}
+}
+
 // seedServerAPIKey inserts an org and an active API key directly, returning
 // the raw key the public API expects in X-API-Key.
 func seedServerAPIKey(t *testing.T, pool *pgxpool.Pool) string {
