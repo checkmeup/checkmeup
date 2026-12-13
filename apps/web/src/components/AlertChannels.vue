@@ -26,9 +26,9 @@ async function onTabKey(e: KeyboardEvent, i: number) {
   if (!step) return
   e.preventDefault()
   const next = (i + step + channels.length) % channels.length
-  active.value = channels[next].key
+  active.value = channels.at(next)!.key
   await nextTick()
-  tabs.value[next]?.focus()
+  tabs.value.at(next)?.focus()
 }
 
 // Hidden below lg unless it's the chosen tab.

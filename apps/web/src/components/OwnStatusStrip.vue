@@ -16,6 +16,9 @@ import { usePlatformStats } from '@/composables/usePlatformStats'
 const example = Array.from({ length: 90 }, (_, i) => ({ ok: i !== 89 }))
 const skeleton = Array.from({ length: 90 }, () => ({ ok: null }))
 
+// Codacy's ESLint can't resolve the @/ import and reads StatusSummary as
+// any; vue-tsc resolves it, so the union is not redundant.
+// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
 const summary = ref<StatusSummary | null>(null)
 const failed = ref(false)
 const live = computed(() => (summary.value ? liveStrip(summary.value) : null))
