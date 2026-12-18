@@ -75,3 +75,9 @@ The six monitor cards on the homepage (`apps/web/src/components/MonitorBento.vue
 2026-12-13 · homepage review
 
 A paid plan's button on a public page goes to `/sign-up?plan=<plan>`, and sign-up then opens that plan's checkout (`apps/web/src/lib/planChoice.ts`, BillingView's `?upgrade=`). The "Sign in" link on the sign-up page carries a monitor hand-off but not the plan, so someone who already has an account and signs in from there lands on the dashboard, the plan forgotten. Sign-in could take `?plan=` too and go on to `/billing?upgrade=<plan>`. Settled when sign-in carries the plan, or when sign-ins from a plan button turn out too rare to matter.
+
+## Update kamal and kamal-proxy
+
+2026-12-18 · failed deploy of PR 328
+
+The release workflow installed the latest kamal, 2.13.0 on 2026-12-18, which refuses to deploy with the server's kamal-proxy v0.9.2 ("too old, run `kamal proxy reboot` … at least v0.10.5"). The workflow now pins kamal 2.12.0 (`.github/workflows/release.yml`). Updating takes `kamal proxy reboot` on the server, run by the founder (CLAUDE.md), which restarts the proxy and drops all traffic for a few seconds, cron pings included, so it wants a quiet hour; then the pin goes up to the new version in the same change. Settled when the proxy is v0.10.5 or later and the pin is raised, or the pin is kept on purpose.
