@@ -104,6 +104,22 @@ func TestStatusPublicServeHTTP(t *testing.T) {
 		}
 	})
 
+	t.Run("ADR status-pages: a page carries noindex, follow so its user-written text isn't indexed", func(t *testing.T) {
+		u := signUpTestUser(t, authH, pool)
+		slug := uniqueSlug(t)
+		createW := doAuthed(t, http.MethodPost, statusH.CreateStatusPage, u.access, createStatusPageRequest{
+			Slug: slug, Title: "Noindex Co",
+		})
+		if createW.Code != http.StatusCreated {
+			t.Fatalf("setup: want 201, got %d", createW.Code)
+		}
+
+		body := doPublicStatusPage(publicH, slug).Body.String()
+		if !strings.Contains(body, `<meta name="robots" content="noindex, follow">`) {
+			t.Fatal("want a robots noindex, follow meta tag")
+		}
+	})
+
 	t.Run("ADR status-pages: grid layout renders the sidebar/content-grid wrapper with monitors and incidents", func(t *testing.T) {
 		incidentH := NewIncidentHandler(pool)
 		u := signUpTestUser(t, authH, pool)

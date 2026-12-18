@@ -401,11 +401,14 @@ func statusTone(color string) string {
 
 // ─── HTML template ────────────────────────────────────────────────────────────
 
+// The page carries noindex, follow (ADR status-pages): its title, description and incident
+// updates are user-written text on checkmeup.net, which spam bots post SEO articles into.
 const statusPageHTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
 <title>{{.Title}} — Status</title>
 <meta name="description" content="{{if .Description}}{{.Description}}{{else}}{{.Title}} status page — live uptime, incidents, and maintenance updates.{{end}}">
 <meta property="og:title" content="{{.Title}} — Status">
