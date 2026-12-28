@@ -63,6 +63,8 @@ describe('createSignUpMonitor', () => {
         acceptedStatusCodes: [200],
       }),
     )
+    // Left out, so the API attaches the org's default channels; an empty list attaches none.
+    expect(vi.mocked(monitorsApi.createUptime).mock.calls[0]![0]).not.toHaveProperty('channelIds')
   })
 
   it('falls back to the dashboard with the hand-off when the monitor cannot be created', async () => {

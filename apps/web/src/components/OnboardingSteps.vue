@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import AddMonitorMenu from '@/components/AddMonitorMenu.vue'
+import FirstMonitorForm from '@/components/FirstMonitorForm.vue'
 import { type MonitorIntent, intentLabel } from '@/lib/monitorIntent'
 import { createRouteName } from '@/lib/monitorRows'
 
@@ -84,9 +85,8 @@ const prefilledLink = computed(() =>
             </template>
           </p>
         </div>
-        <div v-if="!hasMonitor" class="flex flex-wrap items-center gap-3">
+        <div v-if="!hasMonitor && prefilledLink" class="flex flex-wrap items-center gap-3">
           <RouterLink
-            v-if="prefilledLink"
             :to="prefilledLink"
             class="rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
             data-test="prefilled-monitor"
@@ -94,6 +94,20 @@ const prefilledLink = computed(() =>
             Monitor {{ intent!.target }}
           </RouterLink>
           <AddMonitorMenu />
+        </div>
+        <!-- Nothing handed off: a URL makes the first monitor in one step, as in the
+             hero; a cron job, the other way in, stays one click away. -->
+        <div v-else-if="!hasMonitor" class="flex w-full flex-col gap-3">
+          <div class="flex flex-wrap items-start gap-3">
+            <FirstMonitorForm />
+            <AddMonitorMenu variant="secondary" />
+          </div>
+          <RouterLink
+            :to="{ name: 'cron-monitor-create' }"
+            class="text-ui text-[var(--accent)] underline-offset-4 hover:underline"
+            data-test="first-monitor-cron"
+            >Cron job? Get its ping URL →</RouterLink
+          >
         </div>
       </li>
 

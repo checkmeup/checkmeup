@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { ref } from 'vue'
+import { ApiError } from '@/api/client'
 import DashboardView from './DashboardView.vue'
 
 const pushMock = vi.fn()
@@ -22,7 +23,9 @@ vi.mock('@/layouts/AppLayout.vue', () => ({
   default: { name: 'AppLayout', template: '<div><slot /></div>' },
 }))
 
-const projectsData = ref<{ id: string; name: string; monitorCount: number; createdAt: string }[]>([])
+const projectsData = ref<{ id: string; name: string; monitorCount: number; createdAt: string }[]>(
+  [],
+)
 const addProjectMock = vi.fn()
 
 vi.mock('@/composables/useProjects', () => ({
@@ -59,6 +62,13 @@ vi.mock('@/composables/useCheckHistory', () => ({
 vi.mock('@/composables/useDNSMonitors', () => ({
   useDNSMonitors: () => ({ data: dnsData }),
 }))
+
+const { createUptimeMock, countFunnelStepMock } = vi.hoisted(() => ({
+  createUptimeMock: vi.fn(),
+  countFunnelStepMock: vi.fn(),
+}))
+vi.mock('@/api/monitors', () => ({ monitorsApi: { createUptime: createUptimeMock } }))
+vi.mock('@/lib/funnel', () => ({ countFunnelStep: countFunnelStepMock }))
 
 const billingData = ref<{ smsCreditsUsed: number; smsCreditsLimit: number } | null>(null)
 
@@ -189,6 +199,84 @@ describe('DashboardView', () => {
 
     expect(wrapper.find('[data-test="prefilled-monitor"]').text()).toBe('Monitor example.com')
     expect(wrapper.text()).toContain('Watch the SSL certificate of example.com')
+    expect(wrapper.find('[data-test="first-monitor-form"]').exists()).toBe(false)
+  })
+
+  it('offers a URL field, the way to a cron job and the monitor menu when nothing was handed off', () => {
+    const wrapper = mountView()
+    const step = wrapper.find('[data-test="step-monitor"]')
+
+    expect(step.find('[data-test="first-monitor-form"] input').exists()).toBe(true)
+    expect(step.find('[data-test="first-monitor-cron"]').text()).toBe(
+      'Cron job? Get its ping URL →',
+    )
+    expect(step.findAll('button').some((b) => b.text() === 'New monitor')).toBe(true)
+  })
+
+  it('creates an uptime monitor from the URL typed and opens it', async () => {
+    createUptimeMock.mockResolvedValue({ id: 'u9' })
+    const wrapper = mountView()
+
+    await wrapper.find('[data-test="first-monitor-form"] input').setValue('example.com/health')
+    await wrapper.find('[data-test="first-monitor-form"]').trigger('submit')
+    await flushPromises()
+
+    expect(createUptimeMock).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        name: 'example.com/health',
+        url: 'https://example.com/health',
+        intervalMins: 5,
+      }),
+    )
+    expect(createUptimeMock.mock.calls[0]![0]).not.toHaveProperty('channelIds')
+    expect(countFunnelStepMock).toHaveBeenCalledExactlyOnceWith('dashboard-monitor')
+    expect(pushMock).toHaveBeenCalledExactlyOnceWith({
+      name: 'uptime-monitor-detail',
+      params: { id: 'u9' },
+    })
+  })
+
+  it("says what's wrong with a field that isn't a URL and creates nothing", async () => {
+    const wrapper = mountView()
+
+    await wrapper.find('[data-test="first-monitor-form"] input').setValue('not a url')
+    await wrapper.find('[data-test="first-monitor-form"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="first-monitor-error"]').text()).toBe(
+      'Type a website address, like yourclient.com.',
+    )
+    expect(createUptimeMock).not.toHaveBeenCalled()
+    expect(countFunnelStepMock).not.toHaveBeenCalled()
+  })
+
+  it("keeps the URL and shows the API's message when the monitor can't be created", async () => {
+    createUptimeMock.mockRejectedValue(new ApiError(400, 'url must not point to a private address'))
+    const wrapper = mountView()
+    const input = wrapper.find<HTMLInputElement>('[data-test="first-monitor-form"] input')
+
+    await input.setValue('localhost.example')
+    await wrapper.find('[data-test="first-monitor-form"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="first-monitor-error"]').text()).toBe(
+      'url must not point to a private address',
+    )
+    expect(input.element.value).toBe('localhost.example')
+    expect(pushMock).not.toHaveBeenCalled()
+  })
+
+  it('says it could not reach Checkmeup when the request got no answer', async () => {
+    createUptimeMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    const wrapper = mountView()
+
+    await wrapper.find('[data-test="first-monitor-form"] input').setValue('example.com')
+    await wrapper.find('[data-test="first-monitor-form"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="first-monitor-error"]').text()).toBe(
+      "Couldn't reach Checkmeup, try again.",
+    )
   })
 
   it('ignores a hand-off it does not know', () => {
@@ -308,7 +396,9 @@ describe('DashboardView', () => {
 
   it("names a problem monitor's project under needs attention (PRD projects)", () => {
     projectsData.value = [{ id: 'p1', name: 'Acme', monitorCount: 1, createdAt: '' }]
-    uptimeData.value = [uptimeMonitor({ status: 'down', name: 'api.acmecorp.com', projectId: 'p1' })]
+    uptimeData.value = [
+      uptimeMonitor({ status: 'down', name: 'api.acmecorp.com', projectId: 'p1' }),
+    ]
     const wrapper = mountView()
 
     const attention = wrapper.find('section[aria-labelledby="attention-heading"]')

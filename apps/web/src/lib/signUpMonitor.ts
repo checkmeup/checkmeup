@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from 'vue-router'
-import { monitorsApi } from '@/api/monitors'
+import { type CreateUptimeMonitorInput, monitorsApi } from '@/api/monitors'
 import { type MonitorIntent, intentQuery } from '@/lib/monitorIntent'
 import { createUptimeMonitorFormState, uptimeMonitorFormPayload } from '@/lib/uptimeMonitorForm'
 
@@ -36,6 +36,20 @@ function uptimeName(url: string): string {
   return url.replace(/^https?:\/\//, '')
 }
 
+// A first uptime monitor on a URL, from the hero's hand-off or the dashboard's
+// field (PRD onboarding): every 5 minutes, named for the URL. Its channel list
+// is left out, not sent empty: only a missing list gets the org's default
+// channels from the API, and an empty one attaches none.
+export function firstUptimeMonitorInput(url: string): CreateUptimeMonitorInput {
+  const { channelIds: _, ...input } = uptimeMonitorFormPayload({
+    ...createUptimeMonitorFormState(),
+    name: uptimeName(url),
+    url,
+    intervalMins: SIGN_UP_UPTIME_INTERVAL_MINS,
+  })
+  return input
+}
+
 // Creates the monitor with the org's default channels and returns its page;
 // on any failure, the dashboard with the hand-off, whose first step then
 // offers the same monitor prefilled, since the account itself is already made.
@@ -44,13 +58,7 @@ export async function createSignUpMonitor(
 ): Promise<RouteLocationRaw> {
   try {
     if (m.type === 'uptime') {
-      const form = {
-        ...createUptimeMonitorFormState(),
-        name: uptimeName(m.target),
-        url: m.target,
-        intervalMins: SIGN_UP_UPTIME_INTERVAL_MINS,
-      }
-      const created = await monitorsApi.createUptime(uptimeMonitorFormPayload(form))
+      const created = await monitorsApi.createUptime(firstUptimeMonitorInput(m.target))
       return { name: 'uptime-monitor-detail', params: { id: created.id } }
     }
     if (m.type === 'ssl') {

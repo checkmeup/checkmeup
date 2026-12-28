@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
-import { normalizeUrl } from '@/lib/monitorIntent'
+import { NOT_A_URL, normalizeUrl } from '@/lib/monitorIntent'
 import { countFunnelStep, type FunnelStep } from '@/lib/funnel'
 
 // The homepage's call to action (PRD onboarding): the URL typed goes on to
@@ -31,7 +31,7 @@ const urlError = ref('')
 function startMonitoring() {
   const target = normalizeUrl(url.value)
   if (!target) {
-    urlError.value = 'Type a website address, like yourclient.com.'
+    urlError.value = NOT_A_URL
     return
   }
   urlError.value = ''

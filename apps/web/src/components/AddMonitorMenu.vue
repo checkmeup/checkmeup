@@ -4,6 +4,9 @@ import { useRouter } from 'vue-router'
 import Button from '@/components/ui/Button.vue'
 import { type MonitorType, createRouteName, monitorTypes, typeLabel } from '@/lib/monitorRows'
 
+// Secondary where another way in leads, as beside the dashboard's URL field.
+const props = defineProps<{ variant?: 'default' | 'secondary' }>()
+
 const router = useRouter()
 const open = ref(false)
 
@@ -24,7 +27,12 @@ function choose(type: MonitorType) {
 
 <template>
   <div class="relative flex-shrink-0">
-    <Button :aria-expanded="open" aria-haspopup="menu" @click="open = !open">
+    <Button
+      :variant="props.variant"
+      :aria-expanded="open"
+      aria-haspopup="menu"
+      @click="open = !open"
+    >
       New monitor
     </Button>
     <template v-if="open">

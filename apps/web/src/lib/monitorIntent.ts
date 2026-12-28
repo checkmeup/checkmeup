@@ -39,6 +39,10 @@ export function normalizeHost(raw: string): string {
   return host.includes('.') && hostnamePattern.test(host) ? host : ''
 }
 
+// What a URL field (the hero's, the dashboard's) says when normalizeUrl
+// refuses what was typed.
+export const NOT_A_URL = 'Type a website address, like yourclient.com.'
+
 // normalizeUrl keeps an http(s) URL whose host is a dotted hostname, adding
 // https:// when the visitor left the scheme out: "Example.com/health" becomes
 // "https://example.com/health". It drops the fragment and a bare trailing

@@ -7,7 +7,14 @@
 // one, and nothing about the visitor. `hero-sign-up` is the homepage hero's
 // URL field sending its URL on to sign-up, `banner-sign-up` the same field in
 // the homepage's closing banner, counted apart to see which one people use.
-export type FunnelStep = 'sign-up' | 'checker-sign-up' | 'hero-sign-up' | 'banner-sign-up'
+// `dashboard-monitor` is the dashboard's URL field sending a first monitor's
+// URL (PRD onboarding), to tell it apart from the monitor type menu.
+export type FunnelStep =
+  | 'sign-up'
+  | 'checker-sign-up'
+  | 'hero-sign-up'
+  | 'banner-sign-up'
+  | 'dashboard-monitor'
 
 export function countFunnelStep(step: FunnelStep, tool?: string) {
   if (typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') return

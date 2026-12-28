@@ -30,6 +30,8 @@
 # and got an account (201), with runs and clicks per checker. The homepage hero's URL field
 # (/api/v1/hit?step=hero-sign-up) is counted as one more row, "hero", with no runs, and the same
 # field in the homepage's closing banner (step=banner-sign-up) as another, "banner".
+# The dashboard's URL field (step=dashboard-monitor, PRD onboarding) comes after sign-up, from a
+# signed-in user, so it is counted apart: the IPs that sent a first monitor's URL through it.
 #
 # Each IP that sent the form also gets its trail that UTC day, saved with the day so it outlives
 # the log: the first page it loaded (with its utm_* parameters), the first other site that sent it,
@@ -58,6 +60,7 @@ signup_made = defaultdict(set)  # IPs whose sign-up got a 201 that day
 opened_hits = defaultdict(set)  # IPs whose sign-up form said it opened (step=sign-up)
 checked = defaultdict(lambda: defaultdict(set))  # day -> tool -> IPs that ran that free checker
 clicked = defaultdict(lambda: defaultdict(set))  # day -> tool -> IPs that clicked "Monitor it free"
+dashboard_field = defaultdict(set)  # IPs that sent the dashboard's URL field (step=dashboard-monitor)
 trails = defaultdict(lambda: defaultdict(list))  # day -> IP -> (time, kind, value) in log order
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
 saved = {}  # day -> summary line from traffic/days.jsonl
@@ -112,6 +115,8 @@ for line in sys.stdin:
                 clicked[day]["hero"].add(ip)
             elif q.get("step") == "banner-sign-up":  # the same field in the closing banner
                 clicked[day]["banner"].add(ip)
+            elif q.get("step") == "dashboard-monitor":
+                dashboard_field[day].add(ip)
     if ref:
         u = urlparse(ref)
         trail.append((r.get("time"), "page" if u.netloc == "checkmeup.net" else "from", u.path if u.netloc == "checkmeup.net" else u.netloc))
@@ -176,6 +181,7 @@ def summary(day):
                         "checkers": {"checked": len(set().union(*ran.values())), "clicked": len(went_ips),
                                      "opened": len(went_ips & opened), "sent": len(went_ips & signup_ips[day]),
                                      "made": len(went_ips & signup_made[day]), "tools": tools},
+                        "dashboard_field": len(dashboard_field[day]),
                         "trails": sorted((signup_trail(trails[day][ip]) for ip in signup_ips[day]),
                                          key=lambda t: t["sent"])}}
 
@@ -235,6 +241,13 @@ if signups:
             print(f"{day}  {c['checked']:7}  {c['clicked']:7}  {c['opened']:6}  {c['sent']:4}  {c['made']:4}  {per}")
             sums.update({k: c[k] for k in ("checked", "clicked", "opened", "sent", "made")})
         print(f"total       {sums['checked']:7}  {sums['clicked']:7}  {sums['opened']:6}  {sums['sent']:4}  {sums['made']:4}")
+    # Days saved before the dashboard's URL field have no count.
+    field = {day: su["dashboard_field"] for day, su in signups.items() if "dashboard_field" in su}
+    if any(field.values()):
+        print("\ndashboard URL field: IPs that sent a first monitor's URL through it")
+        for day in sorted(field):
+            print(f"{day}  {field[day]:4}")
+        print(f"total       {sum(field.values()):4}")
     # Days saved before the trails were added have none.
     trails_by_day = [(day, t) for day in sorted(signups) for t in signups[day].get("trails", [])]
     if trails_by_day:
