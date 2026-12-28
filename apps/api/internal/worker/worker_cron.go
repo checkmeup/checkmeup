@@ -116,12 +116,30 @@ func processStuckCronRun(ctx context.Context, n Notifiers, run db.ListStuckCronR
 		n.Logger.Error("worker: mark cron run alerted", "run_id", run.ID, "err", err)
 		return
 	}
+	msg := buildStuckRunAlert(run)
+	// The stuck run takes an up monitor down with its incident, which keeps
+	// the alert for retries (PRD alert-delivery); the missed-ping check leaves
+	// such a run to this one (ListOverdueCronMonitors), so one alert goes out.
+	// A monitor already down keeps its incident and gets the stuck alert alone.
+	inc, err := n.Queries.OpenCronStuckIncident(ctx, db.OpenCronStuckIncidentParams{MonitorID: run.MonitorID, Alert: alertJSON(n, run.MonitorID, msg)})
+	opened := err == nil
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		n.Logger.Error("worker: open stuck-run incident", "monitor_id", run.MonitorID, "err", err)
+	}
 	if !run.MonitorAlertsEnabled {
 		return
 	}
-	msg := buildStuckRunAlert(run)
 	GoAlert(ctx, func(ctx context.Context) {
-		DispatchAlert(ctx, n, run.MonitorOrgID, MonitorRef{Type: "cron", ID: run.MonitorID}, msg)
+		if !opened {
+			DispatchAlert(ctx, n, run.MonitorOrgID, MonitorRef{Type: "cron", ID: run.MonitorID}, msg)
+			return
+		}
+		if !DispatchAlert(ctx, n, run.MonitorOrgID, MonitorRef{Type: "cron", ID: run.MonitorID, Retry: &AlertSource{ID: inc.ID}}, msg) {
+			return
+		}
+		if _, err := n.Queries.IncrementCronIncidentAlertCount(ctx, inc.ID); err != nil {
+			n.Logger.Error("worker: increment alert count", "incident_id", inc.ID, "err", err)
+		}
 	})
 }
 

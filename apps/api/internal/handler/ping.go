@@ -81,6 +81,7 @@ func (h *PingHandler) ReceivePing(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Don't update next_ping_at for paused monitors; the worker ignores them anyway.
+	recovered := false
 	if monitor.Status != db.MonitorStatusPaused {
 		nextPing := worker.NextPing(monitor.Schedule, now, int(monitor.GracePeriodMins))
 		// Marks the monitor up and resolves its incident in one statement, so a
@@ -98,12 +99,15 @@ func (h *PingHandler) ReceivePing(w http.ResponseWriter, r *http.Request) {
 		// silently, as the worker does (trackUp).
 		if err == nil && up.WasDown && up.IncidentStartedAt.Valid {
 			h.sendCronRecoveryAlert(r.Context(), monitor, now.Sub(up.IncidentStartedAt.Time))
+			recovered = true
 		}
 	}
 
 	// Zombie recovery (PRD zombie-job-detection): this completion closed a run that had
-	// already crossed max_duration_mins and fired a stuck-run alert.
-	if closeErr == nil && closedRun.AlertedAt.Valid {
+	// already crossed max_duration_mins and fired a stuck-run alert. When the
+	// monitor's own recovery just went out (the stuck run took it down), that
+	// one alert says it.
+	if closeErr == nil && closedRun.AlertedAt.Valid && !recovered {
 		h.sendStuckRunRecoveryAlert(r.Context(), monitor, closedRun, "completed")
 	}
 
@@ -131,8 +135,10 @@ func (h *PingHandler) ReceivePingStart(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		slog.Default().Error("ping: close open cron runs", "monitor_id", monitor.ID, "err", err)
 	}
+	// A down monitor stays down until a completion ping, whose recovery then
+	// covers the stuck run: a "recovered" now would contradict its status.
 	for _, prevRun := range closed {
-		if prevRun.AlertedAt.Valid {
+		if prevRun.AlertedAt.Valid && monitor.Status != db.MonitorStatusDown {
 			h.sendStuckRunRecoveryAlert(r.Context(), monitor, prevRun, "superseded by a new run")
 			break
 		}

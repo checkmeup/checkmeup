@@ -1669,8 +1669,8 @@ func TestCheckOverdue(t *testing.T) {
 	})
 
 	// PRD zombie-job-detection: a run that started since the last completion
-	// ping and is still within the monitor's max duration is running, not
-	// missed; the missed-ping alert waits until it ends or overruns.
+	// ping, on a monitor with a max duration, is running, not missed; past the
+	// max duration the stuck-run check takes the monitor down instead.
 	for _, tc := range []struct {
 		name        string
 		maxDuration any // nil: max_duration_mins unset
@@ -1679,7 +1679,7 @@ func TestCheckOverdue(t *testing.T) {
 		wantStatus  string
 	}{
 		{"an open run within max_duration_mins holds the missed-ping alert", 120, 25 * time.Hour, 65 * time.Minute, "up"},
-		{"an open run past max_duration_mins no longer holds it", 120, 25 * time.Hour, 3 * time.Hour, "down"},
+		{"an open run past max_duration_mins holds it too, for the stuck-run check", 120, 25 * time.Hour, 3 * time.Hour, "up"},
 		{"an open run that started before the last ping doesn't hold it", 120, 30 * time.Minute, 60 * time.Minute, "down"},
 		{"without max_duration_mins an open run doesn't hold it", nil, 25 * time.Hour, 65 * time.Minute, "down"},
 	} {
@@ -1982,6 +1982,39 @@ func TestCheckStuckCronRuns(t *testing.T) {
 
 		if callCount != 0 {
 			t.Fatalf("want no alert under an active maintenance window, got %d calls", callCount)
+		}
+	})
+
+	t.Run("a stuck run marks an up monitor down and opens its incident, with one alert", func(t *testing.T) {
+		var calls atomic.Int32
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			calls.Add(1)
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer srv.Close()
+
+		org := testOrg(t, queries, pool)
+		mon := testCronMonitor(t, queries, org.ID, "0 0 * * *")
+		// Not overdue yet: a run can pass its max duration before the grace ends.
+		mustExecWorker(t, pool, "UPDATE cron_monitors SET status = 'up', max_duration_mins = 30, next_ping_at = NOW() + INTERVAL '1 hour' WHERE id = $1", mon.ID)
+		channel := testNotificationChannel(t, queries, org.ID, db.NotificationChannelTypeWebhook, map[string]string{"url": srv.URL})
+		attachNotificationChannel(t, queries, channel.ID, "cron", mon.ID)
+		testCronRun(t, pool, mon.ID, time.Now().Add(-2*time.Hour), false)
+
+		checkStuckCronRuns(context.Background(), n)
+		WaitForAlerts()
+
+		if status := getCronStatus(t, pool, mon.ID); status != "down" {
+			t.Fatalf("want status down, got %q", status)
+		}
+		var alertCount int32
+		if err := pool.QueryRow(context.Background(),
+			"SELECT alert_count FROM cron_incidents WHERE monitor_id = $1 AND resolved_at IS NULL", mon.ID,
+		).Scan(&alertCount); err != nil {
+			t.Fatalf("want one open incident: %v", err)
+		}
+		if alertCount != 1 || calls.Load() != 1 {
+			t.Fatalf("want one alert sent and counted, got %d sent, alert_count %d", calls.Load(), alertCount)
 		}
 	})
 

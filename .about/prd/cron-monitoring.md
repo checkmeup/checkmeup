@@ -48,7 +48,7 @@ A missed run is reported within the job's grace period, without the user writing
 - A ping's query string is kept as metadata and shown in the ping log.
   → test: apps/api/internal/handler/monitors_test.go "TestGetCronPings/includes a ping's query-string metadata"
   → test: apps/web/src/views/CronMonitorDetailView.test.ts "renders a ping's metadata as key: value chips"
-- Within 30 seconds of the grace period running out without a ping, the monitor goes down, an incident opens and an alert is sent; unless a run started since the last ping is still within its maximum duration (PRD zombie-job-detection).
+- Within 30 seconds of the grace period running out without a ping, the monitor goes down, an incident opens and an alert is sent; unless a run started since the last ping is open on a monitor with a maximum duration, which the stuck-run check handles (PRD zombie-job-detection).
   → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/marks an overdue monitor down, opens an incident, and delivers an alert"
 - With alerts disabled, the incident still opens but no alert is sent.
   → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/an incident still opens when alerts are disabled, but no alert is sent"

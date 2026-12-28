@@ -17,7 +17,7 @@ A run that goes past its maximum duration is reported once, as stuck, while it i
 - An optional start ping, `GET /ping/{token}/start` (ADR workers).
 - An optional maximum run duration per monitor.
 - One "stuck run" alert per run, and a recovery when it completes or a new run starts.
-- With a maximum duration set, a run that started since the last completion ping holds the missed-ping alert until it finishes or passes the maximum duration: a long run that finishes late isn't a missed run (added 2026-12-28, after a daily job taking 60 to 71 minutes alerted every night past its 1-hour grace, the longest the form offers). Past the maximum duration the missed-ping alert goes out with the stuck-run one.
+- With a maximum duration set, a run that started since the last completion ping holds the missed-ping alert: a long run that finishes late isn't a missed run (added 2026-12-28, after a daily job taking 60 to 71 minutes alerted every night past its 1-hour grace, the longest the form offers). Past the maximum duration the stuck run marks the monitor down and opens its incident, with the stuck-run alert as the only one; the completion ping's recovery is then the only recovery.
 - Run durations in the ping log.
 
 ## Non-goals
@@ -39,14 +39,19 @@ A run that goes past its maximum duration is reported once, as stuck, while it i
   → test: apps/api/internal/worker/worker_test.go "TestCheckStuckCronRuns/alerts once on a run that exceeded max_duration_mins, then marks it alerted"
   → test: apps/api/internal/worker/worker_test.go "TestCheckStuckCronRuns/does not re-alert a run that was already flagged"
   → test: apps/api/internal/worker/worker_test.go "TestCheckStuckCronRuns/a run still within its max_duration_mins budget is left alone"
-- A stuck run's completion, or a new start ping replacing it, sends a recovery alert; a run never flagged sends none.
+- A stuck run on an up monitor marks it down and opens an incident, with one alert.
+  → test: apps/api/internal/worker/worker_test.go "TestCheckStuckCronRuns/a stuck run marks an up monitor down and opens its incident, with one alert"
+- When a stuck run's completion recovers the monitor, that recovery is the only alert; a new start ping replacing a stuck run on a down monitor sends none.
+  → test: apps/api/internal/handler/ping_test.go "TestReceivePingStart/completing a stuck run that took the monitor down sends one recovery"
+  → test: apps/api/internal/handler/ping_test.go "TestReceivePingStart/a start ping superseding a stuck run on a down monitor sends nothing"
+- Otherwise a stuck run's completion, or a new start ping replacing it, sends a recovery alert; a run never flagged sends none.
   → test: apps/api/internal/handler/ping_test.go "TestReceivePing/recovery alert fires on completion when the closed run had already been flagged stuck (PRD zombie-job-detection)"
   → test: apps/api/internal/handler/ping_test.go "TestReceivePingStart/recovery alert fires when a new start ping supersedes an already-alerted open run (PRD zombie-job-detection)"
   → test: apps/api/internal/handler/ping_test.go "TestReceivePingStart/a superseded run is over, so later runs send no further recovery for it (PRD zombie-job-detection)"
   → test: apps/api/internal/handler/ping_test.go "TestReceivePing/no recovery alert when the open run was never flagged stuck"
-- An open run started since the last ping and within the maximum duration holds the missed-ping alert; one past the maximum duration, one started before the last ping, or any run on a monitor without a maximum duration holds nothing.
+- An open run started since the last ping holds the missed-ping alert on a monitor with a maximum duration, past that duration too; one started before the last ping, or any run on a monitor without a maximum duration, holds nothing.
   → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/an open run within max_duration_mins holds the missed-ping alert"
-  → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/an open run past max_duration_mins no longer holds it"
+  → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/an open run past max_duration_mins holds it too, for the stuck-run check"
   → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/an open run that started before the last ping doesn't hold it"
   → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/without max_duration_mins an open run doesn't hold it"
 - Under maintenance, or with alerts off, a stuck run sends nothing.

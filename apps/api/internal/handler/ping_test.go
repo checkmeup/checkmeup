@@ -726,6 +726,63 @@ func TestReceivePingStart(t *testing.T) {
 		}
 	})
 
+	// A stuck run marks the monitor down (PRD zombie-job-detection), so its end
+	// is the monitor's recovery: one alert, not a second "stuck run recovered".
+	t.Run("completing a stuck run that took the monitor down sends one recovery", func(t *testing.T) {
+		var events []webhook.Event
+		var mu sync.Mutex
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var e webhook.Event
+			_ = json.NewDecoder(r.Body).Decode(&e)
+			mu.Lock()
+			events = append(events, e)
+			mu.Unlock()
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer srv.Close()
+
+		u := signUpTestUser(t, authH, pool)
+		mon := createCronMonitor(t, monitorH, u.access, "Stuck and down")
+		attachWebhookChannel(t, pool, u, mon.ID, srv.URL)
+		token := cronPingToken(t, pool, mon.ID)
+		seedCronRun(t, pool, mon.ID, time.Now().Add(-3*time.Hour), true)
+		seedCronDown(t, pool, mon.ID, time.Now().Add(-time.Hour))
+
+		if w := doPing(t, pingH, token, nil); w.Code != http.StatusOK {
+			t.Fatalf("want 200, got %d", w.Code)
+		}
+
+		mu.Lock()
+		defer mu.Unlock()
+		if len(events) != 1 || events[0].EventType != "recovery" {
+			t.Fatalf("want exactly one recovery alert, got %+v", events)
+		}
+	})
+
+	t.Run("a start ping superseding a stuck run on a down monitor sends nothing", func(t *testing.T) {
+		var gotEvent webhook.Event
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_ = json.NewDecoder(r.Body).Decode(&gotEvent)
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer srv.Close()
+
+		u := signUpTestUser(t, authH, pool)
+		mon := createCronMonitor(t, monitorH, u.access, "Superseded while down")
+		attachWebhookChannel(t, pool, u, mon.ID, srv.URL)
+		token := cronPingToken(t, pool, mon.ID)
+		seedCronRun(t, pool, mon.ID, time.Now().Add(-3*time.Hour), true)
+		seedCronDown(t, pool, mon.ID, time.Now().Add(-time.Hour))
+
+		if w := doPingStart(t, pingH, token); w.Code != http.StatusOK {
+			t.Fatalf("want 200, got %d", w.Code)
+		}
+
+		if gotEvent.EventType != "" {
+			t.Fatalf("want no alert while the monitor stays down, got %+v", gotEvent)
+		}
+	})
+
 	t.Run("no recovery alert when the open run was never flagged stuck", func(t *testing.T) {
 		var gotEvent webhook.Event
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

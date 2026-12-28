@@ -99,16 +99,16 @@ WHERE status = 'up' AND next_ping_at < NOW()
     WHERE mwm.monitor_type = 'cron' AND mwm.monitor_id = cron_monitors.id
       AND mw.starts_at <= NOW() AND (mw.ends_at IS NULL OR mw.ends_at > NOW())
   )
-  -- PRD zombie-job-detection: a run started since the last completion ping
-  -- and still within the max duration is running, not missed. Past the max
-  -- duration the run is stuck, and the missed-ping alert goes out with the
-  -- stuck-run one. An older open run (started before the last ping) holds
-  -- nothing: it belongs to an earlier cycle.
+  -- PRD zombie-job-detection: on a monitor with a max duration, a run started
+  -- since the last completion ping is running, not missed. Past the max
+  -- duration it is stuck, and the stuck-run check takes the monitor down with
+  -- one alert (OpenCronStuckIncident), so this one stays out of it. An older
+  -- open run (started before the last ping) holds nothing: it belongs to an
+  -- earlier cycle.
   AND NOT EXISTS (
     SELECT 1 FROM cron_runs r
     WHERE r.monitor_id = cron_monitors.id AND r.completed_at IS NULL
       AND cron_monitors.max_duration_mins IS NOT NULL
-      AND r.started_at > NOW() - make_interval(mins => cron_monitors.max_duration_mins)
       AND (cron_monitors.last_ping_at IS NULL OR r.started_at > cron_monitors.last_ping_at)
   );
 
@@ -136,6 +136,23 @@ SELECT COUNT(*) FROM cron_pings WHERE monitor_id = $1;
 WITH down AS (
     UPDATE cron_monitors SET status = 'down', consecutive_failures = consecutive_failures + 1, updated_at = NOW()
     WHERE cron_monitors.id = sqlc.arg(monitor_id) AND cron_monitors.status = 'up' AND cron_monitors.next_ping_at < NOW()
+    RETURNING id, alerts_enabled
+)
+INSERT INTO cron_incidents (monitor_id, alert, alert_attempted_at, alert_attempts)
+SELECT down.id, sqlc.arg(alert)::jsonb,
+       CASE WHEN down.alerts_enabled THEN NOW() END,
+       CASE WHEN down.alerts_enabled THEN 1 ELSE 0 END
+FROM down
+RETURNING *;
+
+-- name: OpenCronStuckIncident :one
+-- A stuck run (PRD zombie-job-detection) marks its monitor down and opens the
+-- incident, as OpenCronIncident does for a missed ping, but without waiting
+-- for the ping to be overdue: a run can pass its max duration first. No row
+-- when the monitor isn't up: one already down has its incident.
+WITH down AS (
+    UPDATE cron_monitors SET status = 'down', consecutive_failures = consecutive_failures + 1, updated_at = NOW()
+    WHERE cron_monitors.id = sqlc.arg(monitor_id) AND cron_monitors.status = 'up'
     RETURNING id, alerts_enabled
 )
 INSERT INTO cron_incidents (monitor_id, alert, alert_attempted_at, alert_attempts)
