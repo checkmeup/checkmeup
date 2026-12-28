@@ -1668,6 +1668,38 @@ func TestCheckOverdue(t *testing.T) {
 		}
 	})
 
+	// PRD zombie-job-detection: a run that started since the last completion
+	// ping and is still within the monitor's max duration is running, not
+	// missed; the missed-ping alert waits until it ends or overruns.
+	for _, tc := range []struct {
+		name        string
+		maxDuration any // nil: max_duration_mins unset
+		lastPingAgo time.Duration
+		runStartAgo time.Duration
+		wantStatus  string
+	}{
+		{"an open run within max_duration_mins holds the missed-ping alert", 120, 25 * time.Hour, 65 * time.Minute, "up"},
+		{"an open run past max_duration_mins no longer holds it", 120, 25 * time.Hour, 3 * time.Hour, "down"},
+		{"an open run that started before the last ping doesn't hold it", 120, 30 * time.Minute, 60 * time.Minute, "down"},
+		{"without max_duration_mins an open run doesn't hold it", nil, 25 * time.Hour, 65 * time.Minute, "down"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := testOrg(t, queries, pool)
+			mon := testCronMonitor(t, queries, org.ID, "0 0 * * *")
+			mustExecWorker(t, pool,
+				"UPDATE cron_monitors SET status = 'up', next_ping_at = NOW() - INTERVAL '5 minutes', last_ping_at = $2, max_duration_mins = $3 WHERE id = $1",
+				mon.ID, time.Now().Add(-tc.lastPingAgo), tc.maxDuration)
+			testCronRun(t, pool, mon.ID, time.Now().Add(-tc.runStartAgo), false)
+
+			checkOverdue(context.Background(), n)
+			WaitForAlerts()
+
+			if status := getCronStatus(t, pool, mon.ID); status != tc.wantStatus {
+				t.Fatalf("want status %q, got %q", tc.wantStatus, status)
+			}
+		})
+	}
+
 	t.Run("a monitor that isn't overdue is left alone", func(t *testing.T) {
 		org := testOrg(t, queries, pool)
 		mon := testCronMonitor(t, queries, org.ID, "every 1h")

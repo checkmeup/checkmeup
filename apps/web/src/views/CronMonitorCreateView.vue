@@ -78,7 +78,8 @@ async function submit() {
 
       <template #maxDurationHelp>
         <p class="text-xs mt-1 text-[var(--text-muted)]">
-          Alert if a run doesn't finish within this time — only applies if your job also pings
+          Alert if a run doesn't finish within this time; until then a late finish isn't a missed
+          ping. Only applies if your job also pings
           this monitor's <code>/start</code> URL when it begins (shown after creating this
           monitor).
         </p>

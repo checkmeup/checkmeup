@@ -1,6 +1,6 @@
 # How monitors are checked: the worker, check mechanics, maintenance and cron runs
 
-Date: 2026-12-11
+Date: 2026-12-28
 
 The worker runs inside the API process with no Redis, job queue or external broker: one shared 30-second tick queries each monitor type for what is due and fans the checks out over a bounded semaphore of goroutines per type (`checkConcurrency = 50`). Under load this delays checks rather than piling up goroutines, and all state stays in PostgreSQL.
 
@@ -10,7 +10,7 @@ Every address a user supplies is dialed through `internal/httpsafe`, which refus
 
 A maintenance window hides its monitors from the due/overdue queries, the same way `paused` does, so no check runs, no incident opens, no alert is sent and uptime stats stay clean without a separate exclusion step. Windows are one-off (`starts_at`, optional `ends_at` ended by hand) and cover monitors of any type through a polymorphic join table.
 
-A cron job may send `GET /ping/{token}/start` before it runs, as well as the completion ping `GET /ping/{token}`. Each start closes any run still open, which it supersedes, and opens a row in `cron_runs`; the completion ping closes the latest open run and is a no-op when there is none. A start while another run is open is to be marked as an overlap in the same table (its `overlap` column exists, unused until PRD overlap-detection is built). The start ping never touches `last_ping_at`, `next_ping_at` or `status`, so missed-ping detection works exactly as for a monitor that never sends a start ping.
+A cron job may send `GET /ping/{token}/start` before it runs, as well as the completion ping `GET /ping/{token}`. Each start closes any run still open, which it supersedes, and opens a row in `cron_runs`; the completion ping closes the latest open run and is a no-op when there is none. A start while another run is open is to be marked as an overlap in the same table (its `overlap` column exists, unused until PRD overlap-detection is built). The start ping never touches `last_ping_at`, `next_ping_at` or `status`. Missed-ping detection works as for a monitor that never sends a start ping, with one exception (2026-12-28, PRD zombie-job-detection): on a monitor with a maximum duration, an open run started after `last_ping_at` and still within that duration keeps the monitor out of the overdue list, since the job is running, not missed; past the duration the run is stuck and both alerts go out. The check sits in `ListOverdueCronMonitors`, not in a state change on the start ping, so a lost start ping or a run that never ends changes nothing the worker can't recompute.
 
 ## Considered options
 

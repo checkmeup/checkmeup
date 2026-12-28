@@ -599,6 +599,18 @@ WHERE status = 'up' AND next_ping_at < NOW()
     WHERE mwm.monitor_type = 'cron' AND mwm.monitor_id = cron_monitors.id
       AND mw.starts_at <= NOW() AND (mw.ends_at IS NULL OR mw.ends_at > NOW())
   )
+  -- PRD zombie-job-detection: a run started since the last completion ping
+  -- and still within the max duration is running, not missed. Past the max
+  -- duration the run is stuck, and the missed-ping alert goes out with the
+  -- stuck-run one. An older open run (started before the last ping) holds
+  -- nothing: it belongs to an earlier cycle.
+  AND NOT EXISTS (
+    SELECT 1 FROM cron_runs r
+    WHERE r.monitor_id = cron_monitors.id AND r.completed_at IS NULL
+      AND cron_monitors.max_duration_mins IS NOT NULL
+      AND r.started_at > NOW() - make_interval(mins => cron_monitors.max_duration_mins)
+      AND (cron_monitors.last_ping_at IS NULL OR r.started_at > cron_monitors.last_ping_at)
+  )
 `
 
 func (q *Queries) ListOverdueCronMonitors(ctx context.Context) ([]CronMonitor, error) {

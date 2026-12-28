@@ -17,6 +17,7 @@ A run that goes past its maximum duration is reported once, as stuck, while it i
 - An optional start ping, `GET /ping/{token}/start` (ADR workers).
 - An optional maximum run duration per monitor.
 - One "stuck run" alert per run, and a recovery when it completes or a new run starts.
+- With a maximum duration set, a run that started since the last completion ping holds the missed-ping alert until it finishes or passes the maximum duration: a long run that finishes late isn't a missed run (added 2026-12-28, after a daily job taking 60 to 71 minutes alerted every night past its 1-hour grace, the longest the form offers). Past the maximum duration the missed-ping alert goes out with the stuck-run one.
 - Run durations in the ping log.
 
 ## Non-goals
@@ -43,6 +44,11 @@ A run that goes past its maximum duration is reported once, as stuck, while it i
   → test: apps/api/internal/handler/ping_test.go "TestReceivePingStart/recovery alert fires when a new start ping supersedes an already-alerted open run (PRD zombie-job-detection)"
   → test: apps/api/internal/handler/ping_test.go "TestReceivePingStart/a superseded run is over, so later runs send no further recovery for it (PRD zombie-job-detection)"
   → test: apps/api/internal/handler/ping_test.go "TestReceivePing/no recovery alert when the open run was never flagged stuck"
+- An open run started since the last ping and within the maximum duration holds the missed-ping alert; one past the maximum duration, one started before the last ping, or any run on a monitor without a maximum duration holds nothing.
+  → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/an open run within max_duration_mins holds the missed-ping alert"
+  → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/an open run past max_duration_mins no longer holds it"
+  → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/an open run that started before the last ping doesn't hold it"
+  → test: apps/api/internal/worker/worker_test.go "TestCheckOverdue/without max_duration_mins an open run doesn't hold it"
 - Under maintenance, or with alerts off, a stuck run sends nothing.
   → test: apps/api/internal/worker/worker_test.go "TestCheckStuckCronRuns/a monitor under an active maintenance window is excluded"
   → test: apps/api/internal/worker/worker_test.go "TestCheckStuckCronRuns/alerts_enabled=false still marks the run alerted (so it isn't re-evaluated) but sends no alert"
